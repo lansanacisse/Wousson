@@ -114,7 +114,7 @@ async function runInside(client) {
   expectEqual(
     'le refus dit quoi faire',
     dernier.message,
-    'dernier responsable actif : demandez la suppression de l’organisation, ou nommez d’abord un autre responsable',
+    'Dernier responsable actif : demandez la suppression de l’organisation, ou nommez d’abord un autre responsable',
   );
   expectEqual(
     'il reste membre',

@@ -459,6 +459,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     // requete, et un refus ne doit pas se perdre avec elle.
     final messenger = ScaffoldMessenger.of(context);
     final failedAction = context.l10n.finSaleUpdateFailedAction;
+    final restored = context.l10n.finSaleRestoredWithoutPayments;
 
     try {
       await switch (action) {
@@ -476,6 +477,10 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         ..invalidate(farmPopulationProvider(widget.farmId))
         ..invalidate(livestockEventsProvider(widget.farmId))
         ..invalidate(notificationsProvider);
+      // Les reglements annules avec la vente ne reviennent pas (ADR-059).
+      if (action == _SaleAction.restore) {
+        messenger.showSnackBar(SnackBar(content: Text(restored)));
+      }
     } on Object catch (error) {
       if (mounted) setState(() => _busy = false);
       messenger.showSnackBar(

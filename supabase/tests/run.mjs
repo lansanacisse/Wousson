@@ -70,6 +70,7 @@ import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
 import { run as runAcceptanceFeedbackTests } from './retours-recette.test.mjs';
 import { run as runSaleCancellationTests } from './annuler-une-vente.test.mjs';
 import { run as runRefusalAmountTests } from './montants-des-refus.test.mjs';
+import { run as runSecondAcceptanceTests } from './retours-recette-2.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
 import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
 import { run as runPaddleCheckoutTests } from './paddle-checkout.test.mjs';
@@ -144,6 +145,7 @@ try {
   await runAcceptanceFeedbackTests(client);
   await runSaleCancellationTests(client);
   await runRefusalAmountTests(client);
+  await runSecondAcceptanceTests(client);
   await runGoodOrBrokenTests(client);
   await runPaddleAccessTests(client);
   await runPaddleCheckoutTests(client);

@@ -2770,7 +2770,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+
+  @override
+  String get finSaleRestoredWithoutPayments =>
+      'Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.';
 
   @override
   String get finSaleUpdateFailedAction => 'La vente n’a pas pu être modifiée.';

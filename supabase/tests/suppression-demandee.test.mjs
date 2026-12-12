@@ -276,7 +276,7 @@ async function runInside(client) {
   expectEqual(
     'le refus dit pourquoi',
     sansDemande.message,
-    'le responsable de cette organisation n’a pas demandé sa suppression',
+    'Le responsable de cette organisation n’a pas demandé sa suppression',
   );
 
   const tropTot = await deleteOrg(client, ids.orgA, nameA);
@@ -287,7 +287,7 @@ async function runInside(client) {
   );
   check(
     'le refus donne la date',
-    /^le délai d’annulation court encore : suppression possible à partir du \d{2}\/\d{2}\/\d{4}$/.test(
+    /^Le délai d’annulation court encore : suppression possible à partir du \d{2}\/\d{2}\/\d{4}$/.test(
       tropTot.message ?? '',
     ),
     tropTot.message ?? '',

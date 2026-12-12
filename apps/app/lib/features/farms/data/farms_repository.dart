@@ -29,6 +29,25 @@ class FarmsRepository {
     return rows.map(Farm.fromRow).toList(growable: false);
   }
 
+  /// Derniere ferme choisie dans [organizationId] (ADR-060), ou `null`.
+  ///
+  /// RLS ne rend la ligne que si la ferme est encore accessible : une
+  /// ferme supprimee ou detachee retombe sur la ferme par defaut.
+  Future<String?> selectedFarm(String organizationId) async {
+    final row = await _client
+        .from('farm_selections')
+        .select('farm_id')
+        .eq('organization_id', organizationId)
+        .maybeSingle();
+    return row?['farm_id'] as String?;
+  }
+
+  /// Garde [farmId] comme ferme choisie, dans le compte (ADR-060).
+  Future<void> saveSelectedFarm(String farmId) => _client.rpc<void>(
+    'set_selected_farm',
+    params: <String, Object?>{'p_farm_id': farmId},
+  );
+
   /// Ouvre une ferme dans l'organisation (ADR-042) et rend son identifiant.
   ///
   /// [operationId] rend l'appel rejouable : un second appui apres une

@@ -136,7 +136,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
   /// passe par la couche commune, qui garde la phrase du serveur quand
   /// c'est lui qui l'a ecrite pour l'utilisateur.
   String _explain(Object error) {
-    final text = '$error';
+    final text = '$error'.toLowerCase();
     if (text.contains('dernier responsable')) {
       return context.l10n.mbrLastSupervisor;
     }

@@ -2748,7 +2748,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'It will be removed from revenue and receivables, and its payments will be cancelled with it. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+      'It will be removed from revenue and receivables, and its payments will be cancelled with it. Restoring the sale will not restore them: money already received must be entered again. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+
+  @override
+  String get finSaleRestoredWithoutPayments =>
+      'Sale restored. Its cancelled payments do not come back: enter the money already received again.';
 
   @override
   String get finSaleUpdateFailedAction => 'The sale could not be updated.';
