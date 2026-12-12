@@ -105,7 +105,7 @@ et un jeu de secrets a lui
 Paddle est le seul en service ([ADR-054](../architecture/ADR-054-paddle-marchand-de-reference.md)).
 
 **Anciens secrets a supprimer par l'utilisateur** (Stripe, PayPal et Orange Money
-sont retires du code ; rien ne les lit plus) : `STRIPE_SECRET_KEY`,
+sont retires du code et de `payment_providers` ; rien ne les lit plus) : `STRIPE_SECRET_KEY`,
 `STRIPE_WEBHOOK_SECRET`, `STRIPE_AUTOMATIC_TAX`, `PAYPAL_CLIENT_ID`,
 `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_API_BASE`, `ORANGE_CLIENT_ID`,
 `ORANGE_CLIENT_SECRET`, `ORANGE_MERCHANT_KEY`, `ORANGE_WEBHOOK_SECRET`,

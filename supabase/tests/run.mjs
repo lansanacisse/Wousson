@@ -44,7 +44,7 @@ import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runCategoryTests } from './categories.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
 import { run as runSubscriptionPaymentTests } from './subscription-payments.test.mjs';
-import { run as runStripeSubscriptionTests } from './subscription-stripe.test.mjs';
+import { run as runProviderCycleTests } from './subscription-cycle.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
 import { run as runStockTests } from './stock-insuffisant.test.mjs';
 import { run as runFeedPurchaseTests } from './achat-aliment.test.mjs';
@@ -134,7 +134,7 @@ try {
   await runCategoryTests(client);
   await runSubscriptionGateTests(client);
   await runSubscriptionPaymentTests(client);
-  await runStripeSubscriptionTests(client);
+  await runProviderCycleTests(client);
   await runOverpaymentTests(client);
   await runStockTests(client);
   await runFeedPurchaseTests(client);

@@ -10,7 +10,7 @@ import { run as runParity } from './permission-parity.mjs';
 import { run as runPeriod } from './period-tracking.test.mjs';
 import { run as runCategories } from './categories.test.mjs';
 import { run as runEffacement } from './effacement.test.mjs';
-import { run as runStripe } from './subscription-stripe.test.mjs';
+import { run as runCycle } from './subscription-cycle.test.mjs';
 
 const MUTATIONS = [
   ['fuite inter-organisations sur egg_collections',
@@ -159,7 +159,7 @@ for (const [label, sql] of selected) {
     await runPeriod(c);
     await runCategories(c);
     await runEffacement(c);
-    await runStripe(c);
+    await runCycle(c);
     // report() imprime ; on veut juste le compte.
     const originalLog = console.log;
     console.log = () => {};

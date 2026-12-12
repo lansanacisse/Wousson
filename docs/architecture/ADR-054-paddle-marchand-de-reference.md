@@ -214,6 +214,8 @@ remboursement, et une page de tarifs publique. **Les textes sont montrés
 
 **Premier temps fait le 11 décembre 2026**, sur confirmation expresse de l’utilisateur : fonctions `stripe-webhook`, `paypal-webhook` et `orange-money-webhook`, adaptateurs, tests Deno et entrées de `config.toml` retirés du dépôt ; lignes `orange_money`, `paypal` et `stripe` de `payment_providers` désactivées (`is_active = false`) par la migration `20261211130000_retrait_stripe_paypal_orange_money.sql`, sans rien supprimer ; secrets listés dans `docs/security/environment-variables.md`, que l’utilisateur supprime lui-même. **Reste, second temps** : une migration séparée qui supprime ces trois lignes de `payment_providers` (et toute colonne devenue inutile), seulement si aucune ligne de `subscriptions`, `subscription_payments` ou `subscription_events` ne les cite encore, après lecture de la production ; les tests de base qui s’en servent comme fournisseurs d’essai (`subscription-payments`, `subscription-stripe`, `subscription-gate`, `permission-parity`) passent d’abord à Paddle. Un historique de paiement ne se supprime jamais : contre-passation seulement.
 
+**Second temps fait le 12 décembre 2026** par la migration `20261212150000_retrait_stripe_paypal_orange_money_etape_2.sql`. Lecture de la production avant : `subscriptions`, `subscription_payments` et `subscription_events` ne citent que `manual` et `paddle`. La migration supprime les lignes `orange_money`, `paypal` et `stripe` de `payment_providers` ; les clés étrangères en `on delete restrict` l’arrêteraient si un historique les citait. Rien d’autre à retirer : aucun type énuméré (la liste est une table depuis l’ADR-019), aucune colonne ni fonction propre à ces fournisseurs. `payments.method = 'orange_money'`, le règlement d’une vente de la ferme, reste. Tests : `subscription-stripe` devient `subscription-cycle` sur Paddle, `subscription-payments` éprouve le rail en francs avec un fournisseur d’essai posé dans la transaction, `subscription-gate` vérifie que les trois codes sont refusés (`permission-parity` était déjà sur Paddle). Le garde des secrets du build Flutter garde les anciens noms `STRIPE_*`, `PAYPAL_CLIENT_SECRET` et `ORANGE_*` tant qu’ils peuvent exister dans un projet.
+
 Plan initial, conservé :
 
 Après confirmation expresse, et seulement une fois Paddle validé en
@@ -235,8 +237,9 @@ l’arrivée de Paddle.
   recalcule sur le versement net.
 * Le bac à sable et la production sont deux jeux de secrets distincts ;
   le passage en production est un geste confirmé.
-* `payment_providers` ne porte plus qu’une ligne active ; PayPal et
-  Orange Money restent masqués jusqu’au nettoyage.
+* `payment_providers` ne porte plus qu’une ligne proposée, Paddle ;
+  PayPal, Stripe et Orange Money en sont supprimés (second temps du
+  nettoyage).
 
 ## Note du 12 décembre 2026 : écran simplifié
 

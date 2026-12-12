@@ -596,7 +596,9 @@ soit.
 Retirées du dépôt le 11 décembre 2026. Les fonctions déjà déployées
 (`stripe-webhook`, `paypal-webhook`, `orange-money-webhook`) se suppriment à
 la main (`supabase functions delete <nom>`) ; leurs secrets aussi (liste dans
-`docs/security/environment-variables.md`).
+`docs/security/environment-variables.md`). Leurs lignes de `payment_providers`
+tombent avec la migration `20261212150000_retrait_stripe_paypal_orange_money_etape_2.sql`,
+par le `db push` ordinaire.
 
 ## 7. Déployer
 
