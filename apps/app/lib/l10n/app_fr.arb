@@ -1207,6 +1207,21 @@
   "invNewItem": "Nouvel article",
   "invStockUnit": "Unité de tenue du stock",
   "invThresholdHelper": "Facultatif. En dessous, l’écran prévient.",
+  "invEditThreshold": "Modifier le seuil",
+  "invThresholdIn": "Seuil d’alerte en {unit}",
+  "@invThresholdIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invThresholdEditHelper": "Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.",
+  "invThresholdInvalid": "Indiquez un nombre positif ou nul, ou laissez vide.",
+  "invRemoveThreshold": "Retirer le seuil",
+  "invThresholdFailedAction": "Le seuil n’a pas pu être enregistré.",
+  "invThresholdSaved": "Seuil d’alerte enregistré.",
+  "invThresholdRemoved": "Seuil d’alerte retiré.",
   "invFeeds": "Nourrit",
   "invRationPerDay": "Ration par {animal} et par jour",
   "@invRationPerDay": {
@@ -2570,7 +2585,22 @@
   "homeCustomizeReset": "Rétablir l’ordre d’origine",
   "homeCustomizeAtLeastOne": "Gardez au moins une carte visible.",
   "homeCustomizeSaveFailedAction": "La disposition de l’accueil n’a pas pu être enregistrée.",
-  "homeCustomizeMove": "Déplacer",
+  "homeCustomizeShowCard": "Afficher {card}",
+  "@homeCustomizeShowCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCustomizeMoveCard": "Déplacer {card}",
+  "@homeCustomizeMoveCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "invMvOpening": "Stock initial",
   "stkDetailTitle": "Détail du mouvement",
   "stkDirection": "Sens",

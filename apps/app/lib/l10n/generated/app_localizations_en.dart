@@ -2082,6 +2082,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invThresholdHelper => 'Optional. Below it, the screen warns you.';
 
   @override
+  String get invEditThreshold => 'Edit threshold';
+
+  @override
+  String invThresholdIn(String unit) {
+    return 'Alert threshold in $unit';
+  }
+
+  @override
+  String get invThresholdEditHelper =>
+      'Below this level, the item raises an alert. Leave empty to stop the warning.';
+
+  @override
+  String get invThresholdInvalid =>
+      'Enter a number of zero or more, or leave it empty.';
+
+  @override
+  String get invRemoveThreshold => 'Remove threshold';
+
+  @override
+  String get invThresholdFailedAction => 'The threshold could not be saved.';
+
+  @override
+  String get invThresholdSaved => 'Alert threshold saved.';
+
+  @override
+  String get invThresholdRemoved => 'Alert threshold removed.';
+
+  @override
   String get invFeeds => 'Feeds';
 
   @override
@@ -4381,7 +4409,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The home page layout could not be saved.';
 
   @override
-  String get homeCustomizeMove => 'Move';
+  String homeCustomizeShowCard(String card) {
+    return 'Show $card';
+  }
+
+  @override
+  String homeCustomizeMoveCard(String card) {
+    return 'Move $card';
+  }
 
   @override
   String get invMvOpening => 'Opening stock';

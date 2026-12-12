@@ -3757,6 +3757,54 @@ abstract class AppLocalizations {
   /// **'Facultatif. En dessous, l’écran prévient.'**
   String get invThresholdHelper;
 
+  /// No description provided for @invEditThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le seuil'**
+  String get invEditThreshold;
+
+  /// No description provided for @invThresholdIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte en {unit}'**
+  String invThresholdIn(String unit);
+
+  /// No description provided for @invThresholdEditHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.'**
+  String get invThresholdEditHelper;
+
+  /// No description provided for @invThresholdInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nombre positif ou nul, ou laissez vide.'**
+  String get invThresholdInvalid;
+
+  /// No description provided for @invRemoveThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le seuil'**
+  String get invRemoveThreshold;
+
+  /// No description provided for @invThresholdFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le seuil n’a pas pu être enregistré.'**
+  String get invThresholdFailedAction;
+
+  /// No description provided for @invThresholdSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte enregistré.'**
+  String get invThresholdSaved;
+
+  /// No description provided for @invThresholdRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte retiré.'**
+  String get invThresholdRemoved;
+
   /// No description provided for @invFeeds.
   ///
   /// In fr, this message translates to:
@@ -7729,11 +7777,17 @@ abstract class AppLocalizations {
   /// **'La disposition de l’accueil n’a pas pu être enregistrée.'**
   String get homeCustomizeSaveFailedAction;
 
-  /// No description provided for @homeCustomizeMove.
+  /// No description provided for @homeCustomizeShowCard.
   ///
   /// In fr, this message translates to:
-  /// **'Déplacer'**
-  String get homeCustomizeMove;
+  /// **'Afficher {card}'**
+  String homeCustomizeShowCard(String card);
+
+  /// No description provided for @homeCustomizeMoveCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer {card}'**
+  String homeCustomizeMoveCard(String card);
 
   /// No description provided for @invMvOpening.
   ///

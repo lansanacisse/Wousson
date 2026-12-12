@@ -2102,6 +2102,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invThresholdHelper => 'Facultatif. En dessous, l’écran prévient.';
 
   @override
+  String get invEditThreshold => 'Modifier le seuil';
+
+  @override
+  String invThresholdIn(String unit) {
+    return 'Seuil d’alerte en $unit';
+  }
+
+  @override
+  String get invThresholdEditHelper =>
+      'Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.';
+
+  @override
+  String get invThresholdInvalid =>
+      'Indiquez un nombre positif ou nul, ou laissez vide.';
+
+  @override
+  String get invRemoveThreshold => 'Retirer le seuil';
+
+  @override
+  String get invThresholdFailedAction => 'Le seuil n’a pas pu être enregistré.';
+
+  @override
+  String get invThresholdSaved => 'Seuil d’alerte enregistré.';
+
+  @override
+  String get invThresholdRemoved => 'Seuil d’alerte retiré.';
+
+  @override
   String get invFeeds => 'Nourrit';
 
   @override
@@ -4410,7 +4438,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La disposition de l’accueil n’a pas pu être enregistrée.';
 
   @override
-  String get homeCustomizeMove => 'Déplacer';
+  String homeCustomizeShowCard(String card) {
+    return 'Afficher $card';
+  }
+
+  @override
+  String homeCustomizeMoveCard(String card) {
+    return 'Déplacer $card';
+  }
 
   @override
   String get invMvOpening => 'Stock initial';
