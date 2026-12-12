@@ -999,7 +999,7 @@
   "billExemptTitle": "Complimentary access",
   "billExemptBody": "Your organisation has complimentary access granted by the Wousson team. No payment is requested and data entry stays open.",
   "billManage": "Manage my subscription",
-  "billManageHint": "Card, invoices, plan changes and cancellation are managed on a secure payment page.",
+  "billManageHint": "Card, invoices and cancellation are managed on a secure payment page.",
   "billPortalFailedAction": "The management page could not be opened.",
   "billPastDue": "Payment declined",
   "billGraceUntil": "Data entry stays open until {date}. Update your card to avoid suspension.",
@@ -1854,6 +1854,14 @@
     }
   },
   "billOpenFailed": "The payment could not be opened. Try again in a moment.",
+  "billAmountExclTax": "{amount} excl. tax",
+  "@billAmountExclTax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billPaymentLine": "{formula}, on {date}",
   "@billPaymentLine": {
     "placeholders": {
@@ -1874,5 +1882,13 @@
   "invNoEntryYet": "No entry yet",
   "lsNoteHintCulling": "Buyer, reason for culling.",
   "lsNoteHintOther": "Remarks.",
-  "remindNothingDueYet": "Nothing to chase: this customer owes nothing."
+  "remindNothingDueYet": "Nothing to chase: this customer owes nothing.",
+  "billCancelledOn": "Subscription cancelled on {date}",
+  "subBannerCancelledTitle": "Your subscription is cancelled",
+  "subBannerLockedCompactPay": "Data entry is suspended; your data stays readable.",
+  "subBannerLockedCompactTellManager": "Data entry is suspended: your organisation’s manager must pay the subscription.",
+  "entryLockedPay": "Data entry is suspended: pay the subscription to resume it. Your data stays readable.",
+  "entryLockedTellManager": "Data entry is suspended until your organisation’s manager pays the subscription.",
+  "billNotCompleted": "The payment did not go through. No payment is recorded and your subscription has not changed. You can try again, with another card if needed.",
+  "billLastDeclined": "Your last payment, attempted on {date}, was declined. Your subscription has not changed: you can try again."
 }

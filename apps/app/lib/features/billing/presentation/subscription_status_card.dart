@@ -61,24 +61,12 @@ class SubscriptionStatusCard extends StatelessWidget {
             WoussonNotification(
               message: context.l10n.billGraceUntil(formatDay(grace)),
             ),
-          ] else if (etat.currentPeriodEnd != null) ...<Widget>[
+          ] else if (_echeance(context, etat)
+              case final String echeance) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              etat.isLocked
-                  ? context.l10n.billPeriodEnded(
-                      formatDay(etat.currentPeriodEnd!),
-                    )
-                  : etat.isTrial
-                  ? context.l10n.billTrialUntil(
-                      formatDay(etat.currentPeriodEnd!),
-                    )
-                  : context.l10n.billValidUntil(
-                      formatDay(etat.currentPeriodEnd!),
-                    ),
-              style: theme.textTheme.bodyMedium,
-            ),
+            Text(echeance, style: theme.textTheme.bodyMedium),
           ],
-          if (etat.cancelAtPeriodEnd) ...<Widget>[
+          if (etat.cancelAtPeriodEnd && !etat.isLocked) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             WoussonNotification(message: context.l10n.billNoRenewal),
           ],
@@ -95,6 +83,26 @@ class SubscriptionStatusCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// La date qui accompagne le badge. Suspendu, elle est passée : la
+/// résiliation, ou l'échéance dépassée ; sans date passée connue, rien.
+String? _echeance(BuildContext context, SubscriptionState etat) {
+  final l = context.l10n;
+  if (etat.isLocked) {
+    if (etat.cancelledOn case final DateTime jour) {
+      return l.billCancelledOn(formatDay(jour));
+    }
+    if (etat.periodEndedOn case final DateTime jour) {
+      return l.billPeriodEnded(formatDay(jour));
+    }
+    return null;
+  }
+  final fin = etat.currentPeriodEnd;
+  if (fin == null) return null;
+  return etat.isTrial
+      ? l.billTrialUntil(formatDay(fin))
+      : l.billValidUntil(formatDay(fin));
 }
 
 String formatDay(DateTime date) =>

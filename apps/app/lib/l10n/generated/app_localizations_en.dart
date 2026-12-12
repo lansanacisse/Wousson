@@ -3304,7 +3304,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billManageHint =>
-      'Card, invoices, plan changes and cancellation are managed on a secure payment page.';
+      'Card, invoices and cancellation are managed on a secure payment page.';
 
   @override
   String get billPortalFailedAction =>
@@ -5598,6 +5598,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment could not be opened. Try again in a moment.';
 
   @override
+  String billAmountExclTax(String amount) {
+    return '$amount excl. tax';
+  }
+
+  @override
   String billPaymentLine(String date, String formula) {
     return '$formula, on $date';
   }
@@ -5634,4 +5639,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindNothingDueYet =>
       'Nothing to chase: this customer owes nothing.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Subscription cancelled on $date';
+  }
+
+  @override
+  String get subBannerCancelledTitle => 'Your subscription is cancelled';
+
+  @override
+  String get subBannerLockedCompactPay =>
+      'Data entry is suspended; your data stays readable.';
+
+  @override
+  String get subBannerLockedCompactTellManager =>
+      'Data entry is suspended: your organisation’s manager must pay the subscription.';
+
+  @override
+  String get entryLockedPay =>
+      'Data entry is suspended: pay the subscription to resume it. Your data stays readable.';
+
+  @override
+  String get entryLockedTellManager =>
+      'Data entry is suspended until your organisation’s manager pays the subscription.';
+
+  @override
+  String get billNotCompleted =>
+      'The payment did not go through. No payment is recorded and your subscription has not changed. You can try again, with another card if needed.';
+
+  @override
+  String billLastDeclined(String date) {
+    return 'Your last payment, attempted on $date, was declined. Your subscription has not changed: you can try again.';
+  }
 }

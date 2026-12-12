@@ -16,6 +16,7 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
@@ -195,6 +196,7 @@ class _SalesBody extends ConsumerWidget {
   }
 
   static void _open(BuildContext context, String farmId) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -417,6 +419,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
   }
 
   Future<void> _run(_SaleAction action) async {
+    if (!entryAllowed(context)) return;
     if (action == _SaleAction.edit) {
       await showModalBottomSheet<void>(
         context: context,

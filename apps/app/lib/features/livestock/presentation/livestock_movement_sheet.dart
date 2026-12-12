@@ -14,6 +14,7 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
@@ -487,6 +488,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
   String? _confirmation;
 
   Future<void> _open(LivestockEventType type) async {
+    if (!entryAllowed(context)) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

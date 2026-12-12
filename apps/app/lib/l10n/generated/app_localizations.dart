@@ -5854,7 +5854,7 @@ abstract class AppLocalizations {
   /// No description provided for @billManageHint.
   ///
   /// In fr, this message translates to:
-  /// **'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.'**
+  /// **'Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.'**
   String get billManageHint;
 
   /// No description provided for @billPortalFailedAction.
@@ -9852,6 +9852,12 @@ abstract class AppLocalizations {
   /// **'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.'**
   String get billOpenFailed;
 
+  /// No description provided for @billAmountExclTax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} HT'**
+  String billAmountExclTax(String amount);
+
   /// No description provided for @billPaymentLine.
   ///
   /// In fr, this message translates to:
@@ -9917,6 +9923,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rien à relancer : ce client ne doit rien.'**
   String get remindNothingDueYet;
+
+  /// No description provided for @billCancelledOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement résilié le {date}'**
+  String billCancelledOn(String date);
+
+  /// No description provided for @subBannerCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est résilié'**
+  String get subBannerCancelledTitle;
+
+  /// No description provided for @subBannerLockedCompactPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie suspendue, vos données restent consultables.'**
+  String get subBannerLockedCompactPay;
+
+  /// No description provided for @subBannerLockedCompactTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.'**
+  String get subBannerLockedCompactTellManager;
+
+  /// No description provided for @entryLockedPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.'**
+  String get entryLockedPay;
+
+  /// No description provided for @entryLockedTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.'**
+  String get entryLockedTellManager;
+
+  /// No description provided for @billNotCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.'**
+  String get billNotCompleted;
+
+  /// No description provided for @billLastDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dernier paiement, tenté le {date}, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.'**
+  String billLastDeclined(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/farm_population.dart';
 import '../domain/livestock_category.dart';
@@ -167,6 +168,7 @@ class LivestockScreen extends ConsumerWidget {
     String farmId, {
     LivestockCategory category = LivestockCategory.layer,
   }) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

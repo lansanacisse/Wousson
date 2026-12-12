@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../contacts/presentation/reminder_button.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart'
@@ -253,12 +254,15 @@ class _ReceivableBlock extends StatelessWidget {
 
     return InkWell(
       onTap: canWrite && sale != null
-          ? () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) =>
-                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
-            )
+          ? () {
+              if (!entryAllowed(context)) return;
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) =>
+                    PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+              );
+            }
           : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
@@ -469,12 +473,15 @@ class _ReceivableRow extends StatelessWidget {
       // PostgreSQL verrouille sur le reglement. Sans elle, on n'ouvre pas
       // une feuille qui echouerait a l'envoi.
       onTap: canWrite && sale != null
-          ? () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) =>
-                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
-            )
+          ? () {
+              if (!entryAllowed(context)) return;
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) =>
+                    PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+              );
+            }
           : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),

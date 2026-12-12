@@ -59,6 +59,21 @@ async function paddle(path: string, body?: unknown): Promise<Objet> {
   return ((await response.json()) as { data?: Objet }).data ?? {};
 }
 
+/** Un ajustement relu chez Paddle : la liste filtrée par identifiant n'en rend qu'un. */
+async function ajustement(id: string): Promise<Objet> {
+  const key = Deno.env.get('PADDLE_API_KEY');
+  if (!key) throw new Error('PADDLE_API_KEY absente');
+  const response = await fetch(`${api()}/adjustments?id=${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (!response.ok) {
+    throw new Error(`Paddle /adjustments : ${response.status} ${await response.text()}`);
+  }
+  const liste = ((await response.json()) as { data?: Objet[] }).data ?? [];
+  if (liste.length === 0) throw new IntrouvableChezPaddle('Paddle /adjustments : introuvable');
+  return liste[0];
+}
+
 /** `PADDLE_PRICE_STANDARD_MONTH_EUR` : le prix Paddle d'un tarif. */
 export function priceEnvName(planCode: string, interval: string, currency: string): string {
   return `PADDLE_PRICE_${planCode}_${interval}_${currency}`.toUpperCase();
@@ -185,8 +200,48 @@ export function readTransaction(event: WebhookEvent, transaction: Objet): Webhoo
   };
 }
 
+/**
+ * Un ajustement relu chez Paddle. Seul un remboursement (ou une
+ * rétrofacturation) APPROUVÉ et TOTAL de la transaction écrit `refunded`.
+ *
+ * - `pending_approval` : demandé, pas encore décidé. Rien ne change ; le
+ *   `adjustment.updated` qui l'approuve arrive avec un autre event_id.
+ * - `rejected` et `reversed` : l'argent n'est pas rendu (ou l'est repris).
+ * - partiel : le paiement reste réglé, la période court encore. Un geste
+ *   commercial partiel ne doit pas faire dire « Remboursé » à l'historique.
+ * - `credit`, `chargeback_warning` et les autres actions ne rendent rien.
+ */
+export function readAdjustment(event: WebhookEvent, ajust: Objet): WebhookEvent {
+  const action = String(ajust.action);
+  if (action !== 'refund' && action !== 'chargeback') {
+    return { ...event, outcome: 'ignored', reason: `ajustement ${action}` };
+  }
+  if (ajust.status !== 'approved') {
+    return { ...event, outcome: 'ignored', reason: `ajustement ${ajust.status}` };
+  }
+  if (ajust.type !== 'full') {
+    return { ...event, outcome: 'ignored', reason: 'ajustement partiel' };
+  }
+  const transaction = texte(ajust.transaction_id);
+  if (!transaction) return { ...event, outcome: 'ignored', reason: 'ajustement sans transaction' };
+  return {
+    ...event,
+    outcome: 'refunded',
+    providerPaymentId: transaction,
+    providerAdjustmentId: texte(ajust.id),
+    // Total : la base rend le montant du paiement lui-même, taxes comprises.
+    amount: null,
+    reason: undefined,
+  };
+}
+
 /** Relit chez Paddle l'objet qu'un événement désigne. */
 async function relire(event: WebhookEvent): Promise<WebhookEvent> {
+  if (event.outcome === 'refunded') {
+    if (!event.providerAdjustmentId) return { ...event, outcome: 'ignored', reason: 'sans ajustement' };
+    return readAdjustment(event, await ajustement(event.providerAdjustmentId));
+  }
+
   if (event.outcome === 'subscription') {
     if (!event.providerSubscriptionId) return { ...event, outcome: 'ignored', reason: 'sans abonnement' };
     const abonnement = await paddle(`/subscriptions/${encodeURIComponent(event.providerSubscriptionId)}`);
@@ -291,6 +346,17 @@ export const paddleProvider: PaymentProvider = {
 
       case 'transaction.completed':
         return { ...base, outcome: 'succeeded', providerPaymentId: texte(objet.id), reason: undefined };
+
+      case 'adjustment.created':
+      case 'adjustment.updated':
+        // Le message ne dit rien de fiable : seule la relecture décide.
+        return {
+          ...base,
+          outcome: 'refunded',
+          providerAdjustmentId: texte(objet.id),
+          providerPaymentId: texte(objet.transaction_id),
+          reason: undefined,
+        };
 
       default:
         return base;

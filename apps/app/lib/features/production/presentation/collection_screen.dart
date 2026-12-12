@@ -8,6 +8,7 @@ import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../onboarding/presentation/first_steps_card.dart';
 import 'collection_labels.dart';
@@ -46,6 +47,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   String? _confirmation;
 
   Future<void> _openSheet(String farmId) async {
+    if (!entryAllowed(context)) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

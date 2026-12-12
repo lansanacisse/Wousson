@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show productionDay;
 import '../../livestock/presentation/livestock_providers.dart';
@@ -445,6 +446,7 @@ Future<String?> showFeedExitSheet(
   required List<StockLine> lines,
   String? initialItemId,
 }) {
+  if (!entryAllowed(context)) return Future<String?>.value();
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,

@@ -3328,7 +3328,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get billManageHint =>
-      'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.';
+      'Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.';
 
   @override
   String get billPortalFailedAction =>
@@ -5635,6 +5635,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.';
 
   @override
+  String billAmountExclTax(String amount) {
+    return '$amount HT';
+  }
+
+  @override
   String billPaymentLine(String date, String formula) {
     return '$formula, le $date';
   }
@@ -5670,4 +5675,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remindNothingDueYet => 'Rien à relancer : ce client ne doit rien.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Abonnement résilié le $date';
+  }
+
+  @override
+  String get subBannerCancelledTitle => 'Votre abonnement est résilié';
+
+  @override
+  String get subBannerLockedCompactPay =>
+      'Saisie suspendue, vos données restent consultables.';
+
+  @override
+  String get subBannerLockedCompactTellManager =>
+      'Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.';
+
+  @override
+  String get entryLockedPay =>
+      'La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.';
+
+  @override
+  String get entryLockedTellManager =>
+      'La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.';
+
+  @override
+  String get billNotCompleted =>
+      'Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.';
+
+  @override
+  String billLastDeclined(String date) {
+    return 'Votre dernier paiement, tenté le $date, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.';
+  }
 }

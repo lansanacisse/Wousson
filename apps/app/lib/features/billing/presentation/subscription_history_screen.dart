@@ -72,7 +72,9 @@ class _Reglement extends StatelessWidget {
   Widget build(BuildContext context) {
     final facture = paiement.invoiceUrl;
     return WoussonCard(
-      title: formatAmount(paiement.amount, paiement.currency),
+      title: context.l10n.billAmountExclTax(
+        formatAmount(paiement.amount, paiement.currency),
+      ),
       subtitle: context.l10n.billPaymentLine(
         formatDay(paiement.createdAt),
         paiement.billingInterval == 'year'
@@ -97,6 +99,8 @@ class _Reglement extends StatelessWidget {
             label: paiement.status.labelIn(context.l10n),
             tone: paiement.status == PaymentStatus.succeeded
                 ? WoussonBadgeTone.positive
+                : paiement.status == PaymentStatus.refunded
+                ? WoussonBadgeTone.neutral
                 : WoussonBadgeTone.critical,
           ),
         ],

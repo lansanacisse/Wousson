@@ -8,6 +8,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_card.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../livestock/presentation/initial_arrival_sheet.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../../production/presentation/collection_providers.dart';
@@ -63,11 +64,14 @@ class FirstStepsCard extends ConsumerWidget {
               label: context.l10n.firstStepsFlock,
               done: hasFlock,
               onTap: access.can(Permissions.livestockMovementCreate)
-                  ? () => showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      builder: (_) => InitialArrivalSheet(farmId: farmId),
-                    )
+                  ? () {
+                      if (!entryAllowed(context)) return;
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => InitialArrivalSheet(farmId: farmId),
+                      );
+                    }
                   : null,
             ),
             _Step(

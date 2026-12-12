@@ -42,10 +42,39 @@ class SubscriptionBanner extends ConsumerWidget {
     final trial = state.status == 'trialing';
 
     if (state.isLocked) {
+      final title = trial
+          ? l.subBannerTrialOverTitle
+          : state.isCancelled
+          ? l.subBannerCancelledTitle
+          : l.subBannerLapsedTitle;
+
+      // SUR TELEPHONE, LE BANDEAU NE MANGE PAS L'ECRAN. Une phrase et un
+      // bouton : le reglement, WhatsApp et l'appel vivent dans l'abonnement.
+      final compact = WoussonLayout.of(
+        MediaQuery.sizeOf(context).width,
+      ).isMobile;
+      if (compact) {
+        return _Frame(
+          child: WoussonNotification(
+            tone: WoussonNotificationTone.warning,
+            title: title,
+            message: canPay
+                ? l.subBannerLockedCompactPay
+                : l.subBannerLockedCompactTellManager,
+            action: canPay
+                ? WoussonButton.secondary(
+                    label: l.subBannerSeeSubscription,
+                    onPressed: () => context.go(kSubscriptionLocation),
+                  )
+                : null,
+          ),
+        );
+      }
+
       return _Frame(
         child: WoussonNotification(
           tone: WoussonNotificationTone.warning,
-          title: trial ? l.subBannerTrialOverTitle : l.subBannerLapsedTitle,
+          title: title,
           message: online
               ? l.subBannerLockedPayOnline
               : canPay

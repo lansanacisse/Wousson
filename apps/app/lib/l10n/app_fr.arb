@@ -1930,7 +1930,7 @@
   "billExemptTitle": "Accès offert",
   "billExemptBody": "Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.",
   "billManage": "Gérer mon abonnement",
-  "billManageHint": "Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.",
+  "billManageHint": "Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.",
   "billPortalFailedAction": "La page de gestion n’a pas pu être ouverte.",
   "billPastDue": "Paiement refusé",
   "billGraceUntil": "La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.",
@@ -3309,6 +3309,14 @@
     }
   },
   "billOpenFailed": "Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.",
+  "billAmountExclTax": "{amount} HT",
+  "@billAmountExclTax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billPaymentLine": "{formula}, le {date}",
   "@billPaymentLine": {
     "placeholders": {
@@ -3329,5 +3337,27 @@
   "invNoEntryYet": "Aucune entrée",
   "lsNoteHintCulling": "Acheteur, motif de la réforme.",
   "lsNoteHintOther": "Observations.",
-  "remindNothingDueYet": "Rien à relancer : ce client ne doit rien."
+  "remindNothingDueYet": "Rien à relancer : ce client ne doit rien.",
+  "billCancelledOn": "Abonnement résilié le {date}",
+  "@billCancelledOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subBannerCancelledTitle": "Votre abonnement est résilié",
+  "subBannerLockedCompactPay": "Saisie suspendue, vos données restent consultables.",
+  "subBannerLockedCompactTellManager": "Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.",
+  "entryLockedPay": "La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.",
+  "entryLockedTellManager": "La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.",
+  "billNotCompleted": "Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.",
+  "billLastDeclined": "Votre dernier paiement, tenté le {date}, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.",
+  "@billLastDeclined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
