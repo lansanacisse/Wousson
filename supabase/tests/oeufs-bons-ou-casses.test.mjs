@@ -1,9 +1,6 @@
 // Un œuf est bon ou cassé (ADR-053).
-//
-// La colonne `dirty` reste en base jusqu'à la seconde migration : une valeur
-// envoyée par l'ancienne version de l'application ne doit plus rien changer.
 
-import { asUser, check, expectEqual, group } from './harness.mjs';
+import { asUser, check, expectDenied, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
 
 const FERME = 'a0000000-0000-4000-8000-0000000000f3';
@@ -34,11 +31,11 @@ async function parcours(client) {
     `insert into public.farm_members (organization_id, farm_id, user_id) values ($1, $2, $3)`,
     [ids.orgA, FERME, ids.aOperator]);
 
-  // 90 œufs, 6 cassés, et 10 « sales » envoyés par l'ancienne version.
+  // 90 œufs, dont 6 cassés.
   await client.query(
     `insert into public.egg_collections
-       (organization_id, farm_id, collection_date, trays, units, broken, dirty, operation_id)
-     values ($1, $2, $3::date, 3, 0, 6, 10, gen_random_uuid())`,
+       (organization_id, farm_id, collection_date, trays, units, broken, operation_id)
+     values ($1, $2, $3::date, 3, 0, 6, gen_random_uuid())`,
     [ids.orgA, FERME, j]);
 
   const stock = await asUser(client, ids.aOperator, () =>
@@ -52,4 +49,19 @@ async function parcours(client) {
   const ligne = periode.rows[0] ?? {};
   expectEqual('le suivi par période rend les cassés', Number(ligne.broken), 6);
   check('et plus aucun œuf sale', !('dirty' in ligne), Object.keys(ligne).join(','));
+
+  const colonne = await client.query(
+    `select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'egg_collections'
+        and column_name = 'dirty'`);
+  expectEqual('la colonne des œufs sales a disparu', colonne.rowCount, 0);
+
+  // Les contraintes ne portent plus que sur les cassés.
+  for (const [cas, casses] of [['négatifs', -1], ['plus nombreux que le total', 91]]) {
+    const code = await expectDenied(client,
+      `update public.egg_collections set broken = $3
+        where farm_id = $1 and collection_date = $2::date`,
+      [FERME, j, casses]);
+    expectEqual(`des cassés ${cas} sont refusés`, code, '23514');
+  }
 }

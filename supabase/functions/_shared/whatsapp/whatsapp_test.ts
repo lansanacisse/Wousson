@@ -77,7 +77,7 @@ Deno.test('conversation : une collecte complète ne s’écrit qu’après Confi
 });
 
 Deno.test('conversation : une étape d’avant le déploiement repart du début', () => {
-  const ancienne = { step: 'dirty', draft: { farmId: 'f1', farmName: 'Ferme A', trays: 28 } } as unknown as State;
+  const ancienne = { step: 'etape_retiree', draft: { farmId: 'f1', farmName: 'Ferme A', trays: 28 } } as unknown as State;
   const t = converse(msg('2'), ancienne, ctx());
   egal(t.state?.step, 'trays', 'la collecte recommence aux alvéoles');
   vrai(t.action === undefined, 'rien ne s’écrit');

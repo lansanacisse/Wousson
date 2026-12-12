@@ -160,11 +160,11 @@ async function seedFarmData(client, organizationId, farm) {
     await client.query(
       `insert into public.egg_collections
          (organization_id, farm_id, collection_date, trays, units, broken,
-          dirty, operation_id, device_id)
-       values ($1, $2, $3, $4, $5, $6, $7, $8::uuid, 'demo-seed')
+          operation_id, device_id)
+       values ($1, $2, $3, $4, $5, $6, $7::uuid, 'demo-seed')
        on conflict (farm_id, collection_date) do update
          set trays = excluded.trays, units = excluded.units,
-             broken = excluded.broken, dirty = excluded.dirty`,
+             broken = excluded.broken`,
       [
         organizationId,
         farm.id,
@@ -172,7 +172,6 @@ async function seedFarmData(client, organizationId, farm) {
         collection.trays,
         collection.units,
         collection.broken ?? 0,
-        collection.dirty ?? 0,
         operationId(farm.id, 'c', index),
       ],
     );
