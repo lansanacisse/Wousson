@@ -3393,6 +3393,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billTrialKeptHint =>
+      'You can pay now without losing your trial days: the subscription starts when the trial ends.';
+
+  @override
+  String billTrialThenPaid(String start, String end) {
+    return 'Trial until $start, then paid subscription until $end';
+  }
+
+  @override
   String get billNoRenewal =>
       'You asked not to renew. The current period runs to its end.';
 

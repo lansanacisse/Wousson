@@ -1037,6 +1037,8 @@
   "billActive": "Active",
   "billPeriodEnded": "Period ended on {date}",
   "billValidUntil": "Valid until {date}",
+  "billTrialKeptHint": "You can pay now without losing your trial days: the subscription starts when the trial ends.",
+  "billTrialThenPaid": "Trial until {start}, then paid subscription until {end}",
   "billNoRenewal": "You asked not to renew. The current period runs to its end.",
   "billDataReadable": "Your data stays available. Pay to reopen data entry.",
   "billHistory": "History",

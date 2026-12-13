@@ -265,7 +265,8 @@ export const PAGES: PageTexts = {
     trialTitle: 'Fourteen-day trial',
     trialBody: (days) =>
       `${days}-day free trial, no card required, to record your ` +
-      'collections and see your first indicators. No commitment.',
+      'collections and see your first indicators. No commitment. Subscribing ' +
+      'during the trial does not cost you a single day.',
     paymentTitle: 'Payment secured by Paddle',
     paymentBody:
       'Card payment is processed by Paddle, the official reseller of ' +

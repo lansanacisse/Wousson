@@ -69,6 +69,7 @@ depart le jour ou la question se rouvre.
 | [ADR-058](ADR-058-abonnement-mensuel-seulement.md) | Abonnement mensuel seulement, plus de formule annuelle | accepte |
 | [ADR-059](ADR-059-annuler-une-vente-payee.md) | Annuler une vente annule ses règlements | accepte |
 | [ADR-060](ADR-060-la-ferme-choisie-se-garde-dans-le-compte.md) | La ferme choisie se garde dans le compte | accepte |
+| [ADR-061](ADR-061-payer-pendant-l-essai-ne-fait-rien-perdre.md) | Payer pendant l'essai ne fait rien perdre : l'abonnement commence à la fin de l'essai | accepte |
 | [ADR-062](ADR-062-l-onglet-argent-regroupe-l-argent.md) | L’onglet Argent regroupe ventes, dépenses, créances et marges | accepte |
 | [ADR-063](ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) | L’aliment sorti sans prix prend le prix de l’achat qui suit | accepte |
 

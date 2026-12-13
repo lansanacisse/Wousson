@@ -2005,6 +2005,18 @@
       }
     }
   },
+  "billTrialKeptHint": "Vous pouvez payer dès maintenant sans perdre vos jours d’essai : l’abonnement commence à la fin de l’essai.",
+  "billTrialThenPaid": "Essai jusqu’au {start}, puis abonnement payé jusqu’au {end}",
+  "@billTrialThenPaid": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "billNoRenewal": "Vous avez demandé à ne pas renouveler. La période en cours va à son terme.",
   "billDataReadable": "Vos données restent consultables. Réglez pour rouvrir la saisie.",
   "billHistory": "Historique",

@@ -180,6 +180,7 @@ désactivé en base et `year` est refusé au checkout.
   Échec d'ouverture : message unique, sans référence. L'historique ne montre
   que les règlements aboutis ou refusés (date, montant, formule). La bannière de
   fin d'essai invite le responsable à régler en ligne.
+* **Payer pendant l'essai** (ADR-061, 13 décembre 2026) : l'essai court jusqu'à son terme ; la première période payée commence à sa fin (statut `active`, `current_period_start` future). La base fixe les dates ; après l'écriture du règlement, le webhook demande à Paddle de décaler son prochain prélèvement (`alignBilling`, `PATCH next_billed_at`, sans proratisation). Un échec répond 503 et Paddle rejoue. Payé après l'essai : la période commence au paiement.
 * **Lien de paiement par défaut** (Paddle, Checkout settings) :
   `https://wousson.com/pay/`. Paddle y ajoute `?_ptxn=txn_...` ; la page
   statique `/pay` (et `/en/pay`, `noindex`, hors plan du site) charge Paddle.js,

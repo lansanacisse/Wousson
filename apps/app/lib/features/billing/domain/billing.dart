@@ -335,6 +335,7 @@ class SubscriptionState {
   const SubscriptionState({
     required this.status,
     this.planName,
+    this.currentPeriodStart,
     this.currentPeriodEnd,
     this.cancelledAt,
     this.cancelAtPeriodEnd = false,
@@ -356,6 +357,9 @@ class SubscriptionState {
     return SubscriptionState(
       status: row['status'] as String,
       planName: plan?['name'] as String?,
+      currentPeriodStart: row['current_period_start'] == null
+          ? null
+          : DateTime.parse(row['current_period_start'] as String),
       currentPeriodEnd: row['current_period_end'] == null
           ? null
           : DateTime.parse(row['current_period_end'] as String),
@@ -369,6 +373,7 @@ class SubscriptionState {
 
   final String status;
   final String? planName;
+  final DateTime? currentPeriodStart;
   final DateTime? currentPeriodEnd;
 
   /// Jour de la résiliation. Un abonnement résilié s'arrête ce jour-là, même
@@ -404,6 +409,15 @@ class SubscriptionState {
       !exempt &&
       managedByProvider &&
       (status == 'active' || status == 'past_due');
+
+  /// Payé pendant l'essai (ADR-061) : la période payée n'a pas commencé,
+  /// elle commence à la fin de l'essai. Le jour dit est celui du serveur ;
+  /// l'écran ne calcule rien.
+  DateTime? get paidFrom {
+    final start = currentPeriodStart;
+    if (exempt || status != 'active' || start == null) return null;
+    return start.isAfter(DateTime.now()) ? start : null;
+  }
 
   bool get isCancelled => !exempt && status == 'cancelled';
 

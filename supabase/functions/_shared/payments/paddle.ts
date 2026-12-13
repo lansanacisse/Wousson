@@ -35,12 +35,12 @@ function api(): string {
  */
 export class IntrouvableChezPaddle extends Error {}
 
-async function paddle(path: string, body?: unknown): Promise<Objet> {
+async function paddle(path: string, body?: unknown, method?: 'PATCH'): Promise<Objet> {
   const key = Deno.env.get('PADDLE_API_KEY');
   if (!key) throw new Error('PADDLE_API_KEY absente');
 
   const response = await fetch(`${api()}${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
+    method: method ?? (body === undefined ? 'GET' : 'POST'),
     headers: {
       Authorization: `Bearer ${key}`,
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -376,6 +376,42 @@ export const paddleProvider: PaymentProvider = {
       }
       throw error;
     }
+  },
+
+  async alignBilling(providerSubscriptionId: string, periodEnd: string): Promise<boolean> {
+    const cible = new Date(periodEnd);
+    if (Number.isNaN(cible.getTime())) throw new Error('fin de période illisible');
+
+    const chemin = `/subscriptions/${encodeURIComponent(providerSubscriptionId)}`;
+    let abonnement: Objet;
+    try {
+      abonnement = await paddle(chemin);
+    } catch (error) {
+      // Introuvable : un abonnement d'un autre compte ou supprimé ne le
+      // deviendra jamais, le rejouer ne sert à rien. Réseau, 5xx et autres 4xx
+      // lèvent toujours : 503, Paddle rejoue.
+      if (error instanceof IntrouvableChezPaddle) {
+        console.error(`[paddle] alignement : abonnement introuvable chez Paddle`);
+        return false;
+      }
+      throw error;
+    }
+
+    // Seul un abonnement qui prélève peut être décalé ; une pause, une
+    // résiliation ou un essai de Paddle ne se touchent pas.
+    if (abonnement.status !== 'active') return false;
+
+    // Retarder seulement : une échéance déjà à la bonne date, ou plus tardive,
+    // ne bouge pas. C'est ce qui rend le rejeu inoffensif, et ce qui interdit
+    // à un événement tardif d'avancer un prélèvement.
+    const actuelle = texte(abonnement.next_billed_at);
+    if (actuelle && new Date(actuelle).getTime() >= cible.getTime() - 60_000) return false;
+
+    await paddle(chemin, {
+      next_billed_at: cible.toISOString(),
+      proration_billing_mode: 'do_not_bill',
+    }, 'PATCH');
+    return true;
   },
 
   async createPortal(customerId: string, _returnUrl: string): Promise<string> {
