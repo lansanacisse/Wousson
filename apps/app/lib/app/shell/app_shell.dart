@@ -13,6 +13,7 @@ import '../theme/wousson_colors.dart';
 import '../theme/wousson_theme.dart';
 import 'navigation_layout.dart';
 import 'shell_routes.dart';
+import 'tab_section_bar.dart';
 import 'web_sidebar.dart';
 
 /// Coquille de l'application.
@@ -26,40 +27,8 @@ import 'web_sidebar.dart';
 ///   desktop   barre laterale et contenu large
 ///
 /// Les onglets viennent de `navigation_layout.dart` : cinq par role, dans
-/// un ordre fixe. Voir ADR-005.
-/// Onglet a marquer pour le chemin courant.
-///
-/// TROIS ETAPES, DANS CET ORDRE :
-///
-///   1. l'ecran EST un onglet, le cas courant ;
-///   2. il declare un onglet parent, et ce role le possede, le detail
-///      d'une vente reste sous Finances ;
-///   3. rien de tout cela, il vient donc de « Autres fonctionnalites »,
-///      qui vit sur la fiche Compte. C'est la que le marqueur se pose.
-///
-/// L'etape 2 depend du ROLE, pas seulement de la route : `/sales` est un
-/// onglet chez le gestionnaire et un detail de Finances chez le
-/// responsable. C'est pourquoi la correspondance directe passe en premier.
-///
-/// La derniere etape ne peut pas echouer : les quatre profils ont un
-/// onglet Compte (ADR-005). Elle rend `-1` impossible, et c'est ce `-1`
-/// replie sur zero qui faisait sauter le marqueur sur le premier onglet.
-int _selectedTab(List<AppTab> tabs, String currentPath) {
-  bool matches(AppTab tab) =>
-      currentPath == tab.path || currentPath.startsWith('${tab.path}/');
-
-  final direct = tabs.indexWhere(matches);
-  if (direct >= 0) return direct;
-
-  final parent = routeForPath(currentPath)?.parentTab;
-  if (parent != null) {
-    final byParent = tabs.indexWhere((tab) => tab.path == parent);
-    if (byParent >= 0) return byParent;
-  }
-
-  return tabs.indexWhere((tab) => tab.path == '/account');
-}
-
+/// un ordre fixe. Voir ADR-005. L'onglet marque vient de
+/// [selectedTabIndex] ; les rubriques d'un onglet, de [TabSectionBar].
 class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});
 
@@ -72,7 +41,7 @@ class AppShell extends ConsumerWidget {
     final layout = WoussonLayout.of(MediaQuery.sizeOf(context).width);
 
     final currentPath = GoRouterState.of(context).uri.path;
-    final selectedIndex = _selectedTab(tabs, currentPath);
+    final selectedIndex = selectedTabIndex(tabs, currentPath);
 
     // Le titre vient du registre des routes : c'est lui qui nomme l'ecran
     // reellement affiche, y compris quand ce n'est pas celui de l'onglet
@@ -93,8 +62,14 @@ class AppShell extends ConsumerWidget {
 
     // La fin d'essai et l'abonnement echu se disent au-dessus de chaque
     // ecran, dans les trois dispositions (ADR-023).
+    //
+    // Les rubriques d'un onglet, sous la barre haute, la ou les onglets
+    // sont une barre ou un rail. La barre laterale les nomme deja une a une
+    // dans son bloc Finances (ADR-062).
     final framed = Column(
       children: <Widget>[
+        if (layout != WoussonLayout.desktop)
+          TabSectionBar(currentPath: currentPath),
         const SubscriptionBanner(),
         const DeletionBanner(),
         Expanded(child: child),

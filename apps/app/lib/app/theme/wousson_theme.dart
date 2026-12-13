@@ -120,6 +120,9 @@ abstract final class WoussonTheme {
   /// et navigateur s.alignent sur une meme ligne.
   static const double controlHeight = 48;
 
+  /// Epaisseur du trait qui souligne la rubrique choisie d'un onglet.
+  static const double sectionIndicator = 3;
+
   /// Hauteur du bouton de connexion.
   static const double signInButtonHeight = 58;
 

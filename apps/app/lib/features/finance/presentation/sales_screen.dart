@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
-import '../../../app/shell/navigation_layout.dart' show NavLabel, tabsFor;
+import '../../../app/shell/navigation_layout.dart'
+    show NavLabel, sectionPathsOnBar, tabsFor;
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
@@ -49,11 +50,12 @@ class SalesScreen extends ConsumerWidget {
   }
 }
 
-/// Les autres ecrans de l'argent, depuis l'onglet qui porte ce nom.
+/// Les autres ecrans de l'argent, depuis la liste des ventes.
 ///
-/// L'ESSAI DU 18 NOVEMBRE N'A PAS TROUVE LES DEPENSES : l'onglet « Argent »
-/// du responsable ouvre les ventes, et rien n'y menait ailleurs. Seuls
-/// apparaissent les ecrans permis et absents de la barre.
+/// Seuls apparaissent les ecrans permis, absents de la barre et des
+/// rubriques de ses onglets. Chez le responsable, l'onglet Argent les
+/// porte deja (ADR-062) : il ne reste rien. Le gestionnaire y trouve les
+/// creances de ses ventes.
 class _MoneyShortcuts extends ConsumerWidget {
   const _MoneyShortcuts();
 
@@ -82,7 +84,10 @@ class _MoneyShortcuts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(accessProvider);
-    final onTabBar = tabsFor(access).map((tab) => tab.path).toSet();
+    final onTabBar = <String>{
+      ...tabsFor(access).map((tab) => tab.path),
+      ...sectionPathsOnBar(access),
+    };
     final shown = <(String, NavLabel, String, IconData)>[
       for (final entry in _entries)
         if (access.can(entry.$3) && !onTabBar.contains(entry.$1)) entry,

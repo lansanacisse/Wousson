@@ -2,6 +2,7 @@
 
 **Statut** : acceptée
 **Date** : 2026-09-27
+**Amendée par** : [ADR-062](ADR-062-l-onglet-argent-regroupe-l-argent.md) (l’onglet Argent regroupe ventes, dépenses, créances et marges)
 **Liée à** : [ADR-005](ADR-005-navigation-par-role.md), [ADR-007](ADR-007-navigation-web-groupee.md), [ADR-010](ADR-010-suivi-par-periode.md), [ADR-012](ADR-012-alertes-calculees-a-la-demande.md), [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md), [ADR-027](ADR-027-le-responsable-distribue-les-gestes.md)
 
 ## Contexte

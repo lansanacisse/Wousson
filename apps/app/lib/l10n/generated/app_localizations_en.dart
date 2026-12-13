@@ -143,6 +143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMoney => 'Money';
 
   @override
+  String get navTabSections => 'Tab sections';
+
+  @override
   String homeLayingRateOn(String day) {
     return 'Laying rate, $day';
   }
