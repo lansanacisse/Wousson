@@ -143,6 +143,16 @@ export interface PaymentProvider {
    */
   finalize?(event: WebhookEvent): Promise<WebhookEvent>;
 
+  /**
+   * Aligne l'echeance du fournisseur sur la fin de periode que la base a
+   * fixee (ADR-061) : un client qui paie pendant son essai est encaisse tout
+   * de suite, mais son prochain prelevement ne doit tomber qu'un mois apres
+   * la fin de l'essai. Ne fait que RETARDER, jamais avancer. Rend vrai si le
+   * fournisseur a ete modifie. Leve en cas de panne : le webhook repond 503
+   * et le fournisseur rejoue. Idempotent. Absente chez qui n'en a pas besoin.
+   */
+  alignBilling?(providerSubscriptionId: string, periodEnd: string): Promise<boolean>;
+
   /** Adresse du portail ou le client gere son abonnement, s'il en a un. */
   createPortal?(customerId: string, returnUrl: string): Promise<string>;
 }

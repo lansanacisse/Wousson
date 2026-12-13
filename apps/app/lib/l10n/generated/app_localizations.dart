@@ -5983,6 +5983,18 @@ abstract class AppLocalizations {
   /// **'Valable jusqu’au {date}'**
   String billValidUntil(String date);
 
+  /// No description provided for @billTrialKeptHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez payer dès maintenant sans perdre vos jours d’essai : l’abonnement commence à la fin de l’essai.'**
+  String get billTrialKeptHint;
+
+  /// No description provided for @billTrialThenPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai jusqu’au {start}, puis abonnement payé jusqu’au {end}'**
+  String billTrialThenPaid(String start, String end);
+
   /// No description provided for @billNoRenewal.
   ///
   /// In fr, this message translates to:

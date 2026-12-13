@@ -25,6 +25,35 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+/**
+ * ADR-061 : une periode payee qui n'a pas commence (client qui a paye pendant
+ * son essai) doit aussi etre celle du fournisseur, sinon il prelevera trop
+ * tot. La base reste la source de verite : on relit SA periode, on ne calcule
+ * rien ici. Rejouable : l'adaptateur ne fait que retarder, une echeance deja
+ * alignee ne produit aucun appel.
+ */
+async function alignerEcheance(
+  provider: PaymentProvider,
+  client: ReturnType<typeof serviceClient>,
+  providerSubscriptionId: string | null | undefined,
+): Promise<void> {
+  if (!provider.alignBilling || !providerSubscriptionId) return;
+
+  const { data, error } = await client
+    .from('subscriptions')
+    .select('current_period_start, current_period_end')
+    .eq('provider', provider.code)
+    .eq('provider_subscription_id', providerSubscriptionId)
+    .maybeSingle();
+  if (error) throw new Error(`lecture de la période impossible : ${error.message}`);
+
+  const debut = data?.current_period_start ? new Date(data.current_period_start) : null;
+  if (!debut || !data?.current_period_end || debut.getTime() <= Date.now()) return;
+
+  const modifie = await provider.alignBilling(providerSubscriptionId, data.current_period_end);
+  if (modifie) console.log(`[${provider.code}] echeance alignee sur la fin d'essai`);
+}
+
 export async function handleWebhook(
   provider: PaymentProvider,
   request: Request,
@@ -201,6 +230,23 @@ export async function handleWebhook(
         p_reason: evenement.reason ?? null,
         p_payload: payload,
       });
+  }
+
+  // --- 3 bis. L'echeance du fournisseur suit la base (ADR-061) --------
+  //
+  // APRES l'ecriture, jamais avant : la base decide de l'acces, et une panne
+  // du fournisseur ne retire rien au client. 503 : le fournisseur rejoue, le
+  // reglement revient en `already_applied` et l'alignement est retente.
+  if (
+    !resultat.error &&
+    (evenement.outcome === 'succeeded' || evenement.outcome === 'subscription')
+  ) {
+    try {
+      await alignerEcheance(provider, client, evenement.providerSubscriptionId);
+    } catch (error) {
+      console.error(`[${provider.code}] alignement de l'echeance impossible : ${error}`);
+      return json({ error: 'alignement impossible' }, 503);
+    }
   }
 
   if (resultat.error) {

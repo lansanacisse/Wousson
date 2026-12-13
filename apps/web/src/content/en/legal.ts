@@ -676,7 +676,9 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'Every organisation that creates its account gets a ' +
                 'fourteen-day free trial, with no card. When the trial ends, ' +
                 'data entry is suspended until a subscription is taken out; ' +
-                'the data stays readable.',
+                'the data stays readable. A subscription taken out during the ' +
+                'trial does not shorten it: the subscription starts when the ' +
+                'trial ends.',
               'The subscription has no commitment. It renews automatically ' +
                 'at the end of each monthly period, by charging the saved ' +
                 'payment method.',

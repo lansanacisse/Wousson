@@ -93,7 +93,7 @@ class SupabaseBillingRepository implements BillingRepository {
     final row = await _client
         .from('subscriptions')
         .select(
-          'status, current_period_end, cancelled_at, cancel_at_period_end, '
+          'status, current_period_start, current_period_end, cancelled_at, cancel_at_period_end, '
           'provider_subscription_id, plans(name)',
         )
         .maybeSingle();

@@ -170,6 +170,11 @@ class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
           ),
           const SizedBox(height: WoussonSpacing.sm),
         ],
+        if (ref.watch(subscriptionStateProvider).value case final etat?
+            when etat.isTrial && !etat.isLocked) ...<Widget>[
+          Text(context.l10n.billTrialKeptHint),
+          const SizedBox(height: WoussonSpacing.sm),
+        ],
         if (!kIsWeb) ...<Widget>[
           Text(context.l10n.billMobileBrowserHint),
           const SizedBox(height: WoussonSpacing.sm),

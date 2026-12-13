@@ -39,6 +39,46 @@ void main() {
     expect(find.text('Essai'), findsNothing);
   });
 
+  testWidgets(
+    'payé pendant l’essai : l’essai puis la période payée, accès ouvert',
+    (tester) async {
+      final debut = DateTime.now().add(const Duration(days: 10));
+      final fin = DateTime.now().add(const Duration(days: 41));
+      final etat = SubscriptionState(
+        status: 'active',
+        currentPeriodStart: debut,
+        currentPeriodEnd: fin,
+        managedByProvider: true,
+      );
+      await pump(tester, etat);
+
+      expect(etat.paidFrom, debut);
+      expect(etat.isLocked, isFalse);
+      expect(
+        find.text(
+          'Essai jusqu’au ${formatDay(debut)}, '
+          'puis abonnement payé jusqu’au ${formatDay(fin)}',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Saisie suspendue'), findsNothing);
+    },
+  );
+
+  testWidgets('une période payée déjà commencée se dit « Valable jusqu’au »', (
+    tester,
+  ) async {
+    final etat = SubscriptionState(
+      status: 'active',
+      currentPeriodStart: DateTime.now().subtract(const Duration(days: 3)),
+      currentPeriodEnd: later,
+    );
+    await pump(tester, etat);
+
+    expect(etat.paidFrom, isNull);
+    expect(find.textContaining('Valable jusqu’au'), findsOneWidget);
+  });
+
   testWidgets('résilié : la date de résiliation, jamais l’échéance future', (
     tester,
   ) async {

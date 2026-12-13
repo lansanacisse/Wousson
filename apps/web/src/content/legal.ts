@@ -751,7 +751,9 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'Toute organisation qui crée son compte bénéficie de quatorze ' +
                 'jours d’essai gratuit, sans carte bancaire. À la fin de ' +
                 'l’essai, la saisie est suspendue tant qu’aucun abonnement ' +
-                'n’est souscrit ; les données restent consultables.',
+                'n’est souscrit ; les données restent consultables. Un abonnement ' +
+                'souscrit pendant l’essai ne fait perdre aucun jour d’essai : ' +
+                'il commence à la fin de l’essai.',
               'L’abonnement est sans engagement. Il se renouvelle ' +
                 'automatiquement à la fin de chaque période mensuelle, par ' +
                 'prélèvement sur le moyen de paiement enregistré.',

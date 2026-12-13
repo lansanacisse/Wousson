@@ -28,6 +28,9 @@ async function tenter(client, sql, params = []) {
 
 const dans = (jours) => new Date(Date.now() + jours * 86_400_000);
 
+const plusUnMois = async (client, date) =>
+  (await client.query("select ($1::timestamptz + interval '1 month') as d", [date])).rows[0].d;
+
 const ouvrir = (client, periode = 'month') =>
   asUser(client, ids.bManager, () =>
     tenter(
@@ -190,13 +193,14 @@ export async function run(client) {
   const finalA = await etat(client);
   expectEqual('actif', finalA?.status, 'active');
   expectEqual(
-    'période de Paddle, et non l’essai prolongé',
+    'fin = fin d’essai + un mois, pas la période de Paddle (ADR-061)',
     finalA?.current_period_end?.getTime(),
-    finA.getTime(),
+    (await plusUnMois(client, entre.current_period_end)).getTime(),
   );
 
   // transaction.completed AVANT subscription.created.
   await poserEssai(client, { jours: 5 });
+  const finB0 = (await etat(client)).current_period_end;
   await client.query('delete from public.subscription_payments where organization_id = $1', [ids.orgB]);
   const refB = (await ouvrir(client)).value?.reference;
   const finB = dans(31);
@@ -206,7 +210,73 @@ export async function run(client) {
   check('l’état arrive ensuite sans rien défaire', puis.ok, puis.message ?? '');
   const finalB = await etat(client);
   expectEqual('actif', finalB?.status, 'active');
-  expectEqual('même période', finalB?.current_period_end?.getTime(), finB.getTime());
+  expectEqual(
+    'même période, décalée sur la fin d’essai',
+    finalB?.current_period_end?.getTime(),
+    (await plusUnMois(client, finB0)).getTime(),
+  );
+
+  // ===================================================================
+  group('Payer pendant l’essai ne fait rien perdre (ADR-061)');
+  // ===================================================================
+
+  await poserEssai(client, { jours: 12 });
+  const finEssai = (await etat(client)).current_period_end;
+  const refEssai = (await ouvrir(client)).value?.reference;
+  // Paddle facture du jour du paiement à un mois plus tard : la base l'ignore.
+  const finDePaddle = await plusUnMois(client, new Date());
+  const tot = await regler(client, 'evt_pdl_61', refEssai, 'txn_pdl_61', finDePaddle, 'sub_pdl_61');
+  check('payé pendant l’essai : réglé', tot.value?.applied === true, tot.value?.reason ?? tot.message ?? '');
+
+  const paye = await etat(client);
+  expectEqual('actif', paye?.status, 'active');
+  expectEqual('la période payée commence à la fin de l’essai', paye?.current_period_start?.getTime(), finEssai.getTime());
+  expectEqual(
+    'elle finit un mois plus tard',
+    paye?.current_period_end?.getTime(),
+    (await plusUnMois(client, finEssai)).getTime(),
+  );
+  check('l’accès reste complet pendant le reste de l’essai', !(await verrouillee(client)));
+
+  const rejeu = await regler(client, 'evt_pdl_61', refEssai, 'txn_pdl_61', finDePaddle, 'sub_pdl_61');
+  expectEqual('même événement : ignoré', rejeu.value?.reason, 'already_applied');
+  const autre = await regler(client, 'evt_pdl_61b', refEssai, 'txn_pdl_61', finDePaddle, 'sub_pdl_61');
+  expectEqual('autre événement, même transaction : ignoré', autre.value?.reason, 'already_settled');
+  expectEqual(
+    'la période n’a ni doublé ni bougé',
+    (await etat(client))?.current_period_end?.getTime(),
+    paye?.current_period_end?.getTime(),
+  );
+
+  const { rows: activ } = await client.query(
+    `select payload ->> 'trial_kept' as garde from public.subscription_events
+      where organization_id = $1 and event_type in ('activated', 'renewed')
+        and payload ->> 'trial_kept' = 'true'`,
+    [ids.orgB],
+  );
+  expectEqual('l’événement dit que l’essai est gardé', activ[0]?.garde, 'true');
+
+  // Remboursé en entier avant la fin de l'essai : le client retrouve son essai.
+  const remb = await tenter(
+    client,
+    `select public.refund_subscription_payment(
+              'paddle', 'evt_pdl_61r', null, null, '{}'::jsonb, 'txn_pdl_61') as r`,
+  );
+  check('remboursement total accepté', remb.ok && remb.value?.applied === true, remb.message ?? '');
+  const rendu = await etat(client);
+  expectEqual('retour à l’essai', rendu?.status, 'trialing');
+  expectEqual('jusqu’à la date d’origine', rendu?.current_period_end?.getTime(), finEssai.getTime());
+  check('toujours ouvert', !(await verrouillee(client)));
+
+  // Payé APRÈS l'essai : la période commence au paiement, comme avant.
+  await poserEssai(client, { jours: -2 });
+  const refApres = (await ouvrir(client)).value?.reference;
+  const finApres = await plusUnMois(client, new Date());
+  const apresEssai = await regler(client, 'evt_pdl_62', refApres, 'txn_pdl_62', finApres, 'sub_pdl_62');
+  check('payé après l’essai : réglé', apresEssai.value?.applied === true, apresEssai.value?.reason ?? '');
+  const e2 = await etat(client);
+  expectEqual('fin = celle de Paddle', e2?.current_period_end?.getTime(), finApres.getTime());
+  check('début passé : la période a commencé', e2?.current_period_start.getTime() <= Date.now() + 1000);
 
   // ===================================================================
   group('Paddle : un essai échu verrouille, piloté ou non');
