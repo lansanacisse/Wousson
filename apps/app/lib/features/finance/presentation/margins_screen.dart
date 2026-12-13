@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -14,6 +15,7 @@ import '../../insights/domain/period_metrics.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart';
 import '../../insights/presentation/period_selector.dart';
+import '../../inventory/presentation/inventory_providers.dart';
 
 /// Marge : le detail qui permet de la refaire de tete.
 ///
@@ -185,7 +187,16 @@ class _MarginBreakdown extends ConsumerWidget {
           if (cost != null && cost.unvaluedFeed > 0) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             Text(
-              l.finUnvaluedFeed(formatDecimal(cost.unvaluedFeed, 1)),
+              l.finUnvaluedFeed(switch (ref.watch(
+                feedUnitProvider(query.farmId),
+              )) {
+                final unit? => MeasurementUnit.describe(
+                  cost.unvaluedFeed,
+                  unit,
+                  l,
+                ),
+                null => formatQuantity(cost.unvaluedFeed),
+              }),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),

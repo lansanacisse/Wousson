@@ -131,7 +131,7 @@ export async function run(client) {
     );
     check(
       'et le message dit pourquoi',
-      !bloque.ok && (bloque.message ?? '').includes('abonnement'),
+      !bloque.ok && (bloque.message ?? '').startsWith('Abonnement échu'),
       bloque.message ?? '',
     );
   }

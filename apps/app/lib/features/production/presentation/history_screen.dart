@@ -7,11 +7,13 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../finance/domain/period_closure.dart';
 import '../../livestock/domain/livestock_event.dart';
@@ -298,6 +300,7 @@ class _CollectionRow extends ConsumerWidget {
   }
 
   void _correct(BuildContext context) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -306,9 +309,7 @@ class _CollectionRow extends ConsumerWidget {
     );
   }
 
-  static String _shortDate(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/'
-      '${date.month.toString().padLeft(2, '0')}';
+  static String _shortDate(DateTime date) => formatListDate(date);
 }
 
 /// Les mortalites declarees, en lecture seule.

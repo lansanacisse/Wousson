@@ -86,9 +86,24 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
     final theme = Theme.of(context);
     final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
     final chicks = population?.chicks ?? 0;
+    // La borne est la date choisie : la base refuse aussi une mise en ponte
+    // que les mortalites posterieures rendraient impossible.
+    final removable = ref.watch(
+      removableCountProvider((
+        farmId: widget.farmId,
+        category: LivestockCategory.chick,
+        day: productionDay(_occurredOn),
+      )),
+    );
+    final available = removable.value;
+    final maximum = available ?? chicks;
 
-    // Toute la bande par defaut.
-    final quantity = (_quantity ?? chicks).clamp(1, chicks < 1 ? 1 : chicks);
+    // Toute la bande disponible par defaut. Ce qui est tape reste tel quel,
+    // meme au-dela : le champ dit pourquoi et le bouton reste inerte.
+    final quantity = _quantity ?? (maximum < 1 ? 1 : maximum);
+    final accepted =
+        !removable.isLoading &&
+        WoussonCounter.accepts(quantity, minimum: 1, maximum: maximum);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -135,9 +150,11 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
               label: context.l10n.lsHowManyChicksMove,
               value: quantity,
               minimum: 1,
-              // Indicatif : le serveur compte aussi les mortalites
-              // posterieures a la date.
-              maximum: chicks < 1 ? 1 : chicks,
+              maximum: maximum,
+              aboveMaximumText: context.l10n.lsAboveRemovable(
+                quantity,
+                LivestockCategory.chick.countIn(maximum, context.l10n),
+              ),
               enabled: !_submitting && chicks > 0,
               onChanged: (value) => setState(() => _quantity = value),
             ),
@@ -163,7 +180,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
               icon: Icons.egg_outlined,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || chicks <= 0
+              onPressed: _submitting || chicks <= 0 || !accepted
                   ? null
                   : () => _submit(quantity),
             ),

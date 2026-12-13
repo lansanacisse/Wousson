@@ -7,11 +7,13 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/farm_population.dart';
 import '../domain/livestock_category.dart';
@@ -166,6 +168,7 @@ class LivestockScreen extends ConsumerWidget {
     String farmId, {
     LivestockCategory category = LivestockCategory.layer,
   }) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -293,7 +296,7 @@ class _MovementList extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 SizedBox(
-                  width: 72,
+                  width: 88,
                   child: Text(
                     _shortDate(event.occurredOn),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -363,9 +366,7 @@ class _MovementList extends StatelessWidget {
         )
       : null;
 
-  static String _shortDate(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/'
-      '${date.month.toString().padLeft(2, '0')}';
+  static String _shortDate(DateTime date) => formatListDate(date);
 }
 
 /// Action principale du cheptel, reutilisee par l'ecran de mortalite.

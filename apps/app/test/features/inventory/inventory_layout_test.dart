@@ -76,7 +76,7 @@ void main() {
     createdBy: 'u-2',
   );
 
-  Future<void> pumpAt(
+  Future<FakeInventoryRepository> pumpAt(
     WidgetTester tester,
     Size size, {
     List<StockLine>? stock,
@@ -89,19 +89,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final repository = FakeInventoryRepository(
+      stockLines: stock ?? lines,
+      movementsList: movements ?? <InventoryMovement>[movement],
+      // L'historique de la page ne lit que ce qu'un test lui donne :
+      // sans cela, chaque nom d'article s'afficherait deux fois.
+      historyList: movements ?? const <InventoryMovement>[],
+      names: const <String, String>{'u-2': 'Mamadou Bah'},
+    );
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          inventoryRepositoryProvider.overrideWithValue(
-            FakeInventoryRepository(
-              stockLines: stock ?? lines,
-              movementsList: movements ?? <InventoryMovement>[movement],
-              // L'historique de la page ne lit que ce qu'un test lui donne :
-              // sans cela, chaque nom d'article s'afficherait deux fois.
-              historyList: movements ?? const <InventoryMovement>[],
-              names: const <String, String>{'u-2': 'Mamadou Bah'},
-            ),
-          ),
+          inventoryRepositoryProvider.overrideWithValue(repository),
           currentFarmIdProvider.overrideWith(StubCurrentFarm.new),
           farmPopulationProvider.overrideWith(
             (ref, farmId) async => FarmPopulation(farmId: farmId, layers: 500),
@@ -131,6 +131,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return repository;
   }
 
   testWidgets('sur grand écran, une ligne par article et des colonnes', (
@@ -672,6 +673,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  group('Le seuil d’alerte se règle depuis la fiche', () {
+    Future<FakeInventoryRepository> openSon(WidgetTester tester) async {
+      final repository = await pumpAt(tester, const Size(1400, 900));
+      await tester.tap(find.text('Son de ble').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Modifier le seuil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modifier le seuil'));
+      await tester.pumpAndSettle();
+      return repository;
+    }
+
+    testWidgets('modifier le seuil l’enregistre et le montre', (tester) async {
+      final repository = await openSon(tester);
+
+      // Le seuil actuel est pré-rempli, sans séparateur ni décimale inutile.
+      expect(find.widgetWithText(TextField, '20'), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, '20'), '35,5');
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.thresholds, <(String, double?)>[('i-1', 35.5)]);
+      expect(find.text('Seuil d’alerte enregistré.'), findsOneWidget);
+      expect(find.text('35,50 kg'), findsWidgets);
+    });
+
+    testWidgets('retirer le seuil envoie un seuil nul', (tester) async {
+      final repository = await openSon(tester);
+
+      await tester.tap(find.text('Retirer le seuil'));
+      await tester.pumpAndSettle();
+
+      expect(repository.thresholds, <(String, double?)>[('i-1', null)]);
+      expect(find.text('Seuil d’alerte retiré.'), findsOneWidget);
+    });
+
+    testWidgets('un seuil négatif est refusé avant l’envoi', (tester) async {
+      final repository = await openSon(tester);
+
+      await tester.enterText(find.widgetWithText(TextField, '20'), '-3');
+      await tester.pump();
+
+      expect(
+        find.text('Indiquez un nombre positif ou nul, ou laissez vide.'),
+        findsOneWidget,
+      );
+      final save = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Enregistrer'),
+      );
+      expect(save.onPressed, isNull);
+      expect(repository.thresholds, isEmpty);
+    });
+
+    testWidgets('réseau coupé : la feuille reste et dit que rien n’est '
+        'enregistré', (tester) async {
+      final repository = await openSon(tester);
+      repository.offline = true;
+
+      await tester.enterText(find.widgetWithText(TextField, '20'), '40');
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Le seuil n’a pas pu être enregistré.'),
+        findsOneWidget,
+      );
+      expect(find.text('Seuil d’alerte enregistré.'), findsNothing);
+      expect(repository.thresholds, isEmpty);
+    });
+
+    testWidgets('sans le bloc stocks, aucun réglage du seuil', (tester) async {
+      await pumpAt(tester, const Size(1400, 900), role: OrgRole.farmManager);
+      await tester.tap(find.text('Son de ble'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Seuil d’alerte'), findsWidgets);
+      expect(find.text('Modifier le seuil'), findsNothing);
+    });
+  });
+
   testWidgets('le responsable lit les stocks sans pouvoir les ecrire', (
     tester,
   ) async {
@@ -712,10 +794,44 @@ class FakeInventoryRepository implements InventoryRepository {
     this.names = const <String, String>{},
   });
 
-  final List<StockLine> stockLines;
+  List<StockLine> stockLines;
   final List<InventoryMovement> movementsList;
   final List<InventoryMovement> historyList;
   final Map<String, String> names;
+
+  /// Les seuils demandes, dans l'ordre : (article, seuil).
+  final List<(String, double?)> thresholds = <(String, double?)>[];
+
+  /// Vrai : l'ecriture du seuil echoue comme sur un reseau coupe.
+  bool offline = false;
+
+  @override
+  Future<InventoryItem> updateReorderThreshold(
+    String itemId,
+    double? threshold,
+  ) async {
+    if (offline) throw Exception('SocketException: Failed host lookup');
+    thresholds.add((itemId, threshold));
+    stockLines = <StockLine>[
+      for (final line in stockLines)
+        if (line.item.id != itemId)
+          line
+        else
+          StockLine(
+            item: InventoryItem(
+              id: line.item.id,
+              organizationId: line.item.organizationId,
+              farmId: line.item.farmId,
+              name: line.item.name,
+              category: line.item.category,
+              unit: line.item.unit,
+              reorderThreshold: threshold,
+            ),
+            level: line.level,
+          ),
+    ];
+    return stockLines.firstWhere((line) => line.item.id == itemId).item;
+  }
 
   @override
   Future<List<StockLine>> stock(

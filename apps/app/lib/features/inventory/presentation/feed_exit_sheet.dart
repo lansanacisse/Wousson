@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/french_elision.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -12,6 +13,7 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show productionDay;
 import '../../livestock/presentation/livestock_providers.dart';
@@ -157,6 +159,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
           '$_quantity',
           stockUnitLabel(line.item.unit, context.l10n),
           line.item.name,
+          elisionBefore(line.item.name),
         ),
       );
     } on Object catch (error) {
@@ -348,6 +351,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   _submitting ||
                       selected == null ||
                       _quantity == 0 ||
+                      !WoussonCounter.accepts(_quantity, maximum: 999999) ||
                       _exceedsStock ||
                       _missingJustification
                   ? null
@@ -401,7 +405,7 @@ class _AvailableStock extends StatelessWidget {
               // Un stock pas encore lu n'est pas un stock vide. « 0 »
               // ferait croire a une rupture.
               quantity == null
-                  ? context.l10n.invUnknown
+                  ? context.l10n.invNoEntryYet
                   : formatInteger(quantity),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: low
@@ -443,6 +447,7 @@ Future<String?> showFeedExitSheet(
   required List<StockLine> lines,
   String? initialItemId,
 }) {
+  if (!entryAllowed(context)) return Future<String?>.value();
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,

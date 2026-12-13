@@ -45,6 +45,38 @@ class LivestockRepository {
     return FarmPopulation.fromRows(farmId, rows);
   }
 
+  /// Combien de betes de [category] peuvent sortir a la date [from].
+  ///
+  /// Le plus bas des effectifs de [from] a aujourd'hui : une sortie datee
+  /// dans le passe baisse aussi tous les jours suivants. C'est le point bas
+  /// que la base controle (`app.population_low_point`), lu ici par
+  /// `livestock_by_period`, la fonction `app.*` n'etant pas exposee.
+  Future<int> removableFrom(
+    String farmId,
+    LivestockCategory category,
+    DateTime from,
+  ) async {
+    final start = productionDay(from);
+    final today = productionDay(DateTime.now());
+    final rows = await _client.rpc<List<dynamic>>(
+      'livestock_by_period',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_grain': 'day',
+        'p_from': asDate(start),
+        'p_to': asDate(start.isAfter(today) ? start : today),
+        'p_category': category.wireName,
+      },
+    );
+
+    int? lowest;
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      final count = (row['closing_count'] as num?)?.toInt() ?? 0;
+      if (lowest == null || count < lowest) lowest = count;
+    }
+    return lowest ?? 0;
+  }
+
   /// Evenements d'une ferme, du plus recent au plus ancien.
   Future<List<LivestockEvent>> events(String farmId, {int limit = 50}) async {
     final rows = await _client

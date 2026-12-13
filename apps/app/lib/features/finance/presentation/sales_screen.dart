@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
-import '../../../app/shell/navigation_layout.dart' show NavLabel, tabsFor;
+import '../../../app/shell/navigation_layout.dart'
+    show NavLabel, sectionPathsOnBar, tabsFor;
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
@@ -16,6 +17,7 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
@@ -23,6 +25,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../../insights/presentation/period_selector.dart';
+import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -47,11 +50,12 @@ class SalesScreen extends ConsumerWidget {
   }
 }
 
-/// Les autres ecrans de l'argent, depuis l'onglet qui porte ce nom.
+/// Les autres ecrans de l'argent, depuis la liste des ventes.
 ///
-/// L'ESSAI DU 18 NOVEMBRE N'A PAS TROUVE LES DEPENSES : l'onglet « Argent »
-/// du responsable ouvre les ventes, et rien n'y menait ailleurs. Seuls
-/// apparaissent les ecrans permis et absents de la barre.
+/// Seuls apparaissent les ecrans permis, absents de la barre et des
+/// rubriques de ses onglets. Chez le responsable, l'onglet Argent les
+/// porte deja (ADR-062) : il ne reste rien. Le gestionnaire y trouve les
+/// creances de ses ventes.
 class _MoneyShortcuts extends ConsumerWidget {
   const _MoneyShortcuts();
 
@@ -80,7 +84,10 @@ class _MoneyShortcuts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final access = ref.watch(accessProvider);
-    final onTabBar = tabsFor(access).map((tab) => tab.path).toSet();
+    final onTabBar = <String>{
+      ...tabsFor(access).map((tab) => tab.path),
+      ...sectionPathsOnBar(access),
+    };
     final shown = <(String, NavLabel, String, IconData)>[
       for (final entry in _entries)
         if (access.can(entry.$3) && !onTabBar.contains(entry.$1)) entry,
@@ -142,7 +149,7 @@ class _SalesBody extends ConsumerWidget {
                 await ref.read(periodSalesProvider(query).future);
               },
               child: ListView(
-                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                padding: WoussonInsets.listUnderFloatingButton,
                 children: <Widget>[
                   PeriodTotal(totals: totals),
                   const SizedBox(height: WoussonSpacing.md),
@@ -194,6 +201,7 @@ class _SalesBody extends ConsumerWidget {
   }
 
   static void _open(BuildContext context, String farmId) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -416,6 +424,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
   }
 
   Future<void> _run(_SaleAction action) async {
+    if (!entryAllowed(context)) return;
     if (action == _SaleAction.edit) {
       await showModalBottomSheet<void>(
         context: context,
@@ -450,6 +459,12 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     setState(() => _busy = true);
 
     final repository = ref.read(financeRepositoryProvider);
+    // PRIS AVANT L'APPEL. La recette du 12 decembre a vu une annulation
+    // refusee sans un mot : la ligne peut etre reconstruite pendant la
+    // requete, et un refus ne doit pas se perdre avec elle.
+    final messenger = ScaffoldMessenger.of(context);
+    final failedAction = context.l10n.finSaleUpdateFailedAction;
+    final restored = context.l10n.finSaleRestoredWithoutPayments;
 
     try {
       await switch (action) {
@@ -463,18 +478,19 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         ..invalidate(financeMetricsProvider)
         ..invalidate(saleBalancesProvider(widget.farmId))
         ..invalidate(receivablesProvider(widget.farmId))
+        // Annuler une reforme rend les betes, la retablir les ressort.
+        ..invalidate(farmPopulationProvider(widget.farmId))
+        ..invalidate(livestockEventsProvider(widget.farmId))
         ..invalidate(notificationsProvider);
+      // Les reglements annules avec la vente ne reviennent pas (ADR-059).
+      if (action == _SaleAction.restore) {
+        messenger.showSnackBar(SnackBar(content: Text(restored)));
+      }
     } on Object catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) setState(() => _busy = false);
+      messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            describeFailure(
-              error,
-              action: context.l10n.finSaleUpdateFailedAction,
-            ).message,
-          ),
+          content: Text(describeFailure(error, action: failedAction).message),
         ),
       );
     }

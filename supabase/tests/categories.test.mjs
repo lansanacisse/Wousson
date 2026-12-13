@@ -509,7 +509,7 @@ async function scenario(client) {
   );
   check('une mise en ponte datee de demain est refusee',
     !demain.ok && demain.code === REFUSED
-      && (demain.message ?? '').includes('date future'),
+      && (demain.message ?? '').includes('Date future'),
     demain.message ?? 'acceptee');
 
   // En dernier : aout clos.
@@ -524,7 +524,7 @@ async function scenario(client) {
   );
   check('une mise en ponte dans un mois clos est refusee',
     !moisClos.ok && moisClos.code === REFUSED
-      && (moisClos.message ?? '').includes('période close'),
+      && (moisClos.message ?? '').includes('Période close'),
     moisClos.message ?? 'acceptee');
   expectEqual('et rien n a bouge', await countOf(client, ids.farmA1, 'chick'), 30);
 }

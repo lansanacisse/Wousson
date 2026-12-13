@@ -73,11 +73,13 @@ export async function run(client) {
   group('ATK-2 : moindre privilege sur le schema app');
   // ===================================================================
 
-  // Treize fonctions seulement s'evaluent avec les droits de l'appelant :
+  // Quinze fonctions seulement s'evaluent avec les droits de l'appelant :
   // celles citees dans une policy, dont `has_duty` depuis l'ADR-027 et les
   // quatre des justificatifs depuis l'ADR-048, plus
   // `period_series`, `item_unit_cost` et `feed_outflow_value` (ADR-045)
-  // qu'appellent les agregats `security invoker`. Elles lisent a travers RLS.
+  // qu'appellent les agregats `security invoker`, et depuis l'ADR-063
+  // `item_next_unit_cost` et `next_entry_price_since`, qu'appelle
+  // `feed_outflow_value`. Elles lisent a travers RLS.
   const ouvertes = await client.query(`
     select p.proname
       from pg_proc p
@@ -101,14 +103,16 @@ export async function run(client) {
     'has_org_role',
     'is_org_member',
     'is_platform_admin',
+    'item_next_unit_cost',
     'item_unit_cost',
+    'next_entry_price_since',
     'period_series',
     'shares_organization_with',
     'uuid_or_null',
   ];
 
   expectEqual(
-    'treize fonctions app restent executables, pas une de plus',
+    'quinze fonctions app restent executables, pas une de plus',
     ouvertes.rows.map((r) => r.proname).join(','),
     attendues.join(','),
   );

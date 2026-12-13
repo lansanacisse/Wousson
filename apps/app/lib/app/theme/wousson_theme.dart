@@ -16,6 +16,24 @@ abstract final class WoussonSpacing {
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;
+
+  /// Ce que couvre un bouton flottant : 56 px de bouton, 16 de marge, et
+  /// 16 de jour. Sans elle, la derniere ligne d'une liste reste dessous.
+  static const double underFloatingButton = 88;
+}
+
+/// Marges d'une liste.
+abstract final class WoussonInsets {
+  const WoussonInsets._();
+
+  /// Liste d'un ecran a bouton flottant : la fin de la liste defile
+  /// au-dessus du bouton au lieu de rester cachee dessous.
+  static const EdgeInsets listUnderFloatingButton = EdgeInsets.fromLTRB(
+    WoussonSpacing.lg,
+    WoussonSpacing.lg,
+    WoussonSpacing.lg,
+    WoussonSpacing.underFloatingButton,
+  );
 }
 
 /// Ombre des cartes : a peine un contour, jamais un relief.
@@ -101,6 +119,9 @@ abstract final class WoussonTheme {
   /// Hauteur commune des controles d.une barre de filtres : liste, bascule
   /// et navigateur s.alignent sur une meme ligne.
   static const double controlHeight = 48;
+
+  /// Epaisseur du trait qui souligne la rubrique choisie d'un onglet.
+  static const double sectionIndicator = 3;
 
   /// Hauteur du bouton de connexion.
   static const double signInButtonHeight = 58;

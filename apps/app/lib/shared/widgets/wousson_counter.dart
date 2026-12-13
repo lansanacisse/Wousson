@@ -45,10 +45,15 @@ class WoussonCounter extends StatefulWidget {
     this.size = WoussonCounterSize.large,
     this.enabled = true,
     this.label,
+    this.aboveMaximumText,
     super.key,
   });
 
+  /// La valeur saisie, telle quelle : elle peut sortir des bornes.
   final int value;
+
+  /// Recoit toute frappe lisible, hors bornes comprise. A l'ecran appelant
+  /// de refuser l'enregistrement tant que [accepts] est faux.
   final ValueChanged<int> onChanged;
 
   /// Plancher. Vaut 1 la ou zero n'aurait pas de sens : declarer zero
@@ -64,6 +69,14 @@ class WoussonCounter extends StatefulWidget {
   final bool enabled;
   final String? label;
 
+  /// Ce que dit le champ au-dessus du maximum, quand l'ecran sait le dire
+  /// mieux que « le maximum possible ici » : l'effectif a cette date.
+  final String? aboveMaximumText;
+
+  /// La valeur est-elle dans les bornes ? Meme regle que le message.
+  static bool accepts(int value, {int minimum = 0, int maximum = 9999}) =>
+      value >= minimum && value <= maximum;
+
   @override
   State<WoussonCounter> createState() => _WoussonCounterState();
 }
@@ -77,10 +90,8 @@ class _WoussonCounterState extends State<WoussonCounter> {
   @override
   void initState() {
     super.initState();
-    // A la sortie du champ, on remet ce que le parent a reellement accepte.
-    // Sans cela, une saisie hors bornes resterait affichee alors qu'elle a
-    // ete ramenee, l'utilisateur croirait avoir saisi 500 quand la valeur
-    // retenue est 340.
+    // Un champ vide n'a rien remonte : a la sortie, il reprend la valeur
+    // courante plutot que de rester blanc.
     _focus.addListener(() {
       if (!_focus.hasFocus) _syncFromWidget();
     });
@@ -107,12 +118,14 @@ class _WoussonCounterState extends State<WoussonCounter> {
     if (_controller.text != text) _controller.text = text;
   }
 
-  /// Applique une saisie clavier, ramenee dans les bornes.
+  /// Remonte la saisie clavier telle quelle, meme hors bornes.
+  ///
+  /// UNE SAISIE NE SE CORRIGE JAMAIS EN SILENCE. Ramener 1000 a 495 faisait
+  /// enregistrer un nombre que personne n'avait tape ; la valeur reste, le
+  /// champ dit pourquoi elle est refusee, et l'ecran n'enregistre pas.
   ///
   /// UN CHAMP VIDE N'EST PAS ZERO pendant la frappe : effacer pour retaper
-  /// est un geste normal, et forcer zero a chaque caractere efface
-  /// empecherait de saisir quoi que ce soit. On ne remonte donc rien tant
-  /// que le champ est vide ; la sortie du champ remettra la valeur courante.
+  /// est un geste normal. On ne remonte rien tant que le champ est vide.
   void _onTyped(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
@@ -120,14 +133,40 @@ class _WoussonCounterState extends State<WoussonCounter> {
     final parsed = int.tryParse(trimmed);
     if (parsed == null) return;
 
-    final clamped = parsed.clamp(widget.minimum, widget.maximum);
-    if (clamped != widget.value) widget.onChanged(clamped);
+    if (parsed != widget.value) widget.onChanged(parsed);
+  }
+
+  /// Un appui sur `+` ou `−` reecrit le champ meme s'il a le focus : sinon
+  /// « 1000 » resterait affiche pendant que la borne part au serveur.
+  void _step(int value) {
+    final text = '$value';
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    widget.onChanged(value);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final w = widget;
+    final l = context.l10n;
+
+    final String? refusal;
+    if (w.value > w.maximum) {
+      refusal =
+          w.aboveMaximumText ?? l.commonCounterAboveMaximum(w.value, w.maximum);
+    } else if (w.value < w.minimum) {
+      refusal = l.commonCounterBelowMinimum(w.value, w.minimum);
+    } else {
+      refusal = null;
+    }
+
+    // Les boutons restent bornes. Hors bornes, ils ramenent a la borne la
+    // plus proche : c'est un geste, pas une correction silencieuse.
+    final down = w.value > w.maximum ? w.maximum : w.value - w.step;
+    final up = w.value < w.minimum ? w.minimum : w.value + w.step;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,9 +187,9 @@ class _WoussonCounterState extends State<WoussonCounter> {
               icon: Icons.remove,
               dimension: w.size.button,
               semanticLabel:
-                  '${context.l10n.commonDecrease}${w.label == null ? '' : ' ${w.label}'}',
-              onPressed: w.enabled && w.value - w.step >= w.minimum
-                  ? () => w.onChanged(w.value - w.step)
+                  '${l.commonDecrease}${w.label == null ? '' : ' ${w.label}'}',
+              onPressed: w.enabled && down >= w.minimum && down <= w.maximum
+                  ? () => _step(down)
                   : null,
             ),
             Expanded(
@@ -185,13 +224,22 @@ class _WoussonCounterState extends State<WoussonCounter> {
               icon: Icons.add,
               dimension: w.size.button,
               semanticLabel:
-                  '${context.l10n.commonIncrease}${w.label == null ? '' : ' ${w.label}'}',
-              onPressed: w.enabled && w.value + w.step <= w.maximum
-                  ? () => w.onChanged(w.value + w.step)
+                  '${l.commonIncrease}${w.label == null ? '' : ' ${w.label}'}',
+              onPressed: w.enabled && up >= w.minimum && up <= w.maximum
+                  ? () => _step(up)
                   : null,
             ),
           ],
         ),
+        if (refusal != null) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.xs),
+          Text(
+            refusal,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: WoussonColors.redAccent,
+            ),
+          ),
+        ],
       ],
     );
   }

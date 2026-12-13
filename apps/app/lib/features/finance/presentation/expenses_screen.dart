@@ -15,6 +15,7 @@ import '../../../shared/widgets/wousson_filter_bar.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
@@ -114,7 +115,7 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                 await ref.read(expensesProvider(query).future);
               },
               child: ListView(
-                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                padding: WoussonInsets.listUnderFloatingButton,
                 children: <Widget>[
                   ...header,
                   ...expenses.when(
@@ -178,6 +179,7 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
   }
 
   static void _open(BuildContext context, String farmId, {Expense? existing}) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -450,6 +452,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
   }
 
   Future<void> _run(_ExpenseAction action) async {
+    if (!entryAllowed(context)) return;
     if (action == _ExpenseAction.edit) {
       _ExpensesBodyState._open(
         context,

@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../contacts/presentation/reminder_button.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart'
@@ -185,7 +186,7 @@ class _ReceivableTable extends StatelessWidget {
           // La largeur du tableau aligne : client, deux montants, duree.
           final wide =
               constraints.maxWidth >=
-              _clientWidth + _amountWidth * 2 + _ageWidth;
+              _clientWidth + _amountWidth * 2 + _ageWidth + _actionWidth;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,12 +254,15 @@ class _ReceivableBlock extends StatelessWidget {
 
     return InkWell(
       onTap: canWrite && sale != null
-          ? () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) =>
-                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
-            )
+          ? () {
+              if (!entryAllowed(context)) return;
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) =>
+                    PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+              );
+            }
           : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
@@ -394,6 +398,9 @@ const double _clientWidth = 150;
 const double _amountWidth = 110;
 const double _ageWidth = 90;
 
+/// La relance (ADR-050) : une cible tactile, a toutes les largeurs.
+const double _actionWidth = 48;
+
 class _TableHeader extends StatelessWidget {
   const _TableHeader();
 
@@ -433,6 +440,7 @@ class _TableHeader extends StatelessWidget {
             textAlign: TextAlign.end,
           ),
         ),
+        const SizedBox(width: _actionWidth),
       ],
     );
   }
@@ -465,12 +473,15 @@ class _ReceivableRow extends StatelessWidget {
       // PostgreSQL verrouille sur le reglement. Sans elle, on n'ouvre pas
       // une feuille qui echouerait a l'envoi.
       onTap: canWrite && sale != null
-          ? () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) =>
-                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
-            )
+          ? () {
+              if (!entryAllowed(context)) return;
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) =>
+                    PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+              );
+            }
           : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
@@ -545,6 +556,12 @@ class _ReceivableRow extends StatelessWidget {
                       : WoussonColors.textMuted,
                 ),
               ),
+            ),
+            SizedBox(
+              width: _actionWidth,
+              child: sale?.contactId == null
+                  ? null
+                  : ReminderButton(contactId: sale!.contactId!, compact: true),
             ),
           ],
         ),

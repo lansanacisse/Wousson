@@ -8,11 +8,13 @@ import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
@@ -38,10 +40,9 @@ import 'livestock_providers.dart';
 /// produit le mouvement saisi a l'envers, qui fausse deux fermes a la fois
 /// sans qu'aucune erreur n'apparaisse.
 ///
-/// LA SORTIE EST PLAFONNEE PAR L'EFFECTIF. On ne transfere pas plus de
-/// poules qu'il n'y en a : le serveur laisserait passer, et l'effectif
-/// deviendrait negatif, ce qui n'a aucun sens et fausse le taux de ponte
-/// de toute la ferme.
+/// LA SORTIE EST BORNEE PAR L'EFFECTIF A SA DATE. Au-dela, la saisie reste
+/// telle quelle, le champ dit pourquoi et rien ne part : un effectif negatif
+/// n'a aucun sens et fausserait le taux de ponte de toute la ferme.
 class LivestockMovementSheet extends ConsumerStatefulWidget {
   const LivestockMovementSheet({
     required this.farmId,
@@ -111,6 +112,17 @@ class _LivestockMovementSheetState
     LivestockEventType.mortality => context.l10n.lsHintMortality,
     LivestockEventType.layingStartOut ||
     LivestockEventType.layingStartIn => context.l10n.lsHintLayingStart,
+  };
+
+  /// Ce que la note peut porter, selon le geste.
+  String get _noteHint => switch (widget.type) {
+    LivestockEventType.arrival ||
+    LivestockEventType.transferIn => context.l10n.lsNoteHintIn,
+    LivestockEventType.transferOut => context.l10n.lsNoteHintOut,
+    LivestockEventType.culling => context.l10n.lsNoteHintCulling,
+    LivestockEventType.mortality ||
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => context.l10n.lsNoteHintOther,
   };
 
   Future<void> _submit() async {
@@ -190,11 +202,22 @@ class _LivestockMovementSheetState
     final theme = Theme.of(context);
     final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
 
-    // Une sortie ne peut pas depasser l'effectif present. Une entree, si :
-    // rien ne borne un arrivage.
-    final ceiling = _isEntry
-        ? 99999
-        : (population?.countOf(_category) ?? 99999);
+    // Une sortie ne peut pas depasser l'effectif disponible a sa date. Une
+    // entree, si : rien ne borne un arrivage.
+    final removable = _isEntry
+        ? null
+        : ref.watch(
+            removableCountProvider((
+              farmId: widget.farmId,
+              category: _category,
+              day: productionDay(_occurredOn),
+            )),
+          );
+    final available = removable?.value;
+    final ceiling = available ?? 99999;
+    final accepted =
+        !(removable?.isLoading ?? false) &&
+        WoussonCounter.accepts(_quantity, maximum: ceiling);
 
     // Toujours pour un arrivage ; pour une sortie, s'il y a des poussins.
     final showCategory =
@@ -252,6 +275,12 @@ class _LivestockMovementSheetState
               // atteindre 600 par pas de 1 demanderait six cents appuis.
               step: 10,
               maximum: ceiling,
+              aboveMaximumText: available == null
+                  ? null
+                  : context.l10n.lsAboveRemovable(
+                      _quantity,
+                      _category.countIn(available, context.l10n),
+                    ),
               enabled: !_submitting,
               onChanged: (value) => setState(() => _quantity = value),
             ),
@@ -281,9 +310,7 @@ class _LivestockMovementSheetState
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
               label: context.l10n.lsNote,
-              helper: _isTransfer
-                  ? context.l10n.lsNoteHintOut
-                  : context.l10n.lsNoteHintIn,
+              helper: _noteHint,
               controller: _notesController,
               enabled: !_submitting,
             ),
@@ -306,6 +333,7 @@ class _LivestockMovementSheetState
               onPressed:
                   _submitting ||
                       _quantity == 0 ||
+                      !accepted ||
                       (_isTransfer && _destinationId == null)
                   ? null
                   : _submit,
@@ -433,11 +461,12 @@ class _DateField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final today = productionDay(DateTime.now());
-    final picked = await showDatePicker(
+    final picked = await showWoussonDatePicker(
       context: context,
       initialDate: value,
       firstDate: woussonCalendarFloor,
       lastDate: today,
+      errorInvalidText: context.l10n.dateInFutureRefused,
     );
     if (picked != null) onPicked(productionDay(picked));
   }
@@ -476,6 +505,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
   String? _confirmation;
 
   Future<void> _open(LivestockEventType type) async {
+    if (!entryAllowed(context)) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -585,6 +615,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                         withCategory:
                             (population?.hasLayerHistory ?? false) &&
                             (population?.hasChickHistory ?? false),
+                        onChanged: () => setState(() => _confirmation = null),
                       ),
                   ],
                 );
@@ -643,11 +674,13 @@ class _EventRow extends StatelessWidget {
     required this.event,
     required this.farmId,
     required this.withCategory,
+    this.onChanged,
   });
 
   final LivestockEvent event;
   final String farmId;
   final bool withCategory;
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -667,10 +700,10 @@ class _EventRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: 72,
+            // Assez large pour l'annee, qu'une date ancienne porte.
+            width: 88,
             child: Text(
-              '${event.occurredOn.day.toString().padLeft(2, '0')}/'
-              '${event.occurredOn.month.toString().padLeft(2, '0')}',
+              formatListDate(event.occurredOn),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.textMuted,
               ),
@@ -715,7 +748,7 @@ class _EventRow extends StatelessWidget {
                 )
                 .merge(strike),
           ),
-          ArrivalActions(event: event, farmId: farmId),
+          ArrivalActions(event: event, farmId: farmId, onChanged: onChanged),
         ],
       ),
     );

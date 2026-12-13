@@ -326,7 +326,7 @@ export async function run(client) {
     check('la sixieme est refusee', !sixieme.ok);
     check(
       'avec un message en francais',
-      /justificatif/i.test(sixieme.message ?? '') && /cinq|5/.test(sixieme.message ?? ''),
+      /justificatif/i.test(sixieme.message ?? '') && /cinq|5/i.test(sixieme.message ?? ''),
       sixieme.message,
     );
   });

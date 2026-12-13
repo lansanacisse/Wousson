@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
@@ -201,6 +202,7 @@ class MovementDetailSheet extends ConsumerWidget {
     InventoryMovement original,
     InventoryItem item,
   ) async {
+    if (!entryAllowed(context)) return;
     final done = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -215,6 +217,7 @@ class MovementDetailSheet extends ConsumerWidget {
   }
 
   Future<void> _cancel(BuildContext context, InventoryMovement original) async {
+    if (!entryAllowed(context)) return;
     final done = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,

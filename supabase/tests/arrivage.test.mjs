@@ -134,8 +134,12 @@ async function scenarios(client) {
     r5.message ?? 'acceptee',
   );
 
-  // Un historique deja negatif : seul ce qui l'aggrave est refuse.
+  // Un historique deja negatif : seul ce qui l'aggrave est refuse. Il
+  // vient de donnees anterieures a la garde des sorties : on la leve le
+  // temps de le fabriquer.
+  await client.query('alter table public.livestock_events disable trigger livestock_events_population_floor');
   await evenement(client, 'mortality', '2026-03-07', 200);
+  await client.query('alter table public.livestock_events enable trigger livestock_events_population_floor');
   expectEqual('l historique est deja negatif', await poussins(client), base - 120);
   const r6 = await asUser(client, ids.aOperator, () =>
     corriger(client, second, 240, '2026-03-03'),

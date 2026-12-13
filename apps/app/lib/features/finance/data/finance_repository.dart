@@ -327,9 +327,15 @@ class FinanceRepository {
   /// Une annulation se rattrape : sans cela, un clic de trop couterait une
   /// ressaisie complete. Elle revient CONFIRMEE, on ne sait pas si elle
   /// etait brouillon avant, et la remettre en brouillon la sortirait des
-  /// totaux sans le dire.
-  Future<Expense> restoreExpense(Expense expense) =>
-      _setExpenseStatus(expense.id, FinancialStatus.confirmed);
+  /// totaux sans le dire. `restore_expense` refuse un achat d'aliment
+  /// annule : son stock a deja ete rendu, il se ressaisit.
+  Future<Expense> restoreExpense(Expense expense) async {
+    await _client.rpc<dynamic>(
+      'restore_expense',
+      params: <String, Object?>{'p_expense_id': expense.id},
+    );
+    return _expense(expense.id);
+  }
 
   Future<Expense> _setExpenseStatus(
     String expenseId,
@@ -666,26 +672,29 @@ class FinanceRepository {
     return Sale.fromRow(updated);
   }
 
-  /// Sort une vente des comptes sans l'effacer. Voir [cancelExpense].
-  ///
-  /// Une vente deja encaissee est refusee par le serveur : l'argent recu
-  /// se retrouverait rattache a une vente que plus aucun total ne compte.
-  /// Il faut contre-passer les reglements d'abord.
-  Future<Sale> cancelSale(Sale sale) =>
-      _setSaleStatus(sale.id, FinancialStatus.cancelled);
+  /// Sort une vente des comptes sans l'effacer, avec ses reglements
+  /// (ADR-059). Le serveur annule les deux dans une transaction ; un second
+  /// appel sur une vente deja annulee ne fait rien.
+  Future<Sale> cancelSale(Sale sale) async {
+    await _client.rpc<dynamic>(
+      'cancel_sale',
+      params: <String, Object?>{'p_sale_id': sale.id},
+    );
+    final row = await _client.from('sales').select().eq('id', sale.id).single();
+    return Sale.fromRow(row);
+  }
 
-  Future<Sale> restoreSale(Sale sale) =>
-      _setSaleStatus(sale.id, FinancialStatus.confirmed);
-
-  Future<Sale> _setSaleStatus(String saleId, FinancialStatus status) async {
-    final updated = await _client
-        .from('sales')
-        .update(<String, Object?>{'status': status.wireName})
-        .eq('id', saleId)
-        .select()
-        .single();
-
-    return Sale.fromRow(updated);
+  /// Remet la vente dans les comptes, sans ses reglements : elle redevient
+  /// due, et l'argent recu se ressaisit (ADR-059).
+  /// `restore_sale` est idempotente : une vente deja confirmee est rendue
+  /// telle quelle.
+  Future<Sale> restoreSale(Sale sale) async {
+    await _client.rpc<dynamic>(
+      'restore_sale',
+      params: <String, Object?>{'p_sale_id': sale.id},
+    );
+    final row = await _client.from('sales').select().eq('id', sale.id).single();
+    return Sale.fromRow(row);
   }
 
   // -------------------------------------------------------------------

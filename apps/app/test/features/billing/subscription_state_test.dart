@@ -102,4 +102,118 @@ void main() {
       expect(offre.priceFor(carte, preferredCurrency: 'EUR')!.amount, 22);
     });
   });
+
+  group('la date dite sous « Saisie suspendue » n’est jamais future', () {
+    test('résilié avant l’échéance : la date de résiliation', () {
+      final resiliation = DateTime.now().subtract(const Duration(hours: 2));
+      final s = SubscriptionState(
+        status: 'cancelled',
+        currentPeriodEnd: DateTime.now().add(const Duration(days: 31)),
+        cancelledAt: resiliation,
+        managedByProvider: true,
+      );
+      expect(s.isLocked, isTrue);
+      expect(s.cancelledOn, resiliation);
+      expect(s.periodEndedOn, isNull);
+    });
+
+    test('résilié sans date connue : aucune date', () {
+      final s = SubscriptionState(
+        status: 'cancelled',
+        currentPeriodEnd: DateTime.now().add(const Duration(days: 31)),
+      );
+      expect(s.cancelledOn, isNull);
+      expect(s.periodEndedOn, isNull);
+    });
+
+    test('une résiliation datée dans le futur ne se dit pas', () {
+      final s = SubscriptionState(
+        status: 'cancelled',
+        cancelledAt: DateTime.now().add(const Duration(days: 1)),
+      );
+      expect(s.cancelledOn, isNull);
+    });
+
+    test('expiré, échéance passée : l’échéance', () {
+      final fin = DateTime.now().subtract(const Duration(days: 3));
+      final s = SubscriptionState(status: 'expired', currentPeriodEnd: fin);
+      expect(s.periodEndedOn, fin);
+    });
+
+    test('expiré, échéance future : aucune date', () {
+      final s = SubscriptionState(
+        status: 'expired',
+        currentPeriodEnd: DateTime.now().add(const Duration(days: 3)),
+      );
+      expect(s.isLocked, isTrue);
+      expect(s.periodEndedOn, isNull);
+    });
+
+    test('essai échu : sa fin', () {
+      final s = etat('trialing', const Duration(days: -2));
+      expect(s.periodEndedOn, s.currentPeriodEnd);
+    });
+
+    test('ouvert, aucune date de fin passée', () {
+      expect(etat('active', const Duration(days: 10)).periodEndedOn, isNull);
+      expect(etat('active', const Duration(days: 10)).cancelledOn, isNull);
+    });
+
+    test('la résiliation se lit de la ligne serveur', () {
+      final s = SubscriptionState.fromRow(<String, dynamic>{
+        'status': 'cancelled',
+        'current_period_end': '2027-01-12T10:00:00Z',
+        'cancelled_at': '2026-12-12T10:00:00Z',
+        'provider_subscription_id': 'sub_1',
+      });
+      expect(s.cancelledAt, DateTime.utc(2026, 12, 12, 10));
+      expect(s.isCancelled, isTrue);
+    });
+  });
+
+  group('le dernier refus se lit des règlements du serveur', () {
+    SubscriptionPayment reglement(PaymentStatus status, DateTime le) =>
+        SubscriptionPayment(
+          id: 'id-$status',
+          reference: 'WSN-$status',
+          provider: 'paddle',
+          status: status,
+          amount: 22,
+          currency: 'EUR',
+          createdAt: le,
+          expiresAt: DateTime(2099),
+        );
+
+    test('le plus récent dénoué est refusé : sa date', () {
+      final le = DateTime(2026, 12, 12);
+      expect(
+        lastDeclinedOn(<SubscriptionPayment>[
+          reglement(PaymentStatus.pending, DateTime(2026, 12, 13)),
+          reglement(PaymentStatus.failed, le),
+          reglement(PaymentStatus.succeeded, DateTime(2026, 11, 12)),
+        ]),
+        le,
+      );
+    });
+
+    test('un règlement réussi après le refus l’efface', () {
+      expect(
+        lastDeclinedOn(<SubscriptionPayment>[
+          reglement(PaymentStatus.succeeded, DateTime(2026, 12, 13)),
+          reglement(PaymentStatus.failed, DateTime(2026, 12, 12)),
+        ]),
+        isNull,
+      );
+    });
+
+    test('aucun refus, ou rien : rien', () {
+      expect(lastDeclinedOn(const <SubscriptionPayment>[]), isNull);
+      expect(
+        lastDeclinedOn(<SubscriptionPayment>[
+          reglement(PaymentStatus.pending, DateTime(2026, 12, 12)),
+        ]),
+        isNull,
+      );
+    });
+  });
 }

@@ -71,7 +71,7 @@ const synchroniser = (client, evenement, statut, options = {}) =>
 
 const etat = async (client) => {
   const { rows } = await client.query(
-    `select status, current_period_end, cancel_at_period_end, cancelled_at,
+    `select status, current_period_start, current_period_end, cancel_at_period_end, cancelled_at,
             provider, provider_subscription_id, provider_customer_id
        from public.subscriptions where organization_id = $1`,
     [ids.orgB],
@@ -195,8 +195,8 @@ export async function run(client) {
   );
   expectEqual('l intention reste ouverte', intention[0]?.status, 'pending');
 
-  // Le premier paiement : l'abonnement commence ce jour-la, les jours
-  // d'essai restants ne se reportent pas (option A).
+  // Le premier paiement pendant l'essai : l'essai court jusqu'a son terme et
+  // la periode payee commence a sa fin (ADR-061).
   const finPremier = dans(30);
   const premierPaiement = await regler(
     client, 'evt_t_2', reference, 'in_test_t', finPremier, 'sub_test_1',
@@ -206,9 +206,14 @@ export async function run(client) {
   expectEqual('actif', apresPaiementInitial?.status, 'active');
   expectEqual('relie au fournisseur', apresPaiementInitial?.provider_subscription_id, 'sub_test_1');
   expectEqual(
-    'la periode est celle du fournisseur, pas l essai prolonge',
+    'la periode payee finit un mois apres la fin de l essai, pas a la date du fournisseur',
     apresPaiementInitial?.current_period_end?.getTime(),
-    finPremier.getTime(),
+    (await client.query("select $1::timestamptz + interval '1 month' as d", [finEssai])).rows[0].d.getTime(),
+  );
+  expectEqual(
+    'et elle commence a la fin de l essai',
+    apresPaiementInitial?.current_period_start?.getTime(),
+    finEssai.getTime(),
   );
   await synchroniser(client, 'evt_t_3', 'active', { client: 'cus_test_1' });
   expectEqual('client enregistre', (await etat(client))?.provider_customer_id, 'cus_test_1');
@@ -228,7 +233,7 @@ export async function run(client) {
   group('Cycle : un renouvellement s applique une fois');
   // ===================================================================
 
-  const finPayee = dans(40);
+  const finPayee = dans(60);
   const premier = await renouveler(client, 'evt_r_1', 'sub_test_1', 'in_test_1', finPayee);
   check('la facture payee est encaissee', premier.value?.applied === true, premier.value?.reason ?? premier.message ?? '');
 

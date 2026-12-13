@@ -35,12 +35,12 @@ function api(): string {
  */
 export class IntrouvableChezPaddle extends Error {}
 
-async function paddle(path: string, body?: unknown): Promise<Objet> {
+async function paddle(path: string, body?: unknown, method?: 'PATCH'): Promise<Objet> {
   const key = Deno.env.get('PADDLE_API_KEY');
   if (!key) throw new Error('PADDLE_API_KEY absente');
 
   const response = await fetch(`${api()}${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
+    method: method ?? (body === undefined ? 'GET' : 'POST'),
     headers: {
       Authorization: `Bearer ${key}`,
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -57,6 +57,21 @@ async function paddle(path: string, body?: unknown): Promise<Objet> {
     throw new Error(`Paddle ${path} : ${response.status} ${await response.text()}`);
   }
   return ((await response.json()) as { data?: Objet }).data ?? {};
+}
+
+/** Un ajustement relu chez Paddle : la liste filtrée par identifiant n'en rend qu'un. */
+async function ajustement(id: string): Promise<Objet> {
+  const key = Deno.env.get('PADDLE_API_KEY');
+  if (!key) throw new Error('PADDLE_API_KEY absente');
+  const response = await fetch(`${api()}/adjustments?id=${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${key}` },
+  });
+  if (!response.ok) {
+    throw new Error(`Paddle /adjustments : ${response.status} ${await response.text()}`);
+  }
+  const liste = ((await response.json()) as { data?: Objet[] }).data ?? [];
+  if (liste.length === 0) throw new IntrouvableChezPaddle('Paddle /adjustments : introuvable');
+  return liste[0];
 }
 
 /** `PADDLE_PRICE_STANDARD_MONTH_EUR` : le prix Paddle d'un tarif. */
@@ -185,8 +200,48 @@ export function readTransaction(event: WebhookEvent, transaction: Objet): Webhoo
   };
 }
 
+/**
+ * Un ajustement relu chez Paddle. Seul un remboursement (ou une
+ * rétrofacturation) APPROUVÉ et TOTAL de la transaction écrit `refunded`.
+ *
+ * - `pending_approval` : demandé, pas encore décidé. Rien ne change ; le
+ *   `adjustment.updated` qui l'approuve arrive avec un autre event_id.
+ * - `rejected` et `reversed` : l'argent n'est pas rendu (ou l'est repris).
+ * - partiel : le paiement reste réglé, la période court encore. Un geste
+ *   commercial partiel ne doit pas faire dire « Remboursé » à l'historique.
+ * - `credit`, `chargeback_warning` et les autres actions ne rendent rien.
+ */
+export function readAdjustment(event: WebhookEvent, ajust: Objet): WebhookEvent {
+  const action = String(ajust.action);
+  if (action !== 'refund' && action !== 'chargeback') {
+    return { ...event, outcome: 'ignored', reason: `ajustement ${action}` };
+  }
+  if (ajust.status !== 'approved') {
+    return { ...event, outcome: 'ignored', reason: `ajustement ${ajust.status}` };
+  }
+  if (ajust.type !== 'full') {
+    return { ...event, outcome: 'ignored', reason: 'ajustement partiel' };
+  }
+  const transaction = texte(ajust.transaction_id);
+  if (!transaction) return { ...event, outcome: 'ignored', reason: 'ajustement sans transaction' };
+  return {
+    ...event,
+    outcome: 'refunded',
+    providerPaymentId: transaction,
+    providerAdjustmentId: texte(ajust.id),
+    // Total : la base rend le montant du paiement lui-même, taxes comprises.
+    amount: null,
+    reason: undefined,
+  };
+}
+
 /** Relit chez Paddle l'objet qu'un événement désigne. */
 async function relire(event: WebhookEvent): Promise<WebhookEvent> {
+  if (event.outcome === 'refunded') {
+    if (!event.providerAdjustmentId) return { ...event, outcome: 'ignored', reason: 'sans ajustement' };
+    return readAdjustment(event, await ajustement(event.providerAdjustmentId));
+  }
+
   if (event.outcome === 'subscription') {
     if (!event.providerSubscriptionId) return { ...event, outcome: 'ignored', reason: 'sans abonnement' };
     const abonnement = await paddle(`/subscriptions/${encodeURIComponent(event.providerSubscriptionId)}`);
@@ -292,6 +347,17 @@ export const paddleProvider: PaymentProvider = {
       case 'transaction.completed':
         return { ...base, outcome: 'succeeded', providerPaymentId: texte(objet.id), reason: undefined };
 
+      case 'adjustment.created':
+      case 'adjustment.updated':
+        // Le message ne dit rien de fiable : seule la relecture décide.
+        return {
+          ...base,
+          outcome: 'refunded',
+          providerAdjustmentId: texte(objet.id),
+          providerPaymentId: texte(objet.transaction_id),
+          reason: undefined,
+        };
+
       default:
         return base;
     }
@@ -310,6 +376,42 @@ export const paddleProvider: PaymentProvider = {
       }
       throw error;
     }
+  },
+
+  async alignBilling(providerSubscriptionId: string, periodEnd: string): Promise<boolean> {
+    const cible = new Date(periodEnd);
+    if (Number.isNaN(cible.getTime())) throw new Error('fin de période illisible');
+
+    const chemin = `/subscriptions/${encodeURIComponent(providerSubscriptionId)}`;
+    let abonnement: Objet;
+    try {
+      abonnement = await paddle(chemin);
+    } catch (error) {
+      // Introuvable : un abonnement d'un autre compte ou supprimé ne le
+      // deviendra jamais, le rejouer ne sert à rien. Réseau, 5xx et autres 4xx
+      // lèvent toujours : 503, Paddle rejoue.
+      if (error instanceof IntrouvableChezPaddle) {
+        console.error(`[paddle] alignement : abonnement introuvable chez Paddle`);
+        return false;
+      }
+      throw error;
+    }
+
+    // Seul un abonnement qui prélève peut être décalé ; une pause, une
+    // résiliation ou un essai de Paddle ne se touchent pas.
+    if (abonnement.status !== 'active') return false;
+
+    // Retarder seulement : une échéance déjà à la bonne date, ou plus tardive,
+    // ne bouge pas. C'est ce qui rend le rejeu inoffensif, et ce qui interdit
+    // à un événement tardif d'avancer un prélèvement.
+    const actuelle = texte(abonnement.next_billed_at);
+    if (actuelle && new Date(actuelle).getTime() >= cible.getTime() - 60_000) return false;
+
+    await paddle(chemin, {
+      next_billed_at: cible.toISOString(),
+      proration_billing_mode: 'do_not_bill',
+    }, 'PATCH');
+    return true;
   },
 
   async createPortal(customerId: string, _returnUrl: string): Promise<string> {

@@ -126,12 +126,14 @@ export async function run(client) {
                'sonde', gen_random_uuid(), $3)`,
     ],
     [
+      // Un arrivage : une sortie datee d'avant la mise en place serait
+      // refusee pour l'effectif, et la sonde ne verifierait plus la date.
       'un evenement de cheptel',
       [ids.orgA, ids.farmA1, ids.aOperator2],
       `insert into public.livestock_events
          (organization_id, farm_id, category, event_type, quantity, occurred_on,
           operation_id, created_by)
-       values ($1, $2, 'layer', 'mortality', 1, DATE_DU_JOUR,
+       values ($1, $2, 'layer', 'arrival', 1, DATE_DU_JOUR,
                gen_random_uuid(), $3)`,
     ],
   ];

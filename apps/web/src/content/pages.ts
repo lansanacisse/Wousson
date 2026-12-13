@@ -440,7 +440,8 @@ export const PAGES: PageTexts = {
     trialTitle: 'Quatorze jours d’essai',
     trialBody: (days) =>
       `${days} jours d’essai gratuit, sans carte bancaire, pour saisir vos ` +
-      'collectes et voir vos premiers indicateurs. Sans engagement.',
+      'collectes et voir vos premiers indicateurs. Sans engagement. S’abonner ' +
+      'pendant l’essai ne vous fait perdre aucun jour.',
     paymentTitle: 'Paiement sécurisé par Paddle',
     paymentBody:
       'Le paiement par carte est traité par Paddle, revendeur officiel de ' +

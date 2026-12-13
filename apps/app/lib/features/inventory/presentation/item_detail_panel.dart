@@ -18,6 +18,7 @@ import 'movement_sheet.dart';
 import 'stock_format.dart';
 import 'stock_history.dart';
 import 'stock_pagination.dart';
+import 'threshold_sheet.dart';
 
 /// Le panneau de droite de la page Stocks.
 ///
@@ -111,12 +112,28 @@ class _ItemDetail extends ConsumerWidget {
   final InventoryItem item;
   final VoidCallback onClear;
 
+  Future<void> _editThreshold(BuildContext context) async {
+    final message = await showThresholdSheet(
+      context,
+      farmId: farmId,
+      item: item,
+    );
+    if (message == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
 
-    final canWrite = ref.watch(accessProvider).can(Permissions.inventoryCreate);
+    final access = ref.watch(accessProvider);
+    final canWrite = access.can(Permissions.inventoryCreate);
+    // `inventory_items_update` : la meme permission que la correction d'un
+    // mouvement, le bloc `inventory`.
+    final canEditThreshold = access.can(Permissions.inventoryUpdate);
     // L'effectif de la categorie nourrie, pas le total.
     final population = ref.watch(farmPopulationProvider(farmId)).value;
     final fed = item.livestockCategory;
@@ -217,9 +234,9 @@ class _ItemDetail extends ConsumerWidget {
                   label: l.invCurrentStock,
                   // Un stock pas encore lu n'est pas un stock vide.
                   value: quantity == null
-                      ? l.invUnknown
+                      ? l.invNoEntryYet
                       : formatStockAmount(quantity),
-                  unit: unit,
+                  unit: quantity == null ? '' : unit,
                   tone: low
                       ? WoussonColors.redAccent
                       : WoussonColors.bluePrimary,
@@ -234,6 +251,9 @@ class _ItemDetail extends ConsumerWidget {
                       : formatStockAmount(threshold),
                   unit: threshold == null ? '' : unit,
                   tone: WoussonColors.neutralInk,
+                  onTap: canEditThreshold
+                      ? () => _editThreshold(context)
+                      : null,
                 ),
               ),
             ],
@@ -271,6 +291,15 @@ class _ItemDetail extends ConsumerWidget {
               ? l.invNone
               : '${formatStockAmount(threshold)} $unit',
         ),
+        if (canEditThreshold)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _editThreshold(context),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(l.invEditThreshold),
+            ),
+          ),
         _InfoRow(
           label: l.invLastUpdate,
           value: last == null ? l.invNoneFem : formatStockDateTime(last),
@@ -360,6 +389,7 @@ class _Figure extends StatelessWidget {
     required this.value,
     required this.unit,
     required this.tone,
+    this.onTap,
   });
 
   final String label;
@@ -367,11 +397,14 @@ class _Figure extends StatelessWidget {
   final String unit;
   final Color tone;
 
+  /// Nul : le chiffre se lit seulement.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
+    final figure = Container(
       padding: const EdgeInsets.all(WoussonSpacing.md),
       decoration: BoxDecoration(
         color: WoussonColors.white,
@@ -414,6 +447,18 @@ class _Figure extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ],
+      ),
+    );
+
+    final tap = onTap;
+    if (tap == null) return figure;
+    return Material(
+      color: WoussonColors.white,
+      borderRadius: WoussonRadius.cardBorder,
+      child: InkWell(
+        onTap: tap,
+        borderRadius: WoussonRadius.cardBorder,
+        child: figure,
       ),
     );
   }

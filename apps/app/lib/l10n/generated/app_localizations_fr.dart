@@ -143,6 +143,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navMoney => 'Argent';
 
   @override
+  String get navTabSections => 'Rubriques de l’onglet';
+
+  @override
   String homeLayingRateOn(String day) {
     return 'Taux de ponte, $day';
   }
@@ -320,6 +323,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commonIncrease => 'Augmenter';
+
+  @override
+  String commonCounterAboveMaximum(int value, int maximum) {
+    return '$value dépasse le maximum possible ici : $maximum.';
+  }
+
+  @override
+  String commonCounterBelowMinimum(int value, int minimum) {
+    return '$value est en dessous du minimum possible ici : $minimum.';
+  }
 
   @override
   String commonPercent(int value) {
@@ -994,12 +1007,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifSettings => 'Régler mes alertes';
 
   @override
-  String get notifMarkOneRead => 'Marquer la seule non lue';
+  String get notifMarkOneRead => 'Marquer comme lue';
 
   @override
-  String notifMarkAllRead(int count) {
-    return 'Marquer les $count non lues';
-  }
+  String get notifMarkAllRead => 'Tout marquer comme lu';
 
   @override
   String notifUnreadTooltip(int count) {
@@ -1048,6 +1059,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get periodPick => 'Choisir une période précise';
+
+  @override
+  String get periodOptions => 'Raccourcis, jour, mois ou année';
 
   @override
   String get periodLastMonth => 'Mois dernier';
@@ -1506,6 +1520,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String lsAboveRemovable(int entered, String available) {
+    return '$entered dépasse l’effectif disponible à cette date : $available.';
+  }
+
+  @override
   String lsPresentBoth(String layers, String chicks) {
     return 'Effectif présent : $layers, $chicks.';
   }
@@ -1815,8 +1834,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invNoneFem => 'Aucune';
 
   @override
-  String feedExitSaved(String quantity, String unit, String item) {
-    return 'Sortie de $quantity $unit de $item enregistrée.';
+  String feedExitSaved(
+    String quantity,
+    String unit,
+    String item,
+    String elision,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(elision, {
+      'vowel': ' d’',
+      'other': ' de ',
+    });
+    return 'Sortie de $quantity $unit$_temp0$item enregistrée.';
   }
 
   @override
@@ -2080,6 +2108,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invThresholdHelper => 'Facultatif. En dessous, l’écran prévient.';
+
+  @override
+  String get invEditThreshold => 'Modifier le seuil';
+
+  @override
+  String invThresholdIn(String unit) {
+    return 'Seuil d’alerte en $unit';
+  }
+
+  @override
+  String get invThresholdEditHelper =>
+      'Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.';
+
+  @override
+  String get invThresholdInvalid =>
+      'Indiquez un nombre positif ou nul, ou laissez vide.';
+
+  @override
+  String get invRemoveThreshold => 'Retirer le seuil';
+
+  @override
+  String get invThresholdFailedAction => 'Le seuil n’a pas pu être enregistré.';
+
+  @override
+  String get invThresholdSaved => 'Seuil d’alerte enregistré.';
+
+  @override
+  String get invThresholdRemoved => 'Seuil d’alerte retiré.';
 
   @override
   String get invFeeds => 'Nourrit';
@@ -2722,7 +2778,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'Elle sortira du chiffre d’affaires et des créances. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+
+  @override
+  String get finSaleRestoredWithoutPayments =>
+      'Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.';
 
   @override
   String get finSaleUpdateFailedAction => 'La vente n’a pas pu être modifiée.';
@@ -3308,7 +3368,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get billManageHint =>
-      'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.';
+      'Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.';
 
   @override
   String get billPortalFailedAction =>
@@ -3354,6 +3414,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String billValidUntil(String date) {
     return 'Valable jusqu’au $date';
+  }
+
+  @override
+  String get billTrialKeptHint =>
+      'Vous pouvez payer dès maintenant sans perdre vos jours d’essai : l’abonnement commence à la fin de l’essai.';
+
+  @override
+  String billTrialThenPaid(String start, String end) {
+    return 'Essai jusqu’au $start, puis abonnement payé jusqu’au $end';
   }
 
   @override
@@ -4390,7 +4459,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La disposition de l’accueil n’a pas pu être enregistrée.';
 
   @override
-  String get homeCustomizeMove => 'Déplacer';
+  String homeCustomizeShowCard(String card) {
+    return 'Afficher $card';
+  }
+
+  @override
+  String homeCustomizeMoveCard(String card) {
+    return 'Déplacer $card';
+  }
 
   @override
   String get invMvOpening => 'Stock initial';
@@ -5002,7 +5078,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finEggStockExceeded =>
-      'Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.';
+      'Cette vente dépasse les œufs ramassés : elle ne peut pas être enregistrée. Réduisez la quantité ou enregistrez d’abord la collecte.';
 
   @override
   String get stkOriginAuto => 'Ration automatique';
@@ -5615,6 +5691,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.';
 
   @override
+  String billAmountExclTax(String amount) {
+    return '$amount HT';
+  }
+
+  @override
   String billPaymentLine(String date, String formula) {
     return '$formula, le $date';
   }
@@ -5628,4 +5709,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get subBannerLockedPayOnline =>
       'Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.';
+
+  @override
+  String get finExpContactNotLinked =>
+      'Dépense enregistrée. Elle n’a pas pu être rattachée à la fiche du fournisseur : reprenez-la depuis la liste des dépenses.';
+
+  @override
+  String get billTrial => 'Essai';
+
+  @override
+  String get dateInFutureRefused => 'Une date future n’est pas acceptée.';
+
+  @override
+  String get invNoEntryYet => 'Aucune entrée';
+
+  @override
+  String get lsNoteHintCulling => 'Acheteur, motif de la réforme.';
+
+  @override
+  String get lsNoteHintOther => 'Observations.';
+
+  @override
+  String get remindNothingDueYet => 'Rien à relancer : ce client ne doit rien.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Abonnement résilié le $date';
+  }
+
+  @override
+  String get subBannerCancelledTitle => 'Votre abonnement est résilié';
+
+  @override
+  String get subBannerLockedCompactPay =>
+      'Saisie suspendue, vos données restent consultables.';
+
+  @override
+  String get subBannerLockedCompactTellManager =>
+      'Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.';
+
+  @override
+  String get entryLockedPay =>
+      'La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.';
+
+  @override
+  String get entryLockedTellManager =>
+      'La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.';
+
+  @override
+  String get billNotCompleted =>
+      'Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.';
+
+  @override
+  String billLastDeclined(String date) {
+    return 'Votre dernier paiement, tenté le $date, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.';
+  }
 }

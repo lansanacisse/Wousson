@@ -100,7 +100,7 @@ export async function run(client) {
     const suspendu = await asUser(client, ids.aManager, () => ouvrir(client, absent));
     check(
       `le serveur refuse ${absent}, hors de l offre`,
-      !suspendu.ok && /moyen de paiement indisponible/.test(suspendu.message),
+      !suspendu.ok && /Moyen de paiement indisponible/.test(suspendu.message),
       suspendu.ok ? 'intention ouverte' : suspendu.message,
     );
   }

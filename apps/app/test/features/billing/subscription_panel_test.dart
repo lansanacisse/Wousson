@@ -137,6 +137,36 @@ void main() {
     expect(find.textContaining('WSN-'), findsNothing);
   });
 
+  testWidgets('un refus enregistré par le serveur se retrouve au retour', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      paiements: <SubscriptionPayment>[
+        reglement('WSN-AAAAAA', PaymentStatus.pending),
+        reglement('WSN-BBBBBB', PaymentStatus.failed),
+      ],
+    );
+
+    expect(
+      find.textContaining('Votre dernier paiement, tenté le 11/12/2026'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Payer 22'), findsOneWidget);
+  });
+
+  testWidgets('sans refus, aucun message de refus', (tester) async {
+    await pump(
+      tester,
+      paiements: <SubscriptionPayment>[
+        reglement('WSN-AAAAAA', PaymentStatus.succeeded),
+        reglement('WSN-BBBBBB', PaymentStatus.failed),
+      ],
+    );
+
+    expect(find.textContaining('Votre dernier paiement'), findsNothing);
+  });
+
   testWidgets('sans paiement, l’historique le dit', (tester) async {
     await pump(tester, ecran: const SubscriptionHistoryScreen());
 

@@ -132,7 +132,7 @@ async function runInside(client) {
   );
   check(
     'le refus dit pourquoi',
-    change.message === 'la devise ne se change plus : des montants sont déjà enregistrés en GNF',
+    change.message === 'La devise ne se change plus : des montants sont déjà enregistrés en GNF',
     change.message ?? '',
   );
   expectEqual('la devise reste GNF', await currencyOf(client, ids.orgA), 'GNF');
@@ -186,7 +186,7 @@ async function runInside(client) {
   check(
     'le refus demande de recharger',
     ancienne.message ===
-      'la devise de l’organisation est XOF : rechargez l’application avant d’enregistrer ce montant',
+      'La devise de l’organisation est XOF : rechargez l’application avant d’enregistrer ce montant',
     ancienne.message ?? '',
   );
 

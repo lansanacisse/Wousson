@@ -223,7 +223,7 @@ export async function run(client) {
     check('une collecte est refusée', !refus.ok && refus.code === DENIED, refus.code ?? 'acceptée');
     check(
       'le message parle de l’abonnement',
-      !refus.ok && (refus.message ?? '').includes('abonnement'),
+      !refus.ok && (refus.message ?? '').startsWith('Abonnement échu'),
       refus.message ?? '',
     );
 

@@ -3,6 +3,7 @@
 **Statut** : acceptée
 **Date** : 2026-11-19
 **Revient sur** : le calcul de [ADR-010](ADR-010-suivi-par-periode.md) (marge = ventes − dépenses)
+**Amendée par** : [ADR-063](ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) (l’aliment sorti sans prix prend le prix de l’achat qui suit)
 **Liée à** : [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md), [ADR-036](ADR-036-l-achat-d-aliment-entre-en-stock.md)
 
 ## Contexte
@@ -61,3 +62,13 @@ l’aliment sorti sans prix connu est compté à zéro, et l’écran le signale
 200 kg achetés 1 200 000, puis 60 kg consommés. La caisse vaut 1 230 000,
 l’aliment consommé 340 000, le coût de production 370 000, soit 12 333,33
 par alvéole sur 30 alvéoles.
+
+## Amendement du 12 décembre 2026 (recette)
+
+Un coût par alvéole inconnu ne s’affiche plus 0,00. Dès que de l’aliment
+pondeuse ou commun est sorti sans prix connu sur la période,
+`production_cost_by_period.cost_per_tray` est nul, et les écrans disent
+« Non calculé ». La marge garde sa règle : l’aliment sans prix y compte à
+zéro, et l’écran le signale. L’aliment des poussins ne touche pas l’alvéole.
+Migration `20261212173000`, vérifications dans
+`supabase/tests/retours-recette.test.mjs`.

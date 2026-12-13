@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
@@ -27,10 +28,19 @@ enum _ArrivalAction { edit, cancel, delete }
 /// ABSENT d'un mois clos, d'une ligne annulee et sans le droit : le
 /// serveur refuserait. La mise en place se modifie seulement.
 class ArrivalActions extends ConsumerStatefulWidget {
-  const ArrivalActions({required this.event, required this.farmId, super.key});
+  const ArrivalActions({
+    required this.event,
+    required this.farmId,
+    this.onChanged,
+    super.key,
+  });
 
   final LivestockEvent event;
   final String farmId;
+
+  /// Appele une fois l'arrivage modifie, annule ou supprime : l'ecran
+  /// retire ce qu'il disait de la saisie precedente.
+  final VoidCallback? onChanged;
 
   @override
   ConsumerState<ArrivalActions> createState() => _ArrivalActionsState();
@@ -91,6 +101,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
   }
 
   Future<void> _run(_ArrivalAction action) async {
+    if (!entryAllowed(context)) return;
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final event = widget.event;
@@ -106,6 +117,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
           builder: (_) => ArrivalEditSheet(event: event, farmId: widget.farmId),
         );
         if (saved ?? false) {
+          widget.onChanged?.call();
           messenger.showSnackBar(SnackBar(content: Text(l.lsArrivalUpdated)));
         }
       case _ArrivalAction.cancel:
@@ -166,6 +178,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
     try {
       await call();
       invalidateLivestock(ref, widget.farmId);
+      widget.onChanged?.call();
       messenger.showSnackBar(SnackBar(content: Text(done)));
     } on Object catch (error) {
       messenger.showSnackBar(
@@ -330,7 +343,15 @@ class _ArrivalEditSheetState extends ConsumerState<ArrivalEditSheet> {
               label: l.commonSave,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting ? null : _submit,
+              onPressed:
+                  _submitting ||
+                      !WoussonCounter.accepts(
+                        _quantity,
+                        minimum: 1,
+                        maximum: 99999,
+                      )
+                  ? null
+                  : _submit,
             ),
           ],
         ),

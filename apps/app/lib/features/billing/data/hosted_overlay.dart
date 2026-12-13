@@ -12,6 +12,11 @@ enum OverlayOutcome {
   /// Fermee sans paiement.
   closed,
 
+  /// Fermee sans paiement, apres un refus dans la page (carte refusee). Ce
+  /// que montre le navigateur, pas l'etat du reglement : le serveur est relu
+  /// avant de rien dire.
+  declined,
+
   /// Le script du fournisseur n'a pas pu se charger ou s'ouvrir (reseau
   /// coupe, bloqueur de publicites, domaine non approuve).
   unavailable,

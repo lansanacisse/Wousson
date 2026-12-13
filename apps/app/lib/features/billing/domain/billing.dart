@@ -335,7 +335,9 @@ class SubscriptionState {
   const SubscriptionState({
     required this.status,
     this.planName,
+    this.currentPeriodStart,
     this.currentPeriodEnd,
+    this.cancelledAt,
     this.cancelAtPeriodEnd = false,
     this.managedByProvider = false,
     this.exempt = false,
@@ -355,9 +357,15 @@ class SubscriptionState {
     return SubscriptionState(
       status: row['status'] as String,
       planName: plan?['name'] as String?,
+      currentPeriodStart: row['current_period_start'] == null
+          ? null
+          : DateTime.parse(row['current_period_start'] as String),
       currentPeriodEnd: row['current_period_end'] == null
           ? null
           : DateTime.parse(row['current_period_end'] as String),
+      cancelledAt: row['cancelled_at'] == null
+          ? null
+          : DateTime.parse(row['cancelled_at'] as String),
       cancelAtPeriodEnd: row['cancel_at_period_end'] as bool? ?? false,
       managedByProvider: row['provider_subscription_id'] != null,
     );
@@ -365,7 +373,13 @@ class SubscriptionState {
 
   final String status;
   final String? planName;
+  final DateTime? currentPeriodStart;
   final DateTime? currentPeriodEnd;
+
+  /// Jour de la résiliation. Un abonnement résilié s'arrête ce jour-là, même
+  /// si `current_period_end` court encore : c'est la date à dire.
+  final DateTime? cancelledAt;
+
   final bool cancelAtPeriodEnd;
 
   /// Le fournisseur preleve, relance et resilie : l'abonnement se gere
@@ -384,6 +398,10 @@ class SubscriptionState {
 
   bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
 
+  /// L'essai de quatorze jours (ADR-023) : il se dit comme tel, jamais
+  /// « Actif », pour qu'on ne le croie pas réglé.
+  bool get isTrial => !exempt && status == 'trialing';
+
   /// Réglé en ligne et en cours : il se gère dans le portail du fournisseur,
   /// et un second paiement serait refusé par la base. Un essai, lui, se
   /// paie : il n'est jamais chez le fournisseur.
@@ -391,6 +409,29 @@ class SubscriptionState {
       !exempt &&
       managedByProvider &&
       (status == 'active' || status == 'past_due');
+
+  /// Payé pendant l'essai (ADR-061) : la période payée n'a pas commencé,
+  /// elle commence à la fin de l'essai. Le jour dit est celui du serveur ;
+  /// l'écran ne calcule rien.
+  DateTime? get paidFrom {
+    final start = currentPeriodStart;
+    if (exempt || status != 'active' || start == null) return null;
+    return start.isAfter(DateTime.now()) ? start : null;
+  }
+
+  bool get isCancelled => !exempt && status == 'cancelled';
+
+  /// Jour de la résiliation, pour un abonnement résilié. Jamais futur.
+  DateTime? get cancelledOn => isCancelled ? _past(cancelledAt) : null;
+
+  /// Échéance passée d'un abonnement suspendu, résiliation exceptée.
+  ///
+  /// JAMAIS FUTURE : « terminée le 12/01/2027 », lu le 12/12/2026, est faux.
+  DateTime? get periodEndedOn =>
+      isLocked && !isCancelled ? _past(currentPeriodEnd) : null;
+
+  static DateTime? _past(DateTime? date) =>
+      date == null || date.isAfter(DateTime.now()) ? null : date;
 
   /// Derniere heure de saisie quand l'echeance est passee sans paiement,
   /// `null` hors delai de grace.
@@ -448,4 +489,23 @@ PaymentConfirmation confirmationOf(
     };
   }
   return PaymentConfirmation.pending;
+}
+
+/// Jour du dernier règlement refusé, s'il est le plus récent à avoir abouti
+/// ou échoué ; `null` sinon.
+///
+/// LU DU SERVEUR. Un règlement réussi ou remboursé après le refus l'efface ;
+/// une intention encore ouverte ne compte pas.
+DateTime? lastDeclinedOn(List<SubscriptionPayment> payments) {
+  for (final payment in payments) {
+    switch (payment.status) {
+      case PaymentStatus.succeeded || PaymentStatus.refunded:
+        return null;
+      case PaymentStatus.failed:
+        return payment.settledAt ?? payment.createdAt;
+      default:
+        continue;
+    }
+  }
+  return null;
 }

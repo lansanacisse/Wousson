@@ -179,6 +179,11 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-056](docs/architecture/ADR-056-saisir-par-message-vocal.md) | Le membre peut saisir par message vocal ; la saisie comprise attend sa confirmation |
 | [ADR-057](docs/architecture/ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à deux Workers sans script, qui ne servent que des fichiers. La CI vérifie toujours avant de publier ; les domaines se rattachent hors du jeton |
 | [ADR-058](docs/architecture/ADR-058-abonnement-mensuel-seulement.md) | Abonnement mensuel seulement (22 € HT) : plus de formule annuelle. Le tarif annuel est désactivé en base, `year` est refusé au checkout. Amende l’ADR-054 |
+| [ADR-059](docs/architecture/ADR-059-annuler-une-vente-payee.md) | Annuler une vente annule, dans la même transaction, ses règlements confirmés, avec audit. Mois clos refusé ; une réforme rend ses bêtes ; rétablir ne rétablit pas les règlements. Amende l’ADR-016 |
+| [ADR-060](docs/architecture/ADR-060-la-ferme-choisie-se-garde-dans-le-compte.md) | La dernière ferme choisie vit dans le compte (`farm_selections`, `set_selected_farm`). Une ferme supprimée ou devenue inaccessible retombe sur la ferme par défaut |
+| [ADR-061](docs/architecture/ADR-061-payer-pendant-l-essai-ne-fait-rien-perdre.md) | Payer pendant l’essai ne fait rien perdre : l’essai court jusqu’à son terme, la première période payée commence à sa fin. Paddle encaisse tout de suite, puis son échéance est décalée (`alignBilling`) sur la fin de période que la base a fixée. Amende l’ADR-054 |
+| [ADR-062](docs/architecture/ADR-062-l-onglet-argent-regroupe-l-argent.md) | L’onglet Argent du responsable regroupe Ventes, Dépenses, Créances et Marges, par une ligne de rubriques sous 1200 px ; il s’ouvre sur les ventes, la période suit d’une rubrique à l’autre. Le Bilan reste dans « Autres fonctionnalités », le gestionnaire ne change pas. Amende l’ADR-032 |
+| [ADR-063](docs/architecture/ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) | Une sortie d’aliment sans prix à sa date prend le prix de la première entrée valorisée qui la suit, même article. Sans achat, elle reste « Non calculé ». Un mois clos n’emprunte qu’à ce qui était enregistré à sa clôture. Amende l’ADR-045 |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_site_link.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/billing.dart';
@@ -140,7 +141,24 @@ class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
   ) {
     final unique = moyens.length == 1;
 
+    // UN REFUS SE RETROUVE AU RETOUR. Le navigateur du telephone, ou une
+    // page rechargee, n'a rien garde de la tentative : seul le serveur s'en
+    // souvient, et c'est lui qu'on lit.
+    final refus = paiement.phase == CheckoutPhase.idle
+        ? lastDeclinedOn(
+            ref.watch(subscriptionPaymentsProvider).value ??
+                const <SubscriptionPayment>[],
+          )
+        : null;
+
     return <Widget>[
+      if (refus != null) ...<Widget>[
+        WoussonNotification(
+          tone: WoussonNotificationTone.warning,
+          message: context.l10n.billLastDeclined(formatDay(refus)),
+        ),
+        const SizedBox(height: WoussonSpacing.md),
+      ],
       if (moyens.isEmpty)
         const _ReglementParContact()
       else ...<Widget>[
@@ -150,6 +168,11 @@ class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
             context.l10n.billChooseMethod,
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          const SizedBox(height: WoussonSpacing.sm),
+        ],
+        if (ref.watch(subscriptionStateProvider).value case final etat?
+            when etat.isTrial && !etat.isLocked) ...<Widget>[
+          Text(context.l10n.billTrialKeptHint),
           const SizedBox(height: WoussonSpacing.sm),
         ],
         if (!kIsWeb) ...<Widget>[
@@ -208,6 +231,7 @@ class _PaiementCard extends ConsumerWidget {
           CheckoutProblem.overlayUnavailable => l10n.billOverlayUnavailable,
           CheckoutProblem.openFailed => l10n.billOpenFailed,
           CheckoutProblem.declined => l10n.billDeclined,
+          CheckoutProblem.notCompleted => l10n.billNotCompleted,
           _ => state.message ?? l10n.billPrepareFailed,
         },
         false,

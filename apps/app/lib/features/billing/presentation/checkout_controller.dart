@@ -44,6 +44,10 @@ enum CheckoutProblem {
 
   /// Le fournisseur a refuse le paiement.
   declined,
+
+  /// La page a montre un refus et s'est fermee ; le serveur n'a enregistre
+  /// aucun reglement. On dit ce qu'il sait : rien n'a ete paye.
+  notCompleted,
 }
 
 class CheckoutState {
@@ -155,6 +159,8 @@ class CheckoutController extends Notifier<CheckoutState> {
           // Fermee sans payer : une seule lecture, au cas ou le paiement
           // serait passe juste avant la fermeture.
           await _readOnce(reference);
+        case OverlayOutcome.declined:
+          await _readOnce(reference, declinedInPage: true);
         case OverlayOutcome.unavailable:
           if (url != null) {
             await _openBrowser(url, reference);
@@ -216,13 +222,23 @@ class CheckoutController extends Notifier<CheckoutState> {
     state = const CheckoutState();
   }
 
-  Future<void> _readOnce(String reference) async {
+  /// Apres une page fermee sans paiement. [declinedInPage] : la page a
+  /// montre un refus, que le client doit retrouver dans Wousson.
+  Future<void> _readOnce(
+    String reference, {
+    bool declinedInPage = false,
+  }) async {
     PaymentConfirmation result;
     try {
       result = await _read(reference);
     } on Object {
-      // Fermee sans payer et serveur muet : rien n'a ete lance, rien a dire.
-      result = PaymentConfirmation.pending;
+      if (!ref.mounted) return;
+      // Serveur muet. Fermee sans payer : rien n'a ete lance, rien a dire.
+      // Apres un refus : on ne sait pas, on le dit.
+      state = declinedInPage
+          ? CheckoutState(phase: CheckoutPhase.offline, reference: reference)
+          : const CheckoutState();
+      return;
     }
     if (!ref.mounted) return;
     state = switch (result) {
@@ -230,9 +246,25 @@ class CheckoutController extends Notifier<CheckoutState> {
         phase: CheckoutPhase.confirmed,
         reference: reference,
       ),
-      _ => const CheckoutState(),
+      PaymentConfirmation.failed => CheckoutState(
+        phase: CheckoutPhase.failed,
+        reference: reference,
+        problem: CheckoutProblem.declined,
+      ),
+      PaymentConfirmation.pending when declinedInPage => CheckoutState(
+        phase: CheckoutPhase.failed,
+        reference: reference,
+        problem: CheckoutProblem.notCompleted,
+      ),
+      PaymentConfirmation.pending => const CheckoutState(),
     };
-    if (result == PaymentConfirmation.confirmed) _refreshAccess();
+    switch (result) {
+      case PaymentConfirmation.confirmed:
+        _refreshAccess();
+      case PaymentConfirmation.failed:
+        ref.invalidate(subscriptionPaymentsProvider);
+      case PaymentConfirmation.pending:
+    }
   }
 
   /// Lit le serveur jusqu'a ce que le webhook soit arrive.
@@ -281,6 +313,7 @@ class CheckoutController extends Notifier<CheckoutState> {
             reference: reference,
             problem: CheckoutProblem.declined,
           );
+          ref.invalidate(subscriptionPaymentsProvider);
           return;
         case PaymentConfirmation.pending:
           await Future<void>.delayed(delay);
