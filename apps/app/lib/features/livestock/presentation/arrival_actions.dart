@@ -343,7 +343,15 @@ class _ArrivalEditSheetState extends ConsumerState<ArrivalEditSheet> {
               label: l.commonSave,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting ? null : _submit,
+              onPressed:
+                  _submitting ||
+                      !WoussonCounter.accepts(
+                        _quantity,
+                        minimum: 1,
+                        maximum: 99999,
+                      )
+                  ? null
+                  : _submit,
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../domain/farm_population.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 
 /// Providers du cheptel.
@@ -19,6 +20,24 @@ final farmPopulationProvider = FutureProvider.family<FarmPopulation, String>((
 ) {
   return ref.watch(livestockRepositoryProvider).population(farmId);
 });
+
+/// Ce qui peut sortir d'une categorie a une date : la borne de toute saisie
+/// qui retire des betes. Celle du jour choisi, pas celle d'aujourd'hui.
+///
+/// [day] doit etre un jour de production (`productionDay`), sans quoi deux
+/// heures du meme jour feraient deux lectures.
+typedef RemovableKey = ({
+  String farmId,
+  LivestockCategory category,
+  DateTime day,
+});
+
+final removableCountProvider = FutureProvider.autoDispose
+    .family<int, RemovableKey>((ref, key) {
+      return ref
+          .watch(livestockRepositoryProvider)
+          .removableFrom(key.farmId, key.category, key.day);
+    });
 
 /// Derniers mouvements de cheptel d'une ferme.
 final livestockEventsProvider =

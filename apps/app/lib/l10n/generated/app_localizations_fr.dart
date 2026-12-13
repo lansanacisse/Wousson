@@ -325,13 +325,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonIncrease => 'Augmenter';
 
   @override
-  String commonCounterAtMost(int maximum) {
-    return 'Ramené à $maximum, le maximum possible ici.';
+  String commonCounterAboveMaximum(int value, int maximum) {
+    return '$value dépasse le maximum possible ici : $maximum.';
   }
 
   @override
-  String commonCounterAtLeast(int minimum) {
-    return 'Ramené à $minimum, le minimum possible ici.';
+  String commonCounterBelowMinimum(int value, int minimum) {
+    return '$value est en dessous du minimum possible ici : $minimum.';
   }
 
   @override
@@ -1517,6 +1517,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String lsPresent(String count) {
     return 'Effectif présent : $count.';
+  }
+
+  @override
+  String lsAboveRemovable(int entered, String available) {
+    return '$entered dépasse l’effectif disponible à cette date : $available.';
   }
 
   @override

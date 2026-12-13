@@ -162,6 +162,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'The farm only has % chicks available from %',
   ),
   ServerMessage(
+    'La ferme ne compte que % pondeuses disponibles à partir du %',
+    'The farm only has % layers available from %',
+  ),
+  ServerMessage(
     'La quantité mise en ponte doit être positive',
     'The quantity moved to laying must be positive',
   ),

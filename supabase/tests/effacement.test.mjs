@@ -90,7 +90,7 @@ export async function run(client) {
     12,
   );
 
-  const m1 = await evenement(client, 'mortality', '2024-05-04');
+  const m1 = await evenement(client, 'mortality', '2026-03-04');
   const r2 = await asUser(client, ids.aOperator, () =>
     effacer(client, 'livestock_events', m1),
   );
@@ -116,7 +116,7 @@ export async function run(client) {
   );
   check('le responsable efface une collecte', r3.ok && r3.count === 1);
 
-  const m2 = await evenement(client, 'mortality', '2024-05-05');
+  const m2 = await evenement(client, 'mortality', '2026-03-05');
   const r4 = await asUser(client, ids.aManager, () =>
     effacer(client, 'livestock_events', m2),
   );
@@ -128,7 +128,7 @@ export async function run(client) {
 
   // Un refus RLS sur un delete ne leve rien : il touche zero ligne.
   // L'arrivage s'efface depuis l'ADR-037 : voir arrivage.test.mjs.
-  const reforme = await evenement(client, 'culling', '2024-05-06', 50);
+  const reforme = await evenement(client, 'culling', '2026-03-06', 50);
   const r5 = await asUser(client, ids.aOperator, () =>
     effacer(client, 'livestock_events', reforme),
   );
@@ -169,6 +169,8 @@ export async function run(client) {
 
   await puisAnnuler(client, async () => {
     const c = await collecte(client, '2024-06-02');
+    // Des betes a cette date : une sortie ne passe jamais sous zero.
+    await evenement(client, 'arrival', '2024-06-01', 10);
     const m = await evenement(client, 'mortality', '2024-06-02');
     await client.query(
       `insert into public.period_closures

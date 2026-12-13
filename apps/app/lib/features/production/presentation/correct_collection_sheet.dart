@@ -49,6 +49,13 @@ class _CorrectCollectionSheetState
 
   int get _total => _trays * 30 + _units;
 
+  /// Un compteur hors bornes garde ce qui a ete tape et le dit : on
+  /// n'enregistre pas tant qu'il ne le dit plus.
+  bool get _withinBounds =>
+      WoussonCounter.accepts(_trays) &&
+      WoussonCounter.accepts(_units, maximum: 29) &&
+      WoussonCounter.accepts(_broken, maximum: _total);
+
   bool get _changed =>
       _trays != widget.collection.trays ||
       _units != widget.collection.units ||
@@ -169,7 +176,8 @@ class _CorrectCollectionSheetState
               // Inerte tant que rien n'a bouge : reecrire les memes chiffres
               // n'est pas une correction, et l'ecriture porterait un
               // horodatage qui laisserait croire a une reprise.
-              onPressed: _submitting || !_changed || _total == 0
+              onPressed:
+                  _submitting || !_changed || _total == 0 || !_withinBounds
                   ? null
                   : _submit,
             ),

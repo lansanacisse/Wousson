@@ -351,6 +351,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   _submitting ||
                       selected == null ||
                       _quantity == 0 ||
+                      !WoussonCounter.accepts(_quantity, maximum: 999999) ||
                       _exceedsStock ||
                       _missingJustification
                   ? null

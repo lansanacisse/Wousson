@@ -294,7 +294,7 @@ async function parcours(client) {
      values ($1, $2, 'cull_hens', 500, 'poule', 1000, 'GNF', 'confirmed',
              ${jour(1)}, 500, gen_random_uuid())`, [ids.orgA, FERME_X]));
   expectEqual('plus de betes que l effectif : refuse', tropDeBetes.code, '23514');
-  check('et le message le dit', /pondeuses passerait/.test(tropDeBetes.message ?? ''),
+  check('et le message le dit', /pondeuses disponibles/.test(tropDeBetes.message ?? ''),
     tropDeBetes.message ?? '');
 
   const oeufsAvecBetes = await asUser(client, ids.aOperator, () => tenter(client,

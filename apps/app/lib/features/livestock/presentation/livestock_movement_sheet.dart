@@ -40,10 +40,9 @@ import 'livestock_providers.dart';
 /// produit le mouvement saisi a l'envers, qui fausse deux fermes a la fois
 /// sans qu'aucune erreur n'apparaisse.
 ///
-/// LA SORTIE EST PLAFONNEE PAR L'EFFECTIF. On ne transfere pas plus de
-/// poules qu'il n'y en a : le serveur laisserait passer, et l'effectif
-/// deviendrait negatif, ce qui n'a aucun sens et fausse le taux de ponte
-/// de toute la ferme.
+/// LA SORTIE EST BORNEE PAR L'EFFECTIF A SA DATE. Au-dela, la saisie reste
+/// telle quelle, le champ dit pourquoi et rien ne part : un effectif negatif
+/// n'a aucun sens et fausserait le taux de ponte de toute la ferme.
 class LivestockMovementSheet extends ConsumerStatefulWidget {
   const LivestockMovementSheet({
     required this.farmId,
@@ -203,11 +202,22 @@ class _LivestockMovementSheetState
     final theme = Theme.of(context);
     final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
 
-    // Une sortie ne peut pas depasser l'effectif present. Une entree, si :
-    // rien ne borne un arrivage.
-    final ceiling = _isEntry
-        ? 99999
-        : (population?.countOf(_category) ?? 99999);
+    // Une sortie ne peut pas depasser l'effectif disponible a sa date. Une
+    // entree, si : rien ne borne un arrivage.
+    final removable = _isEntry
+        ? null
+        : ref.watch(
+            removableCountProvider((
+              farmId: widget.farmId,
+              category: _category,
+              day: productionDay(_occurredOn),
+            )),
+          );
+    final available = removable?.value;
+    final ceiling = available ?? 99999;
+    final accepted =
+        !(removable?.isLoading ?? false) &&
+        WoussonCounter.accepts(_quantity, maximum: ceiling);
 
     // Toujours pour un arrivage ; pour une sortie, s'il y a des poussins.
     final showCategory =
@@ -265,6 +275,12 @@ class _LivestockMovementSheetState
               // atteindre 600 par pas de 1 demanderait six cents appuis.
               step: 10,
               maximum: ceiling,
+              aboveMaximumText: available == null
+                  ? null
+                  : context.l10n.lsAboveRemovable(
+                      _quantity,
+                      _category.countIn(available, context.l10n),
+                    ),
               enabled: !_submitting,
               onChanged: (value) => setState(() => _quantity = value),
             ),
@@ -317,6 +333,7 @@ class _LivestockMovementSheetState
               onPressed:
                   _submitting ||
                       _quantity == 0 ||
+                      !accepted ||
                       (_isTransfer && _destinationId == null)
                   ? null
                   : _submit,
