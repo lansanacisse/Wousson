@@ -17,7 +17,6 @@ import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
 
@@ -192,15 +191,6 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
       if (mounted) setState(() => _busy = false);
     }
   }
-}
-
-/// Tout ce qui lit l'effectif de la ferme.
-void invalidateLivestock(WidgetRef ref, String farmId) {
-  ref
-    ..invalidate(livestockEventsProvider(farmId))
-    ..invalidate(farmPopulationProvider(farmId))
-    ..invalidate(livestockMetricsProvider)
-    ..invalidate(productionMetricsProvider);
 }
 
 /// Nombre, date, eclosion et note d'un arrivage. Rend `true` une fois

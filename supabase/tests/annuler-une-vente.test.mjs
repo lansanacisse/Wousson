@@ -127,8 +127,25 @@ async function parcours(client) {
   group('ADR-059 : retablir une vente ne retablit pas ses reglements');
   // ===================================================================
 
-  const retablie = await asUser(client, ids.aOperator, () => tenter(client,
+  const retablir = () => asUser(client, ids.aOperator, () => tenter(client,
     `update public.sales set status = 'confirmed' where id = $1`, [venteId]));
+  const parFonction = await asUser(client, ids.aOperator, () => tenter(client,
+    `select public.restore_sale($1)`, [venteId]));
+  expectEqual('sans fiche client, restore_sale refuse', parFonction.code, '23514');
+  check('et demande la fiche', /nomme son client/.test(parFonction.message ?? ''),
+    parFonction.message ?? '');
+  expectEqual('une ecriture directe du statut aussi', (await retablir()).code, '23514');
+  expectEqual('la vente reste annulee', (await statuts(venteId)).vente, 'cancelled');
+  expectEqual('les poules restent au cheptel', await pondeuses(), 100);
+
+  const fiche = await one(client,
+    `insert into public.contacts (organization_id, name, is_customer)
+     values ($1, 'Client retabli', true) returning id`, [ids.orgA]);
+  const rattachee = await asUser(client, ids.aOperator, () => tenter(client,
+    `update public.sales set contact_id = $2 where id = $1`, [venteId, fiche.id]));
+  check('une vente annulee se rattache a une fiche', rattachee.ok, rattachee.message ?? '');
+
+  const retablie = await retablir();
   check('la vente se retablit', retablie.ok, retablie.message ?? '');
   expectEqual('le reglement reste annule', (await statuts(venteId)).reglements, 'cancelled');
   const due = await asUser(client, ids.aOperator, () => one(client,

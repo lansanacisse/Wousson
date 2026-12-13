@@ -10,7 +10,6 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
@@ -88,10 +87,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
       // L'effectif affiche ailleurs vient de la meme vue : sans cela, le
       // cheptel continuerait d'annoncer le nombre d'avant la declaration.
-      ref
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(livestockMetricsProvider);
+      invalidateLivestock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop(

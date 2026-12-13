@@ -18,6 +18,8 @@ import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../billing/presentation/entry_lock.dart';
+import '../../contacts/domain/contact.dart';
+import '../../contacts/presentation/contacts_providers.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
@@ -25,13 +27,12 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../../insights/presentation/period_selector.dart';
-import '../../livestock/presentation/livestock_providers.dart';
-import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
 import 'payment_sheet.dart';
 import 'period_total.dart';
+import 'restore_sale_dialog.dart';
 import 'sale_sheet.dart';
 
 /// Ventes de la ferme.
@@ -456,6 +457,14 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     }
 
     if (!mounted) return;
+    Contact? contact;
+    if (action == _SaleAction.restore) {
+      final answer = await showRestoreSaleDialog(context, widget.sale);
+      if (answer == null) return;
+      contact = answer.contact;
+    }
+
+    if (!mounted) return;
     setState(() => _busy = true);
 
     final repository = ref.read(financeRepositoryProvider);
@@ -467,21 +476,24 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     final restored = context.l10n.finSaleRestoredWithoutPayments;
 
     try {
+      // La fiche d'abord : le serveur refuse de retablir une creance sans
+      // client. Si la suite echoue, la vente reste annulee, client nomme.
+      if (contact != null) {
+        await repository.updateSale(
+          widget.sale,
+          contact: (id: contact.id),
+          customerName: contact.name,
+          customerPhone: contact.phone,
+        );
+      }
       await switch (action) {
         _SaleAction.cancel => repository.cancelSale(widget.sale),
         _SaleAction.restore => repository.restoreSale(widget.sale),
         _SaleAction.edit => Future<void>.value(),
       };
-      ref
-        ..invalidate(salesProvider(widget.farmId))
-        ..invalidate(periodSalesProvider)
-        ..invalidate(financeMetricsProvider)
-        ..invalidate(saleBalancesProvider(widget.farmId))
-        ..invalidate(receivablesProvider(widget.farmId))
-        // Annuler une reforme rend les betes, la retablir les ressort.
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(notificationsProvider);
+      invalidateSales(ref, widget.farmId);
+      final contactId = contact?.id ?? widget.sale.contactId;
+      if (contactId != null) invalidateContacts(ref, contactId: contactId);
       // Les reglements annules avec la vente ne reviennent pas (ADR-059).
       if (action == _SaleAction.restore) {
         messenger.showSnackBar(SnackBar(content: Text(restored)));
