@@ -244,7 +244,7 @@ export async function handleWebhook(
     try {
       await alignerEcheance(provider, client, evenement.providerSubscriptionId);
     } catch (error) {
-      console.error(`[${provider.code}] alignement de l'echeance impossible : ${error}`);
+      console.error(`[${provider.code}] alignement de l'echeance impossible : ${String(error).slice(0, 300)}`);
       return json({ error: 'alignement impossible' }, 503);
     }
   }

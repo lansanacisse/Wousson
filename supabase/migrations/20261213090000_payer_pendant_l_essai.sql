@@ -215,6 +215,7 @@ declare
   v_paiement public.subscription_payments%rowtype;
   v_integral boolean;
   v_sub      public.subscriptions%rowtype;
+  v_intervalle interval;
 begin
   if p_provider_event_id is not null and exists (
     select 1 from public.subscription_events
@@ -259,7 +260,22 @@ begin
     where organization_id = v_paiement.organization_id
     for update;
 
+    v_intervalle := case v_paiement.billing_interval
+                      when 'month' then interval '1 month'
+                      else interval '1 year'
+                    end;
+
     if v_sub.current_period_start is not null
+       and v_sub.current_period_start > now()
+       and v_sub.current_period_end - v_intervalle > v_sub.current_period_start
+    then
+      -- Plusieurs périodes payées pendant l'essai : on retire celle du
+      -- paiement remboursé, les autres restent dues au client (ADR-061).
+      update public.subscriptions
+      set current_period_end = v_sub.current_period_end - v_intervalle,
+          updated_at = now()
+      where id = v_sub.id;
+    elsif v_sub.current_period_start is not null
        and v_sub.current_period_start > now()
     then
       -- Payé pendant l'essai, remboursé avant qu'il finisse : le client
@@ -292,3 +308,13 @@ begin
   return jsonb_build_object('applied', true, 'full_refund', v_integral);
 end;
 $fn$;
+
+revoke all on function public.settle_subscription_payment(text, text, text, text, numeric, public.currency_code, jsonb, timestamptz, text)
+  from public, anon, authenticated;
+grant execute on function public.settle_subscription_payment(text, text, text, text, numeric, public.currency_code, jsonb, timestamptz, text)
+  to service_role;
+
+revoke all on function public.refund_subscription_payment(text, text, text, numeric, jsonb, text)
+  from public, anon, authenticated;
+grant execute on function public.refund_subscription_payment(text, text, text, numeric, jsonb, text)
+  to service_role;

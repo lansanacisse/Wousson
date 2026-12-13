@@ -383,7 +383,19 @@ export const paddleProvider: PaymentProvider = {
     if (Number.isNaN(cible.getTime())) throw new Error('fin de période illisible');
 
     const chemin = `/subscriptions/${encodeURIComponent(providerSubscriptionId)}`;
-    const abonnement = await paddle(chemin);
+    let abonnement: Objet;
+    try {
+      abonnement = await paddle(chemin);
+    } catch (error) {
+      // Introuvable : un abonnement d'un autre compte ou supprimé ne le
+      // deviendra jamais, le rejouer ne sert à rien. Réseau, 5xx et autres 4xx
+      // lèvent toujours : 503, Paddle rejoue.
+      if (error instanceof IntrouvableChezPaddle) {
+        console.error(`[paddle] alignement : abonnement introuvable chez Paddle`);
+        return false;
+      }
+      throw error;
+    }
 
     // Seul un abonnement qui prélève peut être décalé ; une pause, une
     // résiliation ou un essai de Paddle ne se touchent pas.

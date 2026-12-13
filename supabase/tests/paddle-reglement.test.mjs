@@ -256,11 +256,45 @@ export async function run(client) {
   );
   expectEqual('l’événement dit que l’essai est gardé', activ[0]?.garde, 'true');
 
+  // Deux périodes payées pendant l'essai : rembourser l'une ne retire que la
+  // sienne. (Le checkout refuse un second paiement ; on pose l'état que deux
+  // règlements donneraient.)
+  await client.query(
+    `insert into public.subscription_payments
+       (organization_id, subscription_id, plan_id, provider, reference,
+        payment_type, status, amount, currency, billing_interval,
+        provider_payment_id, expires_at, settled_at)
+     select organization_id, subscription_id, plan_id, provider,
+            app.new_payment_reference(), payment_type, 'succeeded', amount,
+            currency, billing_interval, 'txn_pdl_61b', expires_at, now()
+       from public.subscription_payments where provider_payment_id = 'txn_pdl_61'`,
+  );
+  await client.query(
+    `update public.subscriptions
+        set current_period_end = current_period_end + interval '1 month'
+      where organization_id = $1`,
+    [ids.orgB],
+  );
+  const premierRemb = await tenter(
+    client,
+    `select public.refund_subscription_payment(
+              'paddle', 'evt_pdl_61r0', null, null, '{}'::jsonb, 'txn_pdl_61') as r`,
+  );
+  check('premier remboursement total accepté', premierRemb.ok && premierRemb.value?.applied === true, premierRemb.message ?? '');
+  const reste = await etat(client);
+  expectEqual('l’autre période reste payée : toujours actif', reste?.status, 'active');
+  expectEqual(
+    'une seule période retirée',
+    reste?.current_period_end?.getTime(),
+    paye?.current_period_end?.getTime(),
+  );
+  expectEqual('début inchangé', reste?.current_period_start?.getTime(), finEssai.getTime());
+
   // Remboursé en entier avant la fin de l'essai : le client retrouve son essai.
   const remb = await tenter(
     client,
     `select public.refund_subscription_payment(
-              'paddle', 'evt_pdl_61r', null, null, '{}'::jsonb, 'txn_pdl_61') as r`,
+              'paddle', 'evt_pdl_61r', null, null, '{}'::jsonb, 'txn_pdl_61b') as r`,
   );
   check('remboursement total accepté', remb.ok && remb.value?.applied === true, remb.message ?? '');
   const rendu = await etat(client);
