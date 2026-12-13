@@ -201,8 +201,8 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   // --- Responsable ferme -------------------------------------------------
   //
-  // Accueil, Cheptel et Ponte (ADR-032). L'argent du mois vit sur
-  // l'accueil ; ses listes s'y rattachent.
+  // Accueil, Cheptel et Ponte (ADR-032). L'argent du mois se lit sur
+  // l'accueil ; ses listes vivent sous l'onglet Argent (ADR-062).
   ShellRouteSpec(
     path: '/home',
     title: NavLabel.home,
@@ -249,6 +249,10 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // Les entrees de la barre laterale portent aussi `finance.read` : le
   // responsable y lit ses ventes et ses depenses, comme sur telephone
   // depuis son onglet Argent et son accueil (ADR-032).
+  //
+  // Ventes, Depenses, Creances et Marges n'ont pas d'onglet parent : chez
+  // le responsable, ce sont les rubriques de l'onglet Argent, que
+  // l'onglet declare lui-meme (`AppTab.sections`, ADR-062).
   ShellRouteSpec(
     path: '/sales',
     title: NavLabel.sales,
@@ -260,7 +264,6 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.expenses,
     permission: Permissions.financeRead,
     builder: ExpensesScreen.new,
-    parentTab: '/home',
   ),
 
   // --- Gestes de terrain ---------------------------------------------------
@@ -316,7 +319,6 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.receivables,
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
-    parentTab: '/home',
   ),
   ShellRouteSpec(
     path: '/contacts',
@@ -337,7 +339,6 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.margins,
     permission: Permissions.reportsRead,
     builder: MarginsScreen.new,
-    parentTab: '/home',
   ),
   // `reports.read` et NON `finance.close` : le bilan se LIT sans pouvoir
   // etre arrete. Le gestionnaire n'a ni l'un ni l'autre, il a Ventes et

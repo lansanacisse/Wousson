@@ -25,6 +25,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonDateField` | le jour de ce qu on saisit | passe ouvert, jamais demain |
 | `WoussonUnitField` | choisir une unite de mesure | liste proposee, valeur hors liste conservee |
 | `WoussonFilterBar` | filtres fixes en haut d un ecran, `WoussonFilterPill` par filtre | par defaut, actif ; croix de remise a zero si un filtre est actif |
+| `WoussonSectionBar` | les rubriques d un onglet, sous la barre haute (ADR-062) | rubrique choisie soulignee, autres en gris ; defile sur le cote, jamais tronquee |
 | `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
 | `WoussonLanguageMenu` | changer de langue avant la connexion | coin des ecrans d accueil, jamais dans l application connectee |
 | `WoussonIcon` | l’icône métier d’une fonction (`WoussonGlyph`), la même au menu, sur une carte ou une alerte | taille et couleur du contexte ; détails évidés, lisibles sur tout fond |

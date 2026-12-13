@@ -42,6 +42,7 @@
   "navHome": "Home",
   "navFeedStock": "Feed stock",
   "navMoney": "Money",
+  "navTabSections": "Tab sections",
   "homeLayingRateOn": "Laying rate, {day}",
   "@homeLayingRateOn": {
     "placeholders": {

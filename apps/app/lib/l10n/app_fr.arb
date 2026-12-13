@@ -56,6 +56,7 @@
   "navHome": "Accueil",
   "navFeedStock": "Stock d’aliment",
   "navMoney": "Argent",
+  "navTabSections": "Rubriques de l’onglet",
   "homeLayingRateOn": "Taux de ponte, {day}",
   "@homeLayingRateOn": {
     "placeholders": {

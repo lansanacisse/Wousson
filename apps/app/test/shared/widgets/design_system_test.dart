@@ -13,6 +13,7 @@ import 'package:wousson/shared/widgets/wousson_list_row.dart';
 import 'package:wousson/shared/widgets/wousson_loader.dart';
 import 'package:wousson/shared/widgets/wousson_notification.dart';
 import 'package:wousson/shared/widgets/wousson_progress_bar.dart';
+import 'package:wousson/shared/widgets/wousson_section_bar.dart';
 import 'package:wousson/shared/widgets/wousson_text_field.dart';
 
 Widget host(Widget child) => MaterialApp(
@@ -560,6 +561,61 @@ void main() {
       expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
       await tester.tap(find.text('Pondeuses'));
       expect(taps, 1);
+    });
+  });
+
+  group('WoussonSectionBar', () {
+    const labels = <String>['Ventes', 'Dépenses', 'Créances', 'Marges'];
+
+    testWidgets('une autre rubrique se choisit, la rubrique affichée non', (
+      tester,
+    ) async {
+      final chosen = <int>[];
+      await tester.pumpWidget(
+        host(
+          WoussonSectionBar(labels: labels, selected: 0, onSelect: chosen.add),
+        ),
+      );
+
+      await tester.tap(find.text('Créances'));
+      await tester.tap(find.text('Ventes'));
+      expect(chosen, <int>[2]);
+    });
+
+    testWidgets('la rubrique choisie se lit en bleu, les autres en gris', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(WoussonSectionBar(labels: labels, selected: 1, onSelect: (_) {})),
+      );
+
+      expect(
+        tester.widget<Text>(find.text('Dépenses')).style?.color,
+        WoussonColors.bluePrimary,
+      );
+      expect(
+        tester.widget<Text>(find.text('Marges')).style?.color,
+        WoussonColors.textMuted,
+      );
+    });
+
+    testWidgets('rien ne déborde ni ne se tronque à 320 px', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        host(WoussonSectionBar(labels: labels, selected: 3, onSelect: (_) {})),
+      );
+
+      expect(tester.takeException(), isNull);
+      for (final label in labels) {
+        expect(
+          tester.widget<Text>(find.text(label)).overflow,
+          isNot(TextOverflow.ellipsis),
+        );
+      }
     });
   });
 }

@@ -143,6 +143,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navMoney => 'Argent';
 
   @override
+  String get navTabSections => 'Rubriques de l’onglet';
+
+  @override
   String homeLayingRateOn(String day) {
     return 'Taux de ponte, $day';
   }
