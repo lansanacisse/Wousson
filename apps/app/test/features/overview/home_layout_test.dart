@@ -80,9 +80,12 @@ void main() {
   });
 
   group('La feuille', () {
-    Future<_RecordingRepository> pump(WidgetTester tester) async {
+    Future<_RecordingRepository> pump(
+      WidgetTester tester, {
+      Size size = const Size(800, 1400),
+    }) async {
       tester.view
-        ..physicalSize = const Size(800, 1400)
+        ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
@@ -151,6 +154,60 @@ void main() {
         findsOneWidget,
       );
       expect(repository.saved, isNull);
+    });
+
+    testWidgets('la case dit « Afficher », la poignée dit « Déplacer »', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      // Le libelle de la case ne reprend plus l'infobulle de la poignee.
+      final box = tester.getSemantics(find.byType(CheckboxListTile).first);
+      expect(box.label, 'Afficher Œufs produits');
+      expect(box.label, isNot(contains('Déplacer')));
+
+      expect(find.byTooltip('Déplacer Œufs produits'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('sur un petit écran, la liste défile et se réordonne', (
+      tester,
+    ) async {
+      final repository = await pump(tester, size: const Size(360, 320));
+      final l = lookupAppLocalizations(const Locale('fr'));
+
+      // Les cartes restent atteignables : la derniere se coche aussi.
+      final last = find.text(HomeCard.values.last.labelIn(l));
+      await tester.scrollUntilVisible(last, 40);
+      await tester.ensureVisible(last);
+      await tester.pumpAndSettle();
+      await tester.tap(last);
+      await tester.pumpAndSettle();
+
+      // Et l'enregistrement reste a l'ecran, hors du defilement.
+      expect(find.text('Enregistrer').hitTestable(), findsOneWidget);
+
+      // La poignee de la derniere carte la fait remonter d'une place.
+      final handle = find.byTooltip(
+        'Déplacer ${HomeCard.values.last.labelIn(l)}',
+      );
+      final row = tester.getSize(find.byType(CheckboxListTile).last).height;
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(Offset(0, -row / 8));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+
+      final order = repository.saved!.order;
+      expect(order.last, isNot(HomeCard.values.last));
+      expect(order, containsAll(HomeCard.values));
+      expect(repository.saved!.hidden, <HomeCard>{HomeCard.values.last});
     });
   });
 }

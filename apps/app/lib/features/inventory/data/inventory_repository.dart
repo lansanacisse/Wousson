@@ -290,6 +290,28 @@ class InventoryRepository {
     return InventoryItem.fromRow(created);
   }
 
+  /// Fixe, modifie ou retire ([threshold] nul) le seuil d'alerte d'un
+  /// article. `inventory_items_update` exige le bloc `inventory`.
+  ///
+  /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
+  /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.
+  Future<InventoryItem> updateReorderThreshold(
+    String itemId,
+    double? threshold,
+  ) async {
+    if (threshold != null && threshold < 0) {
+      throw ArgumentError.value(threshold, 'threshold', 'jamais négatif');
+    }
+    final updated = await _client
+        .from('inventory_items')
+        .update(<String, Object?>{'reorder_threshold': threshold})
+        .eq('id', itemId)
+        .select()
+        .single();
+
+    return InventoryItem.fromRow(updated);
+  }
+
   /// Un identifiant d'operation, a garder d'un essai a l'autre.
   String newOperationId() => _uuid.v4();
 

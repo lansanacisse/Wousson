@@ -64,6 +64,19 @@ class _HomeLayoutSheetState extends ConsumerState<HomeLayoutSheet> {
     final l = context.l10n;
     final theme = Theme.of(context);
 
+    final reset = Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton(
+        onPressed: _saving
+            ? null
+            : () => setState(() {
+                _order = List<HomeCard>.of(HomeCard.values);
+                _hidden = <HomeCard>{};
+              }),
+        child: Text(l.homeCustomizeReset),
+      ),
+    );
+
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -75,18 +88,35 @@ class _HomeLayoutSheetState extends ConsumerState<HomeLayoutSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(l.homeCustomizeTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: WoussonSpacing.xs),
-              Text(
-                l.homeCustomizeHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: WoussonSpacing.md),
+              // TOUT DEFILE SAUF L'ENREGISTREMENT. Titre et consigne fixes
+              // ecrasaient la liste a zero sur un petit ecran, bandeau
+              // d'abonnement affiche : plus rien a cocher ni a deplacer.
               Flexible(
                 child: ReorderableListView(
                   shrinkWrap: true,
+                  header: Padding(
+                    padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l.homeCustomizeTitle,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: WoussonSpacing.xs),
+                        Text(
+                          l.homeCustomizeHint,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: WoussonColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  footer: Padding(
+                    padding: const EdgeInsets.only(top: WoussonSpacing.sm),
+                    child: reset,
+                  ),
                   // La poignee porte le geste : sur telephone, un appui long
                   // sur toute la ligne entrerait en conflit avec la coche.
                   buildDefaultDragHandles: false,
@@ -101,34 +131,51 @@ class _HomeLayoutSheetState extends ConsumerState<HomeLayoutSheet> {
                       Material(
                         key: ValueKey<HomeCard>(card),
                         color: WoussonColors.white,
-                        child: CheckboxListTile(
-                          value: !_hidden.contains(card),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(card.labelIn(l)),
-                          onChanged: _saving
-                              ? null
-                              : (shown) => setState(() {
-                                  if (shown ?? false) {
-                                    _hidden.remove(card);
-                                  } else {
-                                    _hidden.add(card);
-                                  }
-                                }),
-                          secondary: ReorderableDragStartListener(
-                            index: i,
-                            enabled: !_saving,
-                            child: Tooltip(
-                              message: l.homeCustomizeMove,
-                              child: const Padding(
-                                padding: EdgeInsets.all(WoussonSpacing.sm),
-                                child: Icon(
-                                  Icons.drag_handle,
-                                  color: WoussonColors.textMuted,
+                        // La poignee hors de la case : dans `secondary`, son
+                        // infobulle se fondait dans le libelle de la case,
+                        // annonce « Deplacer Marge » au lecteur d'ecran.
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: CheckboxListTile(
+                                value: !_hidden.contains(card),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  card.labelIn(l),
+                                  semanticsLabel: l.homeCustomizeShowCard(
+                                    card.labelIn(l),
+                                  ),
+                                ),
+                                onChanged: _saving
+                                    ? null
+                                    : (shown) => setState(() {
+                                        if (shown ?? false) {
+                                          _hidden.remove(card);
+                                        } else {
+                                          _hidden.add(card);
+                                        }
+                                      }),
+                              ),
+                            ),
+                            ReorderableDragStartListener(
+                              index: i,
+                              enabled: !_saving,
+                              child: Tooltip(
+                                message: l.homeCustomizeMoveCard(
+                                  card.labelIn(l),
+                                ),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(WoussonSpacing.sm),
+                                  child: Icon(
+                                    Icons.drag_handle,
+                                    color: WoussonColors.textMuted,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                   ],
@@ -146,19 +193,6 @@ class _HomeLayoutSheetState extends ConsumerState<HomeLayoutSheet> {
                 ),
               ],
               const SizedBox(height: WoussonSpacing.md),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: _saving
-                      ? null
-                      : () => setState(() {
-                          _order = List<HomeCard>.of(HomeCard.values);
-                          _hidden = <HomeCard>{};
-                        }),
-                  child: Text(l.homeCustomizeReset),
-                ),
-              ),
-              const SizedBox(height: WoussonSpacing.sm),
               WoussonButton.primary(
                 label: l.commonSave,
                 icon: Icons.check,

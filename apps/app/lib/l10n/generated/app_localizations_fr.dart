@@ -2102,6 +2102,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invThresholdHelper => 'Facultatif. En dessous, l’écran prévient.';
 
   @override
+  String get invEditThreshold => 'Modifier le seuil';
+
+  @override
+  String invThresholdIn(String unit) {
+    return 'Seuil d’alerte en $unit';
+  }
+
+  @override
+  String get invThresholdEditHelper =>
+      'Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.';
+
+  @override
+  String get invThresholdInvalid =>
+      'Indiquez un nombre positif ou nul, ou laissez vide.';
+
+  @override
+  String get invRemoveThreshold => 'Retirer le seuil';
+
+  @override
+  String get invThresholdFailedAction => 'Le seuil n’a pas pu être enregistré.';
+
+  @override
+  String get invThresholdSaved => 'Seuil d’alerte enregistré.';
+
+  @override
+  String get invThresholdRemoved => 'Seuil d’alerte retiré.';
+
+  @override
   String get invFeeds => 'Nourrit';
 
   @override
@@ -2742,7 +2770,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+
+  @override
+  String get finSaleRestoredWithoutPayments =>
+      'Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.';
 
   @override
   String get finSaleUpdateFailedAction => 'La vente n’a pas pu être modifiée.';
@@ -3328,7 +3360,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get billManageHint =>
-      'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.';
+      'Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.';
 
   @override
   String get billPortalFailedAction =>
@@ -4410,7 +4442,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La disposition de l’accueil n’a pas pu être enregistrée.';
 
   @override
-  String get homeCustomizeMove => 'Déplacer';
+  String homeCustomizeShowCard(String card) {
+    return 'Afficher $card';
+  }
+
+  @override
+  String homeCustomizeMoveCard(String card) {
+    return 'Déplacer $card';
+  }
 
   @override
   String get invMvOpening => 'Stock initial';
@@ -5635,6 +5674,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.';
 
   @override
+  String billAmountExclTax(String amount) {
+    return '$amount HT';
+  }
+
+  @override
   String billPaymentLine(String date, String formula) {
     return '$formula, le $date';
   }
@@ -5670,4 +5714,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get remindNothingDueYet => 'Rien à relancer : ce client ne doit rien.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Abonnement résilié le $date';
+  }
+
+  @override
+  String get subBannerCancelledTitle => 'Votre abonnement est résilié';
+
+  @override
+  String get subBannerLockedCompactPay =>
+      'Saisie suspendue, vos données restent consultables.';
+
+  @override
+  String get subBannerLockedCompactTellManager =>
+      'Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.';
+
+  @override
+  String get entryLockedPay =>
+      'La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.';
+
+  @override
+  String get entryLockedTellManager =>
+      'La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.';
+
+  @override
+  String get billNotCompleted =>
+      'Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.';
+
+  @override
+  String billLastDeclined(String date) {
+    return 'Votre dernier paiement, tenté le $date, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.';
+  }
 }

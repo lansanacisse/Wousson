@@ -52,7 +52,7 @@ void main() {
 
   test('en français, le message passe tel quel', () {
     const message =
-        'dernier responsable actif : nommez-en un autre avant de le retirer';
+        'Dernier responsable actif : nommez-en un autre avant de le retirer';
     expect(translateServerMessage(message, fr), message);
     expect(translateServerMessage('phrase inconnue', fr), 'phrase inconnue');
   });
@@ -69,6 +69,54 @@ void main() {
       translateServerMessage('Stock bas : Aliment ponte', en),
       'Low stock: Aliment ponte',
     );
+  });
+
+  test('l’ancienne initiale minuscule reste reconnue en anglais', () {
+    // Pendant le déploiement, une base peut encore lever l’ancienne écriture.
+    for (final message in <String>[
+      'Dernier responsable actif : nommez-en un autre avant de le retirer',
+      'dernier responsable actif : nommez-en un autre avant de le retirer',
+    ]) {
+      expect(translateServerMessage(message, en), startsWith('Last'));
+    }
+    expect(
+      translateServerMessage(
+        'période close : 2026-09 est clôturé pour cette ferme, plus aucune '
+        'saisie ni correction n\'y entre',
+        en,
+      ),
+      startsWith('Period closed: 2026-09'),
+    );
+    // Seule l’initiale est tolérée.
+    expect(
+      translateServerMessage('Authentification Requise', en),
+      en.errorServerGeneric,
+    );
+  });
+
+  test('les refus de rétablissement et de règlement sont traduits', () {
+    expect(
+      translateServerMessage(
+        'Un achat d’aliment annulé ne se rétablit pas : enregistrez un nouvel achat',
+        en,
+      ),
+      'A cancelled feed purchase cannot be restored: record a new purchase',
+    );
+    expect(
+      translateServerMessage(
+        'Cette vente est annulée : elle ne reçoit plus de règlement',
+        en,
+      ),
+      'This sale is cancelled: it no longer takes payments',
+    );
+  });
+
+  test('chaque message du catalogue commence par une majuscule', () {
+    final minuscules = <String>[
+      for (final m in serverMessages)
+        if (m.fr[0] != '%' && m.fr[0] != m.fr[0].toUpperCase()) m.fr,
+    ];
+    expect(minuscules, isEmpty, reason: minuscules.join('\n'));
   });
 
   test('un message inconnu ne passe jamais en français', () {

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/inventory.dart';
 
@@ -88,6 +89,27 @@ final feedExitsProvider =
             limit: feedExitsLimit,
           );
     });
+
+/// L'unite dans laquelle se lit une somme d'aliment de la ferme.
+///
+/// Le serveur additionne les quantites de tous les aliments sans rendre
+/// d'unite : celle des articles quand ils la partagent, `kg` (l'unite
+/// proposee a la creation) tant qu'aucun article n'est lu. Nul quand les
+/// unites different : une somme de kilos et de sacs n'en a aucune.
+final feedUnitProvider = Provider.family<String?, String>((ref, farmId) {
+  final lines = ref.watch(feedStockProvider(farmId)).value;
+  return commonFeedUnit(lines ?? const <StockLine>[]);
+});
+
+/// Voir [feedUnitProvider].
+String? commonFeedUnit(Iterable<StockLine> lines) {
+  final units = <String>{
+    for (final line in lines)
+      if (line.item.category == InventoryCategory.feed) line.item.unit.trim(),
+  };
+  if (units.isEmpty) return MeasurementUnit.kilogram.wireName;
+  return units.length == 1 ? units.single : null;
+}
 
 /// Premier jour des « sorties recentes » : les sept derniers jours,
 /// aujourd'hui compris.

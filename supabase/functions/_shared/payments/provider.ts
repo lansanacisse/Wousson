@@ -71,6 +71,8 @@ export interface WebhookEvent {
   readonly cancelledAt?: string | null;
   readonly planCode?: string | null;
   readonly invoiceUrl?: string | null;
+  /** L'ajustement (remboursement, rétrofacturation) que l'événement désigne. */
+  readonly providerAdjustmentId?: string | null;
 }
 
 /**

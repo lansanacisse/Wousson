@@ -11,6 +11,7 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
@@ -45,6 +46,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
   String? _confirmation;
 
   Future<void> _openSheet(String farmId) async {
+    if (!entryAllowed(context)) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,

@@ -180,6 +180,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-057](docs/architecture/ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à deux Workers sans script, qui ne servent que des fichiers. La CI vérifie toujours avant de publier ; les domaines se rattachent hors du jeton |
 | [ADR-058](docs/architecture/ADR-058-abonnement-mensuel-seulement.md) | Abonnement mensuel seulement (22 € HT) : plus de formule annuelle. Le tarif annuel est désactivé en base, `year` est refusé au checkout. Amende l’ADR-054 |
 | [ADR-059](docs/architecture/ADR-059-annuler-une-vente-payee.md) | Annuler une vente annule, dans la même transaction, ses règlements confirmés, avec audit. Mois clos refusé ; une réforme rend ses bêtes ; rétablir ne rétablit pas les règlements. Amende l’ADR-016 |
+| [ADR-060](docs/architecture/ADR-060-la-ferme-choisie-se-garde-dans-le-compte.md) | La dernière ferme choisie vit dans le compte (`farm_selections`, `set_selected_farm`). Une ferme supprimée ou devenue inaccessible retombe sur la ferme par défaut |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

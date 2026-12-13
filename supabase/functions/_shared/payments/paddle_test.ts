@@ -3,7 +3,7 @@
 //
 //   cd supabase/tests && npm run test:functions
 
-import { paddleProvider, planFromPriceId, priceEnvName, readSubscription, readTransaction } from './paddle.ts';
+import { paddleProvider, planFromPriceId, priceEnvName, readAdjustment, readSubscription, readTransaction } from './paddle.ts';
 import type { CheckoutIntent, WebhookEvent } from './provider.ts';
 import { hmacSha256Hex, verifyPaddleSignature } from '../signature.ts';
 
@@ -326,4 +326,62 @@ Deno.test('webhook : la simulation « AeroEdit » de Paddle reçoit 200, sans ri
     vrai(appels.every((a) => a.url.includes('paddle.com')), 'aucun appel à la base');
   });
   for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'PADDLE_WEBHOOK_SECRET']) Deno.env.delete(k);
+});
+
+// --- Remboursements ---------------------------------------------------------
+
+const ajust = (extra: Record<string, unknown> = {}) => ({
+  id: 'adj_1',
+  action: 'refund',
+  type: 'full',
+  status: 'approved',
+  transaction_id: 'txn_1',
+  ...extra,
+});
+
+Deno.test('ajustement : le message désigne, il ne décide pas', () => {
+  const e = paddleProvider.read(charge('adjustment.updated', { id: 'adj_1', transaction_id: 'txn_1', status: 'approved' }));
+  egal(e.outcome, 'refunded', 'à relire');
+  egal(e.providerAdjustmentId, 'adj_1', 'ajustement');
+  egal(e.providerPaymentId, 'txn_1', 'transaction');
+});
+
+Deno.test('ajustement : seul un remboursement total approuvé écrit refunded', () => {
+  const e = evenement('refunded', { providerAdjustmentId: 'adj_1' });
+  const ok = readAdjustment(e, ajust());
+  egal(ok.outcome, 'refunded', 'total approuvé');
+  egal(ok.providerPaymentId, 'txn_1', 'transaction d’origine');
+  egal(ok.amount, null, 'montant rendu par la base');
+  egal(readAdjustment(e, ajust({ action: 'chargeback' })).outcome, 'refunded', 'rétrofacturation');
+  for (const [extra, nom] of [
+    [{ status: 'pending_approval' }, 'demandé'],
+    [{ status: 'rejected' }, 'refusé'],
+    [{ status: 'reversed' }, 'annulé'],
+    [{ type: 'partial' }, 'partiel'],
+    [{ action: 'credit' }, 'crédit'],
+    [{ action: 'chargeback_warning' }, 'alerte'],
+    [{ transaction_id: null }, 'sans transaction'],
+  ] as Array<[Record<string, unknown>, string]>) {
+    egal(readAdjustment(e, ajust(extra)).outcome, 'ignored', nom);
+  }
+});
+
+Deno.test('finalize : un ajustement est relu chez Paddle', async () => {
+  const original = globalThis.fetch;
+  Deno.env.set('PADDLE_API_KEY', 'pdl_sdbx_faux');
+  let url = '';
+  globalThis.fetch = ((u: string) => {
+    url = u;
+    return Promise.resolve(new Response(JSON.stringify({ data: [ajust()] }), { status: 200 }));
+  }) as typeof fetch;
+  try {
+    const e = await paddleProvider.finalize!(evenement('refunded', { providerAdjustmentId: 'adj_1' }));
+    egal(e.outcome, 'refunded', 'relu');
+    vrai(url.includes('/adjustments?id=adj_1'), 'interroge Paddle');
+    globalThis.fetch = (() => Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200 }))) as typeof fetch;
+    egal((await paddleProvider.finalize!(evenement('refunded', { providerAdjustmentId: 'adj_x' }))).outcome, 'ignored', 'introuvable');
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete('PADDLE_API_KEY');
+  }
 });

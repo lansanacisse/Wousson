@@ -60,6 +60,7 @@ void main() {
             accessibleFarmsProvider.overrideWith(
               (ref) async => <Farm>[sud, ferme1],
             ),
+            savedFarmSelectionProvider.overrideWith((ref) async => null),
           ],
         );
         addTearDown(container.dispose);
@@ -68,6 +69,7 @@ void main() {
 
         await container.read(accessScopeProvider.future);
         await container.read(accessibleFarmsProvider.future);
+        await container.read(savedFarmSelectionProvider.future);
 
         expect(container.read(currentFarmIdProvider), 'f-b');
       },

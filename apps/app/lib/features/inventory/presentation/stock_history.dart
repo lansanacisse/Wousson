@@ -8,6 +8,7 @@ import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 import 'movement_detail_sheet.dart';
@@ -363,16 +364,18 @@ class HistoryRow extends ConsumerWidget {
         authorName: author,
       ),
       onAdjust: adjustable
-          ? (cancel) => showModalBottomSheet<bool>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => AdjustMovementSheet(
-                farmId: farmId,
-                original: m,
-                item: item,
-                cancel: cancel,
-              ),
-            )
+          ? (cancel) => entryAllowed(context)
+                ? showModalBottomSheet<bool>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => AdjustMovementSheet(
+                      farmId: farmId,
+                      original: m,
+                      item: item,
+                      cancel: cancel,
+                    ),
+                  )
+                : Future<bool?>.value()
           : null,
     );
     final cancelled = m.status == MovementStatus.cancelled;

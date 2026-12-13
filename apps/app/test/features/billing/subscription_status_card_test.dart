@@ -38,4 +38,39 @@ void main() {
     expect(find.text('Actif'), findsOneWidget);
     expect(find.text('Essai'), findsNothing);
   });
+
+  testWidgets('résilié : la date de résiliation, jamais l’échéance future', (
+    tester,
+  ) async {
+    final resiliation = DateTime.now().subtract(const Duration(hours: 1));
+    final echeance = DateTime.now().add(const Duration(days: 31));
+    await pump(
+      tester,
+      SubscriptionState(
+        status: 'cancelled',
+        currentPeriodEnd: echeance,
+        cancelledAt: resiliation,
+        managedByProvider: true,
+      ),
+    );
+
+    expect(find.text('Saisie suspendue'), findsOneWidget);
+    expect(
+      find.text('Abonnement résilié le ${formatDay(resiliation)}'),
+      findsOneWidget,
+    );
+    expect(find.textContaining(formatDay(echeance)), findsNothing);
+    expect(find.textContaining('Période terminée'), findsNothing);
+  });
+
+  testWidgets('expiré avec une échéance future : aucune date', (tester) async {
+    final echeance = DateTime.now().add(const Duration(days: 5));
+    await pump(
+      tester,
+      SubscriptionState(status: 'expired', currentPeriodEnd: echeance),
+    );
+
+    expect(find.text('Saisie suspendue'), findsOneWidget);
+    expect(find.textContaining(formatDay(echeance)), findsNothing);
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
@@ -182,18 +184,30 @@ final accessibleFarmsProvider = FutureProvider<List<Farm>>((ref) async {
       .accessibleFarms(context.organizationId!);
 });
 
+/// Derniere ferme choisie, lue dans le compte (ADR-060).
+///
+/// `null` sans ligne, et aussi en erreur : une lecture echouee ouvre la
+/// ferme par defaut, elle ne bloque jamais l'ouverture de l'application.
+final savedFarmSelectionProvider = FutureProvider<String?>((ref) async {
+  final context = await ref.watch(userContextProvider.future);
+  if (!context.isOrganizationMember) return null;
+  try {
+    return await ref
+        .watch(farmsRepositoryProvider)
+        .selectedFarm(context.organizationId!);
+  } on Object {
+    return null;
+  }
+});
+
 /// Ferme sur laquelle on travaille.
 ///
-/// EN MEMOIRE SEULEMENT. L'application ne stocke plus rien sur l'appareil
-/// (ADR-008) : le choix est donc redemande a chaque lancement. Sans effet
-/// pour qui n'a qu'une ferme, ce qui est le cas de la plupart des
-/// gestionnaires.
-///
-/// Par defaut, la plus ancienne ferme active du perimetre
-/// ([defaultFarmId]) : le meme compte ouvre la meme ferme a chaque
-/// chargement. Tant que la liste des fermes se lit, `null` : la garde de
-/// ferme courante patiente. Un choix hors perimetre n'ouvrirait rien de
-/// toute facon : RLS refuserait les donnees.
+/// Le choix vit dans le compte (ADR-060) : a l'ouverture, la derniere
+/// ferme choisie, si elle est encore dans le perimetre. Sinon la plus
+/// ancienne ferme active du perimetre ([defaultFarmId]). Tant que l'une ou
+/// l'autre se lit, `null` : la garde de ferme courante patiente. Un choix
+/// hors perimetre n'ouvrirait rien de toute facon : RLS refuserait les
+/// donnees.
 class CurrentFarm extends Notifier<String?> {
   @override
   String? build() {
@@ -207,6 +221,14 @@ class CurrentFarm extends Notifier<String?> {
 
     if (farms.length == 1) return farms.single;
 
+    switch (ref.watch(savedFarmSelectionProvider)) {
+      case AsyncData(:final value) when value != null && farms.contains(value):
+        return value;
+      case AsyncLoading():
+        return null;
+      default:
+    }
+
     // Liste illisible : l'identifiant le plus petit, stable lui aussi.
     final fallback = (farms.toList()..sort()).first;
     return switch (ref.watch(accessibleFarmsProvider)) {
@@ -216,7 +238,23 @@ class CurrentFarm extends Notifier<String?> {
     };
   }
 
-  void select(String farmId) => state = farmId;
+  /// Ouvre [farmId] tout de suite, puis l'enregistre dans le compte.
+  ///
+  /// Un enregistrement refuse ou sans reseau ne bloque rien : la ferme
+  /// reste ouverte pour la session, et la prochaine ouverture retombera
+  /// sur le choix precedent.
+  void select(String farmId) {
+    state = farmId;
+    unawaited(_remember(farmId));
+  }
+
+  Future<void> _remember(String farmId) async {
+    try {
+      await ref.read(farmsRepositoryProvider).saveSelectedFarm(farmId);
+    } on Object {
+      // Voir [select] : le choix de la session suffit.
+    }
+  }
 }
 
 final currentFarmIdProvider = NotifierProvider<CurrentFarm, String?>(

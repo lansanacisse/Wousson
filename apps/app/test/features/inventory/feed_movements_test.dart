@@ -292,4 +292,10 @@ class FakeInventoryRepository implements InventoryRepository {
     required String reason,
     required String operationId,
   }) => throw UnimplementedError();
+
+  @override
+  Future<InventoryItem> updateReorderThreshold(
+    String itemId,
+    double? threshold,
+  ) => throw UnimplementedError();
 }

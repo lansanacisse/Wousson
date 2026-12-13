@@ -7,6 +7,7 @@ import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
@@ -64,6 +65,7 @@ class _DeleteMortalityButtonState extends ConsumerState<DeleteMortalityButton> {
   }
 
   Future<void> _confirm() async {
+    if (!entryAllowed(context)) return;
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,

@@ -1207,6 +1207,21 @@
   "invNewItem": "Nouvel article",
   "invStockUnit": "Unité de tenue du stock",
   "invThresholdHelper": "Facultatif. En dessous, l’écran prévient.",
+  "invEditThreshold": "Modifier le seuil",
+  "invThresholdIn": "Seuil d’alerte en {unit}",
+  "@invThresholdIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invThresholdEditHelper": "Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.",
+  "invThresholdInvalid": "Indiquez un nombre positif ou nul, ou laissez vide.",
+  "invRemoveThreshold": "Retirer le seuil",
+  "invThresholdFailedAction": "Le seuil n’a pas pu être enregistré.",
+  "invThresholdSaved": "Seuil d’alerte enregistré.",
+  "invThresholdRemoved": "Seuil d’alerte retiré.",
   "invFeeds": "Nourrit",
   "invRationPerDay": "Ration par {animal} et par jour",
   "@invRationPerDay": {
@@ -1597,7 +1612,8 @@
   },
   "finCancelSale": "Annuler la vente",
   "finCancelSaleQuestion": "Annuler cette vente ?",
-  "finCancelSaleExplanation": "Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.",
+  "finCancelSaleExplanation": "Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.",
+  "finSaleRestoredWithoutPayments": "Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.",
   "finSaleUpdateFailedAction": "La vente n’a pas pu être modifiée.",
   "finBadgeDraft": "Brouillon",
   "finBadgePaid": "Payée",
@@ -1930,7 +1946,7 @@
   "billExemptTitle": "Accès offert",
   "billExemptBody": "Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.",
   "billManage": "Gérer mon abonnement",
-  "billManageHint": "Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.",
+  "billManageHint": "Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.",
   "billPortalFailedAction": "La page de gestion n’a pas pu être ouverte.",
   "billPastDue": "Paiement refusé",
   "billGraceUntil": "La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.",
@@ -2570,7 +2586,22 @@
   "homeCustomizeReset": "Rétablir l’ordre d’origine",
   "homeCustomizeAtLeastOne": "Gardez au moins une carte visible.",
   "homeCustomizeSaveFailedAction": "La disposition de l’accueil n’a pas pu être enregistrée.",
-  "homeCustomizeMove": "Déplacer",
+  "homeCustomizeShowCard": "Afficher {card}",
+  "@homeCustomizeShowCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCustomizeMoveCard": "Déplacer {card}",
+  "@homeCustomizeMoveCard": {
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
   "invMvOpening": "Stock initial",
   "stkDetailTitle": "Détail du mouvement",
   "stkDirection": "Sens",
@@ -3309,6 +3340,14 @@
     }
   },
   "billOpenFailed": "Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.",
+  "billAmountExclTax": "{amount} HT",
+  "@billAmountExclTax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "billPaymentLine": "{formula}, le {date}",
   "@billPaymentLine": {
     "placeholders": {
@@ -3329,5 +3368,27 @@
   "invNoEntryYet": "Aucune entrée",
   "lsNoteHintCulling": "Acheteur, motif de la réforme.",
   "lsNoteHintOther": "Observations.",
-  "remindNothingDueYet": "Rien à relancer : ce client ne doit rien."
+  "remindNothingDueYet": "Rien à relancer : ce client ne doit rien.",
+  "billCancelledOn": "Abonnement résilié le {date}",
+  "@billCancelledOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subBannerCancelledTitle": "Votre abonnement est résilié",
+  "subBannerLockedCompactPay": "Saisie suspendue, vos données restent consultables.",
+  "subBannerLockedCompactTellManager": "Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.",
+  "entryLockedPay": "La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.",
+  "entryLockedTellManager": "La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.",
+  "billNotCompleted": "Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.",
+  "billLastDeclined": "Votre dernier paiement, tenté le {date}, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.",
+  "@billLastDeclined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

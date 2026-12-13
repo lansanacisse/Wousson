@@ -191,6 +191,68 @@ void main() {
     });
   });
 
+  group('un refus dans la page se dit au retour dans Wousson', () {
+    test(
+      'page fermée après un refus, rien au serveur : rien n’est payé',
+      () async {
+        repo = FakeRepository(intent: intent())
+          ..readings = <Object>[
+            <SubscriptionPayment>[
+              paiement('WSN-AAAAAA', PaymentStatus.pending),
+            ],
+          ];
+        final c = container(FakeOverlay(OverlayOutcome.declined));
+
+        await start(c);
+
+        final state = c.read(checkoutControllerProvider);
+        expect(state.phase, CheckoutPhase.failed);
+        expect(state.problem, CheckoutProblem.notCompleted);
+        expect(repo.reads, 1);
+      },
+    );
+
+    test('le serveur a enregistré le refus : il est dit comme tel', () async {
+      repo = FakeRepository(intent: intent())
+        ..readings = <Object>[
+          <SubscriptionPayment>[paiement('WSN-AAAAAA', PaymentStatus.failed)],
+        ];
+      final c = container(FakeOverlay(OverlayOutcome.closed));
+
+      await start(c);
+
+      final state = c.read(checkoutControllerProvider);
+      expect(state.phase, CheckoutPhase.failed);
+      expect(state.problem, CheckoutProblem.declined);
+    });
+
+    test('refus puis paiement réussi avant fermeture : confirmé', () async {
+      repo = FakeRepository(intent: intent())
+        ..readings = <Object>[
+          <SubscriptionPayment>[
+            paiement('WSN-AAAAAA', PaymentStatus.succeeded),
+          ],
+        ];
+      final c = container(FakeOverlay(OverlayOutcome.declined));
+
+      await start(c);
+
+      expect(c.read(checkoutControllerProvider).phase, CheckoutPhase.confirmed);
+    });
+
+    test('refus et serveur muet : hors ligne, jamais une conclusion', () async {
+      repo = FakeRepository(intent: intent())
+        ..readings = <Object>[const SocketException('coupé')];
+      final c = container(FakeOverlay(OverlayOutcome.declined));
+
+      await start(c);
+
+      final state = c.read(checkoutControllerProvider);
+      expect(state.phase, CheckoutPhase.offline);
+      expect(state.reference, 'WSN-AAAAAA');
+    });
+  });
+
   group('réseau coupé', () {
     test('la lecture échoue : l’écran le dit, puis reprend', () async {
       repo = FakeRepository(intent: intent())

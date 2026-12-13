@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../domain/inventory.dart';
@@ -537,6 +538,7 @@ void showMovementSheet(
   required InventoryItem item,
   required bool entry,
 }) {
+  if (!entryAllowed(context)) return;
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -550,6 +552,7 @@ Future<InventoryItem?> showNewItemSheet(
   required String farmId,
   bool feedOnly = false,
 }) {
+  if (!entryAllowed(context)) return Future<InventoryItem?>.value();
   return showModalBottomSheet<InventoryItem>(
     context: context,
     isScrollControlled: true,

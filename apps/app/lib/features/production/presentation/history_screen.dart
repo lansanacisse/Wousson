@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../finance/domain/period_closure.dart';
 import '../../livestock/domain/livestock_event.dart';
@@ -299,6 +300,7 @@ class _CollectionRow extends ConsumerWidget {
   }
 
   void _correct(BuildContext context) {
+    if (!entryAllowed(context)) return;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

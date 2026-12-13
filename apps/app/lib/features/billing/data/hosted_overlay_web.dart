@@ -78,6 +78,13 @@ class _WebOverlay implements HostedOverlay {
   Completer<OverlayOutcome>? _current;
   bool _completed = false;
 
+  /// La page s'est affichee : une erreur ensuite est un paiement refuse,
+  /// pas une page qui ne s'ouvre pas.
+  bool _loaded = false;
+
+  /// Un paiement a ete refuse dans la page (carte refusee).
+  bool _failed = false;
+
   @override
   bool get isSupported => true;
 
@@ -104,15 +111,29 @@ class _WebOverlay implements HostedOverlay {
     final current = _current;
     if (current == null || current.isCompleted) return;
     switch (event.name) {
+      case 'checkout.loaded':
+        _loaded = true;
       case 'checkout.completed':
         _completed = true;
         current.complete(OverlayOutcome.completed);
+      case 'checkout.payment.failed':
+        _failed = true;
       case 'checkout.closed':
         current.complete(
-          _completed ? OverlayOutcome.completed : OverlayOutcome.closed,
+          _completed
+              ? OverlayOutcome.completed
+              : _failed
+              ? OverlayOutcome.declined
+              : OverlayOutcome.closed,
         );
       case 'checkout.error':
-        current.complete(OverlayOutcome.unavailable);
+        // Avant l'affichage, la page ne s'ouvre pas ; apres, le client est
+        // devant elle et peut reessayer : on attend qu'il la ferme.
+        if (_loaded) {
+          _failed = true;
+        } else {
+          current.complete(OverlayOutcome.unavailable);
+        }
     }
   }
 
@@ -140,6 +161,8 @@ class _WebOverlay implements HostedOverlay {
       _current?.complete(OverlayOutcome.closed);
       final current = _current = Completer<OverlayOutcome>();
       _completed = false;
+      _loaded = false;
+      _failed = false;
 
       paddle.checkout.open(
         _OpenOptions(

@@ -2,8 +2,8 @@
 ///
 /// POURQUOI UN CATALOGUE ICI, ET PAS SUR LE SERVEUR (ADR-022). Les
 /// fonctions PostgreSQL lèvent leurs refus en français, et ces phrases
-/// s'affichent telles quelles : « dernier responsable actif : nommez-en un
-/// autre », « période close ». Les réécrire dans chaque langue imposerait de
+/// s'affichent telles quelles : « Dernier responsable actif : nommez-en un
+/// autre », « Période close ». Les réécrire dans chaque langue imposerait de
 /// redéfinir chaque fonction dans une nouvelle migration. Le client les
 /// reconnaît donc à leur texte, et les traduit.
 ///
@@ -33,57 +33,57 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     '% does not accept payments in %. No price is published in a currency it accepts.',
   ),
   ServerMessage(
-    'abonnement échu : la saisie est suspendue, vos données restent consultables. Le responsable de l’organisation peut le renouveler',
-    'subscription expired: data entry is suspended, your data stays available. The organisation’s supervisor can renew it',
+    'Abonnement échu : la saisie est suspendue, vos données restent consultables. Le responsable de l’organisation peut le renouveler',
+    'Subscription expired: data entry is suspended, your data stays available. The organisation’s supervisor can renew it',
   ),
-  ServerMessage('adresse invalide', 'invalid address'),
-  ServerMessage('aucun abonnement à résilier', 'no subscription to cancel'),
-  ServerMessage('aucune alerte désignée', 'no alert selected'),
-  ServerMessage('aucune organisation active', 'no active organisation'),
-  ServerMessage('authentification requise', 'sign-in required'),
+  ServerMessage('Adresse invalide', 'Invalid address'),
+  ServerMessage('Aucun abonnement à résilier', 'No subscription to cancel'),
+  ServerMessage('Aucune alerte désignée', 'No alert selected'),
+  ServerMessage('Aucune organisation active', 'No active organisation'),
+  ServerMessage('Authentification requise', 'Sign-in required'),
   ServerMessage(
-    'ce compte appartient déjà à une autre organisation',
-    'this account already belongs to another organisation',
-  ),
-  ServerMessage(
-    'seul un membre actif relie un numéro WhatsApp',
-    'only an active member links a WhatsApp number',
+    'Ce compte appartient déjà à une autre organisation',
+    'This account already belongs to another organisation',
   ),
   ServerMessage(
-    'ce geste n’appartient pas à votre rôle',
-    'this action is not part of your role',
+    'Seul un membre actif relie un numéro WhatsApp',
+    'Only an active member links a WhatsApp number',
   ),
   ServerMessage(
-    'ce paiement est ouvert chez le fournisseur : il ne peut pas être abandonné ici, reprenez-le ou laissez-le expirer',
-    'this payment is open with the provider: it cannot be abandoned here, resume it or let it expire',
+    'Ce geste n’appartient pas à votre rôle',
+    'This action is not part of your role',
   ),
   ServerMessage(
-    'ce règlement n’est plus annulable',
-    'this payment can no longer be cancelled',
+    'Ce paiement est ouvert chez le fournisseur : il ne peut pas être abandonné ici, reprenez-le ou laissez-le expirer',
+    'This payment is open with the provider: it cannot be abandoned here, resume it or let it expire',
+  ),
+  ServerMessage(
+    'Ce règlement n’est plus annulable',
+    'This payment can no longer be cancelled',
   ),
   ServerMessage(
     'Ce règlement porterait le total encaissé à % pour une vente de %',
     'This payment would bring the total collected to % for a sale of %',
   ),
   ServerMessage(
-    'cette adresse est déjà membre de l’organisation',
-    'this address is already a member of the organisation',
+    'Cette adresse est déjà membre de l’organisation',
+    'This address is already a member of the organisation',
   ),
   ServerMessage(
-    'cette adresse ne peut pas être invitée',
-    'this address cannot be invited',
+    'Cette adresse ne peut pas être invitée',
+    'This address cannot be invited',
   ),
   ServerMessage(
-    'cette alerte ne concerne pas votre rôle',
-    'this alert does not concern your role',
+    'Cette alerte ne concerne pas votre rôle',
+    'This alert does not concern your role',
   ),
   ServerMessage(
-    'cette invitation ne concerne pas ce compte',
-    'this invitation is not for this account',
+    'Cette invitation ne concerne pas ce compte',
+    'This invitation is not for this account',
   ),
   ServerMessage(
-    'cette organisation doit conserver au moins un responsable actif',
-    'this organisation must keep at least one active supervisor',
+    'Cette organisation doit conserver au moins un responsable actif',
+    'This organisation must keep at least one active supervisor',
   ),
   ServerMessage(
     'Cette vente porte % déjà encaissé : contre-passer les règlements avant de la sortir des comptes',
@@ -94,129 +94,129 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'This sale would drop to % although % has already been collected',
   ),
   ServerMessage(
-    'cinq justificatifs au plus par dépense : retirez-en un avant d’en joindre un autre',
-    'five receipts at most per expense: remove one before attaching another',
+    'Cinq justificatifs au plus par dépense : retirez-en un avant d’en joindre un autre',
+    'Five receipts at most per expense: remove one before attaching another',
   ),
   ServerMessage(
-    'clôturez d’abord % : un mois antérieur porte des données et reste ouvert',
-    'close % first: an earlier month has data and is still open',
+    'Clôturez d’abord % : un mois antérieur porte des données et reste ouvert',
+    'Close % first: an earlier month has data and is still open',
   ),
   ServerMessage(
-    'date future : le % n’a pas encore eu lieu',
-    'future date: % has not happened yet',
+    'Date future : le % n’a pas encore eu lieu',
+    'Future date: % has not happened yet',
   ),
   ServerMessage(
-    'dernier responsable actif : demandez la suppression de l’organisation, ou nommez d’abord un autre responsable',
-    'last active supervisor: request the deletion of the organisation, or appoint another supervisor first',
+    'Dernier responsable actif : demandez la suppression de l’organisation, ou nommez d’abord un autre responsable',
+    'Last active supervisor: request the deletion of the organisation, or appoint another supervisor first',
   ),
   ServerMessage(
-    'dernier responsable actif : nommez-en un autre avant de le retirer',
-    'last active supervisor: appoint another one before removing them',
+    'Dernier responsable actif : nommez-en un autre avant de le retirer',
+    'Last active supervisor: appoint another one before removing them',
   ),
-  ServerMessage('droit insuffisant pour inviter', 'not allowed to invite'),
-  ServerMessage('ferme hors de votre périmètre', 'farm outside your scope'),
+  ServerMessage('Droit insuffisant pour inviter', 'Not allowed to invite'),
+  ServerMessage('Ferme hors de votre périmètre', 'Farm outside your scope'),
   ServerMessage(
-    'ferme inconnue dans cette organisation',
-    'unknown farm in this organisation',
+    'Ferme inconnue dans cette organisation',
+    'Unknown farm in this organisation',
   ),
-  ServerMessage('ferme introuvable', 'farm not found'),
+  ServerMessage('Ferme introuvable', 'Farm not found'),
   ServerMessage(
-    'impossible de tirer une référence de paiement libre',
-    'could not draw a free payment reference',
+    'Impossible de tirer une référence de paiement libre',
+    'Could not draw a free payment reference',
   ),
-  ServerMessage('invitation déjà %', 'invitation already %'),
-  ServerMessage('invitation expirée', 'invitation expired'),
-  ServerMessage('invitation introuvable', 'invitation not found'),
+  ServerMessage('Invitation déjà %', 'Invitation already %'),
+  ServerMessage('Invitation expirée', 'Invitation expired'),
+  ServerMessage('Invitation introuvable', 'Invitation not found'),
   ServerMessage(
-    'la demande de suppression ne se pose ni ne se retire à la main',
-    'a deletion request cannot be set or removed by hand',
-  ),
-  ServerMessage(
-    'la devise de l’organisation est % : rechargez l’application avant d’enregistrer ce montant',
-    'the organisation’s currency is %: reload the app before recording this amount',
+    'La demande de suppression ne se pose ni ne se retire à la main',
+    'A deletion request cannot be set or removed by hand',
   ),
   ServerMessage(
-    'la devise ne se change plus : des montants sont déjà enregistrés en %',
-    'the currency can no longer change: amounts are already recorded in %',
-  ),
-  ServerMessage('arrivage introuvable', 'arrival not found'),
-  ServerMessage('cet arrivage est annulé', 'this arrival is cancelled'),
-  ServerMessage(
-    'l’effectif des poussins passerait à % le %',
-    'the chick count would fall to % on %',
+    'La devise de l’organisation est % : rechargez l’application avant d’enregistrer ce montant',
+    'The organisation’s currency is %: reload the app before recording this amount',
   ),
   ServerMessage(
-    'l’effectif des pondeuses passerait à % le %',
-    'the layer count would fall to % on %',
+    'La devise ne se change plus : des montants sont déjà enregistrés en %',
+    'The currency can no longer change: amounts are already recorded in %',
+  ),
+  ServerMessage('Arrivage introuvable', 'Arrival not found'),
+  ServerMessage('Cet arrivage est annulé', 'This arrival is cancelled'),
+  ServerMessage(
+    'L’effectif des poussins passerait à % le %',
+    'The chick count would fall to % on %',
   ),
   ServerMessage(
-    'la mise en place ne s’annule pas : corrigez-la',
-    'the initial placement cannot be cancelled: correct it instead',
+    'L’effectif des pondeuses passerait à % le %',
+    'The layer count would fall to % on %',
   ),
   ServerMessage(
-    'seul un arrivage se modifie ou s’annule',
-    'only an arrival can be edited or cancelled',
+    'La mise en place ne s’annule pas : corrigez-la',
+    'The initial placement cannot be cancelled: correct it instead',
   ),
   ServerMessage(
-    'la ferme ne compte que % poussins disponibles à partir du %',
-    'the farm only has % chicks available from %',
+    'Seul un arrivage se modifie ou s’annule',
+    'Only an arrival can be edited or cancelled',
   ),
   ServerMessage(
-    'la quantité mise en ponte doit être positive',
-    'the quantity moved to laying must be positive',
+    'La ferme ne compte que % poussins disponibles à partir du %',
+    'The farm only has % chicks available from %',
   ),
   ServerMessage(
-    'le délai d’annulation court encore : suppression possible à partir du %',
-    'the cancellation period is still running: deletion possible from %',
+    'La quantité mise en ponte doit être positive',
+    'The quantity moved to laying must be positive',
   ),
   ServerMessage(
-    'le mois % n’est pas révolu : il se clôture à partir du %',
-    'month % is not over: it can be closed from %',
+    'Le délai d’annulation court encore : suppression possible à partir du %',
+    'The cancellation period is still running: deletion possible from %',
   ),
   ServerMessage(
-    'le nom de l’organisation est obligatoire',
-    'the organisation name is required',
+    'Le mois % n’est pas révolu : il se clôture à partir du %',
+    'Month % is not over: it can be closed from %',
   ),
   ServerMessage(
-    'le nom saisi ne correspond pas à la ferme',
-    'the name entered does not match the farm',
+    'Le nom de l’organisation est obligatoire',
+    'The organisation name is required',
   ),
   ServerMessage(
-    'le nom saisi ne correspond pas à l’organisation',
-    'the name entered does not match the organisation',
+    'Le nom saisi ne correspond pas à la ferme',
+    'The name entered does not match the farm',
   ),
   ServerMessage(
-    'le numéro de bon est attribué par le serveur',
-    'the note number is assigned by the server',
+    'Le nom saisi ne correspond pas à l’organisation',
+    'The name entered does not match the organisation',
   ),
   ServerMessage(
-    'le numéro de facture est attribué par le serveur',
-    'the invoice number is assigned by the server',
+    'Le numéro de bon est attribué par le serveur',
+    'The note number is assigned by the server',
   ),
   ServerMessage(
-    'le numéro de reçu est attribué par le serveur',
-    'the receipt number is assigned by the server',
+    'Le numéro de facture est attribué par le serveur',
+    'The invoice number is assigned by the server',
   ),
   ServerMessage(
-    'le numéro d’une pièce émise ne se modifie pas',
-    'the number of an issued document cannot be changed',
+    'Le numéro de reçu est attribué par le serveur',
+    'The receipt number is assigned by the server',
   ),
   ServerMessage(
-    'le responsable de cette organisation n’a pas demandé sa suppression',
-    'the supervisor of this organisation has not requested its deletion',
+    'Le numéro d’une pièce émise ne se modifie pas',
+    'The number of an issued document cannot be changed',
   ),
   ServerMessage(
-    'le rôle agent terrain n’existe plus',
-    'the field agent role no longer exists',
+    'Le responsable de cette organisation n’a pas demandé sa suppression',
+    'The supervisor of this organisation has not requested its deletion',
   ),
   ServerMessage(
-    'l’adresse de ce compte n’est pas confirmée',
-    'this account’s address is not confirmed',
+    'Le rôle agent terrain n’existe plus',
+    'The field agent role no longer exists',
   ),
-  ServerMessage('membre introuvable', 'member not found'),
   ServerMessage(
-    'moyen de paiement indisponible : %',
-    'payment method unavailable: %',
+    'L’adresse de ce compte n’est pas confirmée',
+    'This account’s address is not confirmed',
+  ),
+  ServerMessage('Membre introuvable', 'Member not found'),
+  ServerMessage(
+    'Moyen de paiement indisponible : %',
+    'Payment method unavailable: %',
   ),
   ServerMessage(
     'Un abonnement est déjà en cours. Gérez-le depuis « Gérer mon abonnement ».',
@@ -231,12 +231,12 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'No online subscription to manage.',
   ),
   ServerMessage(
-    'facture ou fin de période absente',
-    'invoice or period end missing',
+    'Facture ou fin de période absente',
+    'Invoice or period end missing',
   ),
   ServerMessage(
-    'statut d’abonnement inattendu : %',
-    'unexpected subscription status: %',
+    'Statut d’abonnement inattendu : %',
+    'Unexpected subscription status: %',
   ),
   ServerMessage(
     'Le paiement par carte est momentanément indisponible. Réessayez plus tard.',
@@ -246,33 +246,33 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'La page de paiement n’a pas pu être ouverte. Réessayez dans un instant.',
     'The payment page could not be opened. Try again in a moment.',
   ),
-  ServerMessage('offre inconnue : %', 'unknown plan: %'),
+  ServerMessage('Offre inconnue : %', 'Unknown plan: %'),
   ServerMessage(
     'Wousson ne propose que l’abonnement mensuel.',
     'Wousson only offers the monthly subscription.',
   ),
-  ServerMessage('organisation inconnue', 'unknown organisation'),
-  ServerMessage('organisation introuvable', 'organisation not found'),
-  ServerMessage('plan inconnu : %', 'unknown plan: %'),
+  ServerMessage('Organisation inconnue', 'Unknown organisation'),
+  ServerMessage('Organisation introuvable', 'Organisation not found'),
+  ServerMessage('Plan inconnu : %', 'Unknown plan: %'),
   ServerMessage(
-    'période close : % est clôturé pour cette ferme, plus aucune saisie ni correction n\'y entre',
-    'period closed: % is closed for this farm, no more entries or corrections can go into it',
+    'Période close : % est clôturé pour cette ferme, plus aucune saisie ni correction n\'y entre',
+    'Period closed: % is closed for this farm, no more entries or corrections can go into it',
   ),
-  ServerMessage('référence inconnue', 'unknown reference'),
+  ServerMessage('Référence inconnue', 'Unknown reference'),
   ServerMessage(
-    'référence inconnue ou déjà réglée',
-    'unknown or already paid reference',
-  ),
-  ServerMessage(
-    'réservé au responsable de cette ferme',
-    'reserved for this farm’s supervisor',
+    'Référence inconnue ou déjà réglée',
+    'Unknown or already paid reference',
   ),
   ServerMessage(
-    'réservé au responsable de l’organisation',
-    'reserved for the organisation’s supervisor',
+    'Réservé au responsable de cette ferme',
+    'Reserved for this farm’s supervisor',
   ),
-  ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
-  ServerMessage('conversation introuvable', 'conversation not found'),
+  ServerMessage(
+    'Réservé au responsable de l’organisation',
+    'Reserved for the organisation’s supervisor',
+  ),
+  ServerMessage('Réservé à l’équipe Wousson', 'Reserved for the Wousson team'),
+  ServerMessage('Conversation introuvable', 'Conversation not found'),
   ServerMessage(
     'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.',
     'Too many requests for this address. Wait a few minutes, then try again.',
@@ -303,94 +303,94 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'Too many requests in a short time. Try again in an hour.',
   ),
   ServerMessage(
-    'acceptez d’abord les conditions d’utilisation',
-    'first accept the terms of use',
+    'Acceptez d’abord les conditions d’utilisation',
+    'First accept the terms of use',
   ),
   ServerMessage(
-    'ce compte appartient déjà à une organisation',
-    'this account already belongs to an organisation',
+    'Ce compte appartient déjà à une organisation',
+    'This account already belongs to an organisation',
   ),
   ServerMessage(
-    'identifiant d’opération manquant',
-    'missing operation identifier',
+    'Identifiant d’opération manquant',
+    'Missing operation identifier',
   ),
   ServerMessage(
-    'le nom de la ferme est obligatoire',
-    'the farm name is required',
+    'Le nom de la ferme est obligatoire',
+    'The farm name is required',
   ),
   ServerMessage(
-    'un compte de l’équipe Wousson ne crée pas d’organisation cliente',
-    'a Wousson team account does not create a customer organisation',
+    'Un compte de l’équipe Wousson ne crée pas d’organisation cliente',
+    'A Wousson team account does not create a customer organisation',
   ),
   ServerMessage(
-    'ferme de destination inconnue dans votre organisation',
-    'destination farm unknown in your organisation',
+    'Ferme de destination inconnue dans votre organisation',
+    'Destination farm unknown in your organisation',
   ),
   ServerMessage(
-    'ferme d’origine hors de votre périmètre',
-    'origin farm outside your scope',
+    'Ferme d’origine hors de votre périmètre',
+    'Origin farm outside your scope',
   ),
   ServerMessage(
-    'la ferme d’origine ne compte que % bêtes de cette catégorie',
-    'the origin farm only has % birds in this category',
+    'La ferme d’origine ne compte que % bêtes de cette catégorie',
+    'The origin farm only has % birds in this category',
   ),
   ServerMessage(
-    'la quantité transférée doit être positive',
-    'the transferred quantity must be positive',
+    'La quantité transférée doit être positive',
+    'The transferred quantity must be positive',
   ),
   ServerMessage(
-    'une ferme ne se transfère pas à elle-même',
-    'a farm cannot transfer to itself',
+    'Une ferme ne se transfère pas à elle-même',
+    'A farm cannot transfer to itself',
   ),
   ServerMessage(
-    'seul un responsable attribue les blocs de gestes',
-    'only a supervisor assigns task groups',
+    'Seul un responsable attribue les blocs de gestes',
+    'Only a supervisor assigns task groups',
   ),
-  ServerMessage('précisez les blocs de gestes', 'specify the task groups'),
+  ServerMessage('Précisez les blocs de gestes', 'Specify the task groups'),
   ServerMessage(
-    'ce compte n’est pas membre de votre organisation',
-    'this account is not a member of your organisation',
-  ),
-  ServerMessage(
-    'réservé à l’équipe plateforme',
-    'reserved for the platform team',
+    'Ce compte n’est pas membre de votre organisation',
+    'This account is not a member of your organisation',
   ),
   ServerMessage(
-    'disposition de l’accueil invalide',
-    'invalid home page layout',
+    'Réservé à l’équipe plateforme',
+    'Reserved for the platform team',
   ),
-  ServerMessage('statut d’échec inattendu : %', 'unexpected failure status: %'),
+  ServerMessage(
+    'Disposition de l’accueil invalide',
+    'Invalid home page layout',
+  ),
+  ServerMessage('Statut d’échec inattendu : %', 'Unexpected failure status: %'),
   ServerMessage(
     'Stock insuffisant : % disponible, % demandé',
     'Insufficient stock: % available, % requested',
   ),
   ServerMessage(
-    'un compte de l’équipe ne se ferme pas depuis l’application',
-    'a team account cannot be closed from the app',
+    'Un compte de l’équipe ne se ferme pas depuis l’application',
+    'A team account cannot be closed from the app',
   ),
   ServerMessage(
-    'un compte de l’équipe Wousson n’appartient à aucune organisation',
-    'a Wousson team account does not belong to any organisation',
+    'Un compte de l’équipe Wousson n’appartient à aucune organisation',
+    'A Wousson team account does not belong to any organisation',
   ),
   ServerMessage(
-    'un gestionnaire doit être rattaché à une ferme',
-    'a farm manager must be attached to a farm',
+    'Un gestionnaire doit être rattaché à une ferme',
+    'A farm manager must be attached to a farm',
   ),
   ServerMessage(
-    'un responsable couvre toute l’organisation, pas une ferme',
-    'a supervisor covers the whole organisation, not one farm',
+    'Un responsable couvre toute l’organisation, pas une ferme',
+    'A supervisor covers the whole organisation, not one farm',
   ),
   ServerMessage(
-    'vous ne pouvez pas modifier votre propre rôle',
-    'you cannot change your own role',
+    'Vous ne pouvez pas modifier votre propre rôle',
+    'You cannot change your own role',
   ),
   ServerMessage(
-    'vous ne pouvez pas retirer votre propre accès',
-    'you cannot remove your own access',
+    'Vous ne pouvez pas retirer votre propre accès',
+    'You cannot remove your own access',
   ),
   ServerMessage(
-    'vous ne pouvez pas vous retirer vous-même',
-    'you cannot remove yourself',
+    'Vous ne pouvez pas vous retirer vous-même',
+    'You cannot remove yourself',
   ),
 
   // --- Edge Functions ---------------------------------------------------
@@ -475,8 +475,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'This item already has stock: record an upward correction',
   ),
   ServerMessage(
-    'cette dépense a fait entrer de l’aliment en stock : la corriger ou l’annuler depuis sa feuille',
-    'this expense brought feed into stock: correct or cancel it from its form',
+    'Cette dépense a fait entrer de l’aliment en stock : la corriger ou l’annuler depuis sa feuille',
+    'This expense brought feed into stock: correct or cancel it from its form',
   ),
   ServerMessage(
     'Cette dépense est déjà annulée',
@@ -519,8 +519,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'A feed purchase is recorded in Expenses',
   ),
   ServerMessage(
-    'un achat d’aliment s’enregistre par la feuille Dépense',
-    'a feed purchase is recorded through the expense form',
+    'Un achat d’aliment s’enregistre par la feuille Dépense',
+    'A feed purchase is recorded through the expense form',
   ),
   ServerMessage(
     'Un article porte déjà ce nom dans cette ferme',
@@ -535,8 +535,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'A cancelled expense can no longer be corrected',
   ),
   ServerMessage(
-    'une dépense existante ne devient pas un achat d’aliment',
-    'an existing expense does not become a feed purchase',
+    'Une dépense existante ne devient pas un achat d’aliment',
+    'An existing expense does not become a feed purchase',
   ),
   ServerMessage(
     'Une dépense porte un montant strictement positif',
@@ -545,35 +545,35 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ServerMessage('Une justification est obligatoire', 'A reason is required'),
 
   // --- Retours de l'essai du 18 novembre 2026 ---------------------------
-  ServerMessage('votre nom est obligatoire', 'your name is required'),
+  ServerMessage('Votre nom est obligatoire', 'Your name is required'),
   ServerMessage(
     'Stock d’œufs insuffisant : % œufs disponibles le %, la vente en demande %',
     'Not enough eggs: % eggs available on %, the sale requires %',
   ),
-  ServerMessage('ferme inaccessible', 'farm not accessible'),
+  ServerMessage('Ferme inaccessible', 'Farm not accessible'),
   ServerMessage(
-    'seul le responsable ouvre une ferme',
-    'only the farm owner can open a farm',
+    'Seul le responsable ouvre une ferme',
+    'Only the farm owner can open a farm',
   ),
   ServerMessage(
-    'une ferme porte déjà ce nom dans votre organisation',
-    'a farm already has this name in your organisation',
+    'Une ferme porte déjà ce nom dans votre organisation',
+    'A farm already has this name in your organisation',
   ),
   ServerMessage(
-    'seul le responsable tient la fiche de l’entreprise',
-    'only the farm owner can edit the company details',
+    'Seul le responsable tient la fiche de l’entreprise',
+    'Only the farm owner can edit the company details',
   ),
   ServerMessage(
-    'une mention dépasse la longueur permise',
-    'one of the details is too long',
+    'Une mention dépasse la longueur permise',
+    'One of the details is too long',
   ),
   ServerMessage(
-    'ce numéro de téléphone n’est pas valide',
-    'this phone number is not valid',
+    'Ce numéro de téléphone n’est pas valide',
+    'This phone number is not valid',
   ),
   ServerMessage(
-    'cette adresse électronique n’est pas valide',
-    'this email address is not valid',
+    'Cette adresse électronique n’est pas valide',
+    'This email address is not valid',
   ),
 
   // --- Notifications, rédigées par `app.refresh_notifications` -----------
@@ -602,47 +602,72 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'This contact does not belong to your organisation',
   ),
   ServerMessage(
-    'seul le responsable archive une fiche',
-    'only the supervisor archives a contact',
+    'Seul le responsable archive une fiche',
+    'Only the supervisor archives a contact',
   ),
   ServerMessage(
-    'seul le responsable fusionne deux fiches de son organisation',
-    'only the supervisor merges two contacts of their organisation',
+    'Seul le responsable fusionne deux fiches de son organisation',
+    'Only the supervisor merges two contacts of their organisation',
   ),
   ServerMessage(
-    'ajoutez un numéro à la fiche pour relancer ce client',
-    'add a number to the contact card to remind this customer',
+    'Ajoutez un numéro à la fiche pour relancer ce client',
+    'Add a number to the contact card to remind this customer',
   ),
   ServerMessage(
-    'ce client ne doit rien dans vos fermes',
-    'this customer owes nothing on your farms',
+    'Ce client ne doit rien dans vos fermes',
+    'This customer owes nothing on your farms',
   ),
   ServerMessage(
-    'les ventes de ce client sont dans plusieurs devises',
-    'this customer’s sales are in several currencies',
+    'Les ventes de ce client sont dans plusieurs devises',
+    'This customer’s sales are in several currencies',
   ),
   ServerMessage(
-    'une fiche ne se fusionne pas avec elle-même',
-    'a contact cannot be merged with itself',
+    'Une fiche ne se fusionne pas avec elle-même',
+    'A contact cannot be merged with itself',
   ),
   ServerMessage(
     'Un règlement n’est jamais négatif',
     'A payment is never negative',
   ),
+  ServerMessage(
+    'Cette vente est annulée : elle ne reçoit plus de règlement',
+    'This sale is cancelled: it no longer takes payments',
+  ),
+  ServerMessage(
+    'Cette vente est contre-passée : elle ne reçoit plus de règlement',
+    'This sale is reversed: it no longer takes payments',
+  ),
+  ServerMessage(
+    'Seule une vente annulée se rétablit',
+    'Only a cancelled sale can be restored',
+  ),
+  ServerMessage(
+    'Seule une dépense annulée se rétablit',
+    'Only a cancelled expense can be restored',
+  ),
+  ServerMessage(
+    'Un achat d’aliment annulé ne se rétablit pas : enregistrez un nouvel achat',
+    'A cancelled feed purchase cannot be restored: record a new purchase',
+  ),
 ];
 
 /// Le motif d'un message : `%` devient une capture, le reste se compare au
-/// caractère près.
+/// caractère près, sauf la casse de l'initiale : les refus ont pris une
+/// majuscule le 12 décembre 2026, et une base encore à l'ancienne écriture
+/// doit être reconnue tant que la migration n'est pas en ligne.
 final List<(RegExp, ServerMessage)> _patterns = <(RegExp, ServerMessage)>[
   for (final entry in serverMessages)
-    (
-      RegExp(
-        '^${entry.fr.split('%').map(RegExp.escape).join('(.+?)')}\$',
-        dotAll: true,
-      ),
-      entry,
-    ),
+    (RegExp(_pattern(entry.fr), dotAll: true), entry),
 ];
+
+String _pattern(String fr) {
+  final body = fr.split('%').map(RegExp.escape).join('(.+?)');
+  if (fr.isEmpty) return '^\$';
+  final lower = fr[0].toLowerCase();
+  final upper = fr[0].toUpperCase();
+  if (lower == upper) return '^$body\$';
+  return '^[$lower$upper]${body.substring(1)}\$';
+}
 
 /// Le message du serveur dans la langue de l'interface.
 ///

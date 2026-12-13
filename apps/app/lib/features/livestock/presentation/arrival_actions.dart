@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
@@ -100,6 +101,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
   }
 
   Future<void> _run(_ArrivalAction action) async {
+    if (!entryAllowed(context)) return;
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final event = widget.event;

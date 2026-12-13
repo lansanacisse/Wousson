@@ -18,7 +18,13 @@ void main() {
     required SubscriptionState? state,
     OrgRole role = OrgRole.farmManager,
     bool onlinePayment = true,
+    // Au-dela du seuil telephone : le bandeau complet.
+    Size size = const Size(1000, 800),
   }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -178,5 +184,59 @@ void main() {
       role: OrgRole.farmOperator,
     );
     expect(find.text('Voir l’abonnement'), findsNothing);
+  });
+
+  group('sur un téléphone de 375 px, le bandeau reste court', () {
+    const telephone = Size(375, 667);
+
+    testWidgets('le responsable : une phrase et un bouton', (tester) async {
+      await pump(
+        tester,
+        state: essai(const Duration(hours: -1)),
+        size: telephone,
+      );
+      expect(find.text('Votre essai est terminé'), findsOneWidget);
+      expect(
+        find.text('Saisie suspendue, vos données restent consultables.'),
+        findsOneWidget,
+      );
+      expect(find.text('Voir l’abonnement'), findsOneWidget);
+      expect(find.text('Écrire sur WhatsApp'), findsNothing);
+      expect(find.text('Appeler'), findsNothing);
+
+      // La police de test est plus large que celle de l'appareil : la borne
+      // tient compte de ce pessimisme.
+      final hauteur = tester.getSize(find.byType(WoussonNotification)).height;
+      expect(hauteur, lessThan(667 * 0.3));
+      expect(find.byType(OutlinedButton), findsOneWidget);
+    });
+
+    testWidgets('le gestionnaire : une phrase, aucun bouton', (tester) async {
+      await pump(
+        tester,
+        state: essai(const Duration(hours: -1)),
+        role: OrgRole.farmOperator,
+        size: telephone,
+      );
+      expect(
+        find.textContaining('responsable de votre organisation'),
+        findsOne,
+      );
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+
+    testWidgets('résilié : le bandeau dit « résilié »', (tester) async {
+      await pump(
+        tester,
+        state: SubscriptionState(
+          status: 'cancelled',
+          currentPeriodEnd: DateTime.now().add(const Duration(days: 31)),
+          cancelledAt: DateTime.now().subtract(const Duration(hours: 1)),
+          managedByProvider: true,
+        ),
+        size: telephone,
+      );
+      expect(find.text('Votre abonnement est résilié'), findsOneWidget);
+    });
   });
 }

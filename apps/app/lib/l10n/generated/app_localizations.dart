@@ -3757,6 +3757,54 @@ abstract class AppLocalizations {
   /// **'Facultatif. En dessous, l’écran prévient.'**
   String get invThresholdHelper;
 
+  /// No description provided for @invEditThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le seuil'**
+  String get invEditThreshold;
+
+  /// No description provided for @invThresholdIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte en {unit}'**
+  String invThresholdIn(String unit);
+
+  /// No description provided for @invThresholdEditHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous ce niveau, l’article passe en alerte. Laissez vide pour ne plus être prévenu.'**
+  String get invThresholdEditHelper;
+
+  /// No description provided for @invThresholdInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nombre positif ou nul, ou laissez vide.'**
+  String get invThresholdInvalid;
+
+  /// No description provided for @invRemoveThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le seuil'**
+  String get invRemoveThreshold;
+
+  /// No description provided for @invThresholdFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le seuil n’a pas pu être enregistré.'**
+  String get invThresholdFailedAction;
+
+  /// No description provided for @invThresholdSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte enregistré.'**
+  String get invThresholdSaved;
+
+  /// No description provided for @invThresholdRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil d’alerte retiré.'**
+  String get invThresholdRemoved;
+
   /// No description provided for @invFeeds.
   ///
   /// In fr, this message translates to:
@@ -4870,8 +4918,14 @@ abstract class AppLocalizations {
   /// No description provided for @finCancelSaleExplanation.
   ///
   /// In fr, this message translates to:
-  /// **'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.'**
+  /// **'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.'**
   String get finCancelSaleExplanation;
+
+  /// No description provided for @finSaleRestoredWithoutPayments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.'**
+  String get finSaleRestoredWithoutPayments;
 
   /// No description provided for @finSaleUpdateFailedAction.
   ///
@@ -5854,7 +5908,7 @@ abstract class AppLocalizations {
   /// No description provided for @billManageHint.
   ///
   /// In fr, this message translates to:
-  /// **'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.'**
+  /// **'Carte bancaire, factures et résiliation se gèrent sur une page de paiement sécurisée.'**
   String get billManageHint;
 
   /// No description provided for @billPortalFailedAction.
@@ -7729,11 +7783,17 @@ abstract class AppLocalizations {
   /// **'La disposition de l’accueil n’a pas pu être enregistrée.'**
   String get homeCustomizeSaveFailedAction;
 
-  /// No description provided for @homeCustomizeMove.
+  /// No description provided for @homeCustomizeShowCard.
   ///
   /// In fr, this message translates to:
-  /// **'Déplacer'**
-  String get homeCustomizeMove;
+  /// **'Afficher {card}'**
+  String homeCustomizeShowCard(String card);
+
+  /// No description provided for @homeCustomizeMoveCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer {card}'**
+  String homeCustomizeMoveCard(String card);
 
   /// No description provided for @invMvOpening.
   ///
@@ -9852,6 +9912,12 @@ abstract class AppLocalizations {
   /// **'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.'**
   String get billOpenFailed;
 
+  /// No description provided for @billAmountExclTax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} HT'**
+  String billAmountExclTax(String amount);
+
   /// No description provided for @billPaymentLine.
   ///
   /// In fr, this message translates to:
@@ -9917,6 +9983,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rien à relancer : ce client ne doit rien.'**
   String get remindNothingDueYet;
+
+  /// No description provided for @billCancelledOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement résilié le {date}'**
+  String billCancelledOn(String date);
+
+  /// No description provided for @subBannerCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est résilié'**
+  String get subBannerCancelledTitle;
+
+  /// No description provided for @subBannerLockedCompactPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie suspendue, vos données restent consultables.'**
+  String get subBannerLockedCompactPay;
+
+  /// No description provided for @subBannerLockedCompactTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie suspendue : le responsable de votre organisation doit régler l’abonnement.'**
+  String get subBannerLockedCompactTellManager;
+
+  /// No description provided for @entryLockedPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie est suspendue : réglez l’abonnement pour la reprendre. Vos données restent consultables.'**
+  String get entryLockedPay;
+
+  /// No description provided for @entryLockedTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie est suspendue jusqu’au règlement de l’abonnement par le responsable de votre organisation.'**
+  String get entryLockedTellManager;
+
+  /// No description provided for @billNotCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas abouti. Aucun règlement n’est enregistré et votre abonnement n’a pas changé. Vous pouvez réessayer, avec une autre carte si besoin.'**
+  String get billNotCompleted;
+
+  /// No description provided for @billLastDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dernier paiement, tenté le {date}, a été refusé. Votre abonnement n’a pas changé : vous pouvez réessayer.'**
+  String billLastDeclined(String date);
 }
 
 class _AppLocalizationsDelegate

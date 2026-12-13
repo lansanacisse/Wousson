@@ -327,9 +327,15 @@ class FinanceRepository {
   /// Une annulation se rattrape : sans cela, un clic de trop couterait une
   /// ressaisie complete. Elle revient CONFIRMEE, on ne sait pas si elle
   /// etait brouillon avant, et la remettre en brouillon la sortirait des
-  /// totaux sans le dire.
-  Future<Expense> restoreExpense(Expense expense) =>
-      _setExpenseStatus(expense.id, FinancialStatus.confirmed);
+  /// totaux sans le dire. `restore_expense` refuse un achat d'aliment
+  /// annule : son stock a deja ete rendu, il se ressaisit.
+  Future<Expense> restoreExpense(Expense expense) async {
+    await _client.rpc<dynamic>(
+      'restore_expense',
+      params: <String, Object?>{'p_expense_id': expense.id},
+    );
+    return _expense(expense.id);
+  }
 
   Future<Expense> _setExpenseStatus(
     String expenseId,
@@ -680,18 +686,15 @@ class FinanceRepository {
 
   /// Remet la vente dans les comptes, sans ses reglements : elle redevient
   /// due, et l'argent recu se ressaisit (ADR-059).
-  Future<Sale> restoreSale(Sale sale) =>
-      _setSaleStatus(sale.id, FinancialStatus.confirmed);
-
-  Future<Sale> _setSaleStatus(String saleId, FinancialStatus status) async {
-    final updated = await _client
-        .from('sales')
-        .update(<String, Object?>{'status': status.wireName})
-        .eq('id', saleId)
-        .select()
-        .single();
-
-    return Sale.fromRow(updated);
+  /// `restore_sale` est idempotente : une vente deja confirmee est rendue
+  /// telle quelle.
+  Future<Sale> restoreSale(Sale sale) async {
+    await _client.rpc<dynamic>(
+      'restore_sale',
+      params: <String, Object?>{'p_sale_id': sale.id},
+    );
+    final row = await _client.from('sales').select().eq('id', sale.id).single();
+    return Sale.fromRow(row);
   }
 
   // -------------------------------------------------------------------

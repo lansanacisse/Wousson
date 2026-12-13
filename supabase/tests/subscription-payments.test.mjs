@@ -87,7 +87,7 @@ export async function run(client) {
   const suspendu = await asUser(client, ids.aManager, () => ouvrir(client));
   check(
     'le serveur refuse un fournisseur retire de l offre',
-    !suspendu.ok && /moyen de paiement indisponible/.test(suspendu.message),
+    !suspendu.ok && /Moyen de paiement indisponible/.test(suspendu.message),
     suspendu.ok ? 'intention ouverte' : suspendu.message,
   );
 

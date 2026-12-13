@@ -2082,6 +2082,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invThresholdHelper => 'Optional. Below it, the screen warns you.';
 
   @override
+  String get invEditThreshold => 'Edit threshold';
+
+  @override
+  String invThresholdIn(String unit) {
+    return 'Alert threshold in $unit';
+  }
+
+  @override
+  String get invThresholdEditHelper =>
+      'Below this level, the item raises an alert. Leave empty to stop the warning.';
+
+  @override
+  String get invThresholdInvalid =>
+      'Enter a number of zero or more, or leave it empty.';
+
+  @override
+  String get invRemoveThreshold => 'Remove threshold';
+
+  @override
+  String get invThresholdFailedAction => 'The threshold could not be saved.';
+
+  @override
+  String get invThresholdSaved => 'Alert threshold saved.';
+
+  @override
+  String get invThresholdRemoved => 'Alert threshold removed.';
+
+  @override
   String get invFeeds => 'Feeds';
 
   @override
@@ -2720,7 +2748,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'It will be removed from revenue and receivables, and its payments will be cancelled with it. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+      'It will be removed from revenue and receivables, and its payments will be cancelled with it. Restoring the sale will not restore them: money already received must be entered again. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+
+  @override
+  String get finSaleRestoredWithoutPayments =>
+      'Sale restored. Its cancelled payments do not come back: enter the money already received again.';
 
   @override
   String get finSaleUpdateFailedAction => 'The sale could not be updated.';
@@ -3304,7 +3336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billManageHint =>
-      'Card, invoices, plan changes and cancellation are managed on a secure payment page.';
+      'Card, invoices and cancellation are managed on a secure payment page.';
 
   @override
   String get billPortalFailedAction =>
@@ -4381,7 +4413,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The home page layout could not be saved.';
 
   @override
-  String get homeCustomizeMove => 'Move';
+  String homeCustomizeShowCard(String card) {
+    return 'Show $card';
+  }
+
+  @override
+  String homeCustomizeMoveCard(String card) {
+    return 'Move $card';
+  }
 
   @override
   String get invMvOpening => 'Opening stock';
@@ -5598,6 +5637,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment could not be opened. Try again in a moment.';
 
   @override
+  String billAmountExclTax(String amount) {
+    return '$amount excl. tax';
+  }
+
+  @override
   String billPaymentLine(String date, String formula) {
     return '$formula, on $date';
   }
@@ -5634,4 +5678,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindNothingDueYet =>
       'Nothing to chase: this customer owes nothing.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Subscription cancelled on $date';
+  }
+
+  @override
+  String get subBannerCancelledTitle => 'Your subscription is cancelled';
+
+  @override
+  String get subBannerLockedCompactPay =>
+      'Data entry is suspended; your data stays readable.';
+
+  @override
+  String get subBannerLockedCompactTellManager =>
+      'Data entry is suspended: your organisation’s manager must pay the subscription.';
+
+  @override
+  String get entryLockedPay =>
+      'Data entry is suspended: pay the subscription to resume it. Your data stays readable.';
+
+  @override
+  String get entryLockedTellManager =>
+      'Data entry is suspended until your organisation’s manager pays the subscription.';
+
+  @override
+  String get billNotCompleted =>
+      'The payment did not go through. No payment is recorded and your subscription has not changed. You can try again, with another card if needed.';
+
+  @override
+  String billLastDeclined(String date) {
+    return 'Your last payment, attempted on $date, was declined. Your subscription has not changed: you can try again.';
+  }
 }
