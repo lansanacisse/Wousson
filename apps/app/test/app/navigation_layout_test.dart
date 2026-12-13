@@ -435,8 +435,8 @@ void main() {
           '/home', '/livestock', '/production', '/sales', '/account',
           // Hors onglets : son stock d aliment, en lecture (ADR-032).
           '/stock-aliment',
-          // Hors onglets : les mouvements de cheptel, les creances et les
-          // marges, la structure qu il ouvre.
+          // Hors onglets : les mouvements de cheptel, le bilan, la
+          // structure qu il ouvre.
           //
           // `/collection` n y figure PLUS : la saisie lui avait ete
           // ouverte (ADR-011) puis reprise. Trois entrees ont par ailleurs
@@ -444,12 +444,13 @@ void main() {
           // « Accueil » (/dashboard, avec son ecran), « Indicateurs »
           // (/reports) et « Reformes » (/culling).
           '/arrivals', '/movements',
-          '/receivables', '/margins', '/bilan', '/farms', '/users',
+          '/bilan', '/farms', '/users',
           // Le carnet, et la page d'une fiche rattachee a l'accueil (ADR-049).
           '/contacts', '/contacts/:id',
           // Atteints depuis leur onglet, pas depuis la fiche Compte :
-          // l accueil mene aux depenses, Ponte mene a l historique.
-          '/expenses', '/history',
+          // Ponte mene a l historique ; Argent regroupe depenses,
+          // creances et marges (ADR-062).
+          '/history', '/expenses', '/receivables', '/margins',
         ],
       ),
       'platform_admin': (
@@ -486,6 +487,8 @@ void main() {
                 onTabBar.contains(route.parentTab) &&
                 access.can(route.permission))
               route.path,
+          // Les rubriques d'un onglet de la barre (ADR-062).
+          ...sectionPathsOnBar(access),
         };
 
         expect(reachable, {...expected, ...common});

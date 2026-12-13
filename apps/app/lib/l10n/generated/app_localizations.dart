@@ -350,6 +350,12 @@ abstract class AppLocalizations {
   /// **'Argent'**
   String get navMoney;
 
+  /// No description provided for @navTabSections.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rubriques de l’onglet'**
+  String get navTabSections;
+
   /// No description provided for @homeLayingRateOn.
   ///
   /// In fr, this message translates to:

@@ -47,25 +47,17 @@ void main() {
       // Arrivages et Mouvements : l'ecran Effectif ne les propose plus,
       // c'est ici ou nulle part sur telephone.
       //
-      // Creances y figure par exception declaree (`alwaysInExtras`) :
-      // relancer un client est un geste qu'on va chercher, pas un chiffre
-      // qu'on croise sur l'ecran Finances.
-      //
-      // Bilan mensuel y figure par la meme exception : arreter un mois se
-      // fait une fois par mois, a une date qu'on decide (ADR-016).
+      // Bilan mensuel y figure par exception declaree (`alwaysInExtras`) :
+      // arreter un mois se fait une fois par mois, a une date qu'on
+      // decide (ADR-016).
       //
       // Le stock d aliment se consulte, rarement : aucun onglet (ADR-032).
-      //
-      // Depenses y figure aussi : l'essai du 18 novembre 2026 ne l'a
-      // trouvee qu'en tapant son adresse.
       //
       // Fermes et Utilisateurs sont des ecrans de structure : aucun onglet
       // ne les porte, ils restent ici.
       expect(extras, <String>{
         '/arrivals',
         '/movements',
-        '/expenses',
-        '/receivables',
         '/contacts',
         '/bilan',
         '/stock-aliment',
@@ -73,14 +65,15 @@ void main() {
         '/users',
       });
 
-      // Marges, elle, reste dehors : une marge se lit en passant depuis
-      // Finances, elle ne se decide pas. L'asymetrie avec Creances est
-      // voulue, et c'est `alwaysInExtras` qui la porte.
-      expect(
-        extras,
-        isNot(contains('/margins')),
-        reason: '/margins est atteint depuis Finances, pas depuis Compte',
-      );
+      // Depenses, Creances et Marges sont des rubriques de l'onglet
+      // Argent (ADR-062) : un seul chemin vers chacune.
+      for (final path in <String>['/expenses', '/receivables', '/margins']) {
+        expect(
+          extras,
+          isNot(contains(path)),
+          reason: '$path s’atteint par l’onglet Argent, pas depuis Compte',
+        );
+      }
     });
 
     test('le gestionnaire garde les créances, faute d’onglet Finances', () {
@@ -116,6 +109,9 @@ void main() {
           final retire =
               !onTabBar.contains(entry.path) && !extras.contains(entry.path);
           if (!retire) continue;
+
+          // Une rubrique d'un onglet de la barre s'atteint par lui.
+          if (sectionPathsOnBar(access).contains(entry.path)) continue;
 
           final parent = routeForPath(entry.path)?.parentTab;
           expect(

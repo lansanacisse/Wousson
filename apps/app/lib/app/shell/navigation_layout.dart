@@ -6,6 +6,7 @@ import '../../core/permissions/permissions.dart';
 import '../../core/permissions/roles.dart';
 import '../../shared/widgets/wousson_icon.dart';
 import 'nav_label.dart';
+import 'shell_routes.dart';
 
 export '../../shared/widgets/wousson_icon.dart' show WoussonGlyph, WoussonIcon;
 export 'nav_label.dart';
@@ -26,6 +27,7 @@ class AppTab {
     required this.permission,
     this.glyph,
     this.alwaysInExtras = false,
+    this.sections = const <String>[],
   });
 
   final String path;
@@ -60,6 +62,14 @@ class AppTab {
   /// ecarte ce que l'onglet parent porte deja ; ce drapeau dit « celui-la,
   /// on le veut aux deux endroits ». Une seule entree l'emploie.
   final bool alwaysInExtras;
+
+  /// Les ecrans que cet onglet regroupe, dans l'ordre de leur selecteur
+  /// (ADR-062). Le premier est l'onglet lui-meme.
+  ///
+  /// PROPRIETE DE L'ONGLET, PAS DE LA ROUTE. `/expenses` est une rubrique
+  /// d'Argent chez le responsable et un onglet chez le gestionnaire :
+  /// `parentTab`, qui ne connait que la route, ne pouvait dire les deux.
+  final List<String> sections;
 }
 
 /// Navigation principale, composee par role.
@@ -156,7 +166,8 @@ abstract final class NavigationLayouts {
   /// Responsable ferme : l'accueil, puis ses trois domaines (ADR-032).
   ///
   /// L'accueil dit si tout va bien et porte l'argent du mois ; Cheptel et
-  /// Ponte en montrent le detail, Argent ouvre les ventes. Aucun onglet
+  /// Ponte en montrent le detail. Argent regroupe ventes, depenses,
+  /// creances et marges, et s'ouvre sur les ventes (ADR-062). Aucun onglet
   /// Collecte, meme quand il porte le bloc : il la trouve dans « Autres
   /// fonctionnalites », comme le stock d'aliment.
   static const List<AppTab> farmManager = <AppTab>[
@@ -192,6 +203,7 @@ abstract final class NavigationLayouts {
       icon: Icons.account_balance_wallet,
       selectedIcon: Icons.account_balance_wallet,
       permission: Permissions.financeRead,
+      sections: <String>['/sales', '/expenses', '/receivables', '/margins'],
     ),
     _account,
   ];
@@ -407,3 +419,64 @@ String? homePathFor(AccessControl access) {
   final tabs = tabsFor(access);
   return tabs.isEmpty ? null : tabs.first.path;
 }
+
+/// Indice de l'onglet a marquer pour [currentPath].
+///
+/// QUATRE ETAPES, DANS CET ORDRE :
+///
+///   1. l'ecran EST un onglet, le cas courant ;
+///   2. il est une rubrique d'un onglet de la barre : les depenses sous
+///      Argent chez le responsable (ADR-062) ;
+///   3. il declare un onglet parent, et ce role le possede ;
+///   4. rien de tout cela : il vient de « Autres fonctionnalites », sur la
+///      fiche Compte, ou le marqueur se pose.
+///
+/// La correspondance directe passe en premier : `/expenses` est un onglet
+/// chez le gestionnaire et une rubrique d'Argent chez le responsable. La
+/// derniere etape ne peut pas echouer, tous les profils ont Compte.
+int selectedTabIndex(List<AppTab> tabs, String currentPath) {
+  bool matches(String path) =>
+      currentPath == path || currentPath.startsWith('$path/');
+
+  final direct = tabs.indexWhere((tab) => matches(tab.path));
+  if (direct >= 0) return direct;
+
+  final bySection = tabs.indexWhere((tab) => tab.sections.any(matches));
+  if (bySection >= 0) return bySection;
+
+  final parent = routeForPath(currentPath)?.parentTab;
+  if (parent != null) {
+    final byParent = tabs.indexWhere((tab) => tab.path == parent);
+    if (byParent >= 0) return byParent;
+  }
+
+  return tabs.indexWhere((tab) => tab.path == '/account');
+}
+
+/// Rubriques de l'onglet qui porte [currentPath], filtrees par permission.
+///
+/// Vide quand l'ecran n'est la rubrique d'aucun onglet de la barre, ou
+/// quand une seule rubrique reste permise : un selecteur a une case ne
+/// choisit rien.
+List<ShellRouteSpec> sectionsFor(AccessControl access, String currentPath) {
+  final tabs = tabsFor(access);
+  final index = selectedTabIndex(tabs, currentPath);
+  if (index < 0) return const <ShellRouteSpec>[];
+
+  final here = routeForPath(currentPath)?.path;
+  if (!tabs[index].sections.contains(here)) return const <ShellRouteSpec>[];
+
+  final visible = _permittedSections(access, tabs[index]);
+  return visible.length < 2 ? const <ShellRouteSpec>[] : visible;
+}
+
+/// Chemins que les rubriques des onglets de la barre rendent atteignables.
+Set<String> sectionPathsOnBar(AccessControl access) => <String>{
+  for (final tab in tabsFor(access))
+    for (final route in _permittedSections(access, tab)) route.path,
+};
+
+List<ShellRouteSpec> _permittedSections(AccessControl access, AppTab tab) =>
+    <ShellRouteSpec>[
+      for (final path in tab.sections) ?routeForPath(path),
+    ].where((route) => access.can(route.permission)).toList();

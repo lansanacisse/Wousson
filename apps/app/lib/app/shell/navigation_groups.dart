@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/permissions/access_control.dart';
 import '../../core/permissions/permissions.dart';
@@ -197,9 +197,6 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.payments,
           glyph: WoussonGlyph.depenses,
           permission: Permissions.financeRead,
-          // L'essai du 18 novembre ne l'a trouvee qu'en tapant son adresse :
-          // rattachee a l'accueil, elle sortait de « Autres fonctionnalites ».
-          alwaysInExtras: true,
         ),
         AppTab(
           path: '/sales',
@@ -215,16 +212,11 @@ abstract final class NavigationGroups {
           icon: Icons.request_quote_outlined,
           selectedIcon: Icons.request_quote,
           glyph: WoussonGlyph.creances,
+          // Depenses, Creances et Marges ne restent pas dans « Autres
+          // fonctionnalites » chez le responsable : elles sont des rubriques
+          // de son onglet Argent (ADR-062). Le gestionnaire, sans cet
+          // onglet, y garde les Creances.
           permission: Permissions.financeRead,
-          // AUX DEUX ENDROITS, ET C'EST VOULU. L'ecran Finances porte une
-          // carte « Total des creances » qui l'ouvre en une touche, ce qui
-          // suffirait a l'ecarter de « Autres fonctionnalites ». Mais
-          // relancer un client est un geste qu'on va chercher, pas un
-          // chiffre qu'on croise : il merite son entree.
-          //
-          // Marges n'en a pas, et l'asymetrie est deliberee : une marge se
-          // lit en passant, elle ne se decide pas.
-          alwaysInExtras: true,
         ),
         AppTab(
           path: '/contacts',
@@ -412,6 +404,7 @@ List<NavigationGroup> groupsFor(AccessControl access) {
 /// L'ordre suit celui des groupes, qui est un ordre de lecture.
 List<AppTab> extrasFor(AccessControl access) {
   final onTabBar = tabsFor(access).map((tab) => tab.path).toSet();
+  final inSections = sectionPathsOnBar(access);
 
   return <AppTab>[
     for (final group in groupsFor(access))
@@ -420,15 +413,17 @@ List<AppTab> extrasFor(AccessControl access) {
         // CONDITION QUE CE ROLE AIT L'ONGLET. Le repeter donnait a un
         // responsable six entrees dont quatre menaient a ce qu'il avait
         // deja sous la main. Mais un gestionnaire n'a pas d'onglet
-        // Finances : pour lui, Creances n'est atteignable QUE par cette
-        // liste, et l'en retirer le perdrait.
+        // Argent : pour lui, Creances n'est atteignable QUE par cette
+        // liste, et l'en retirer le perdrait. Rattache veut dire : parent
+        // declare par la route, ou rubrique de l'onglet (ADR-062).
         //
         // `alwaysInExtras` leve la regle pour une entree nommement
         // designee. Une exception declaree se lit ; une regle tordue pour
         // l'accommoder ne se lit plus.
         if (!onTabBar.contains(entry.path) &&
             (entry.alwaysInExtras ||
-                !onTabBar.contains(routeForPath(entry.path)?.parentTab)))
+                (!inSections.contains(entry.path) &&
+                    !onTabBar.contains(routeForPath(entry.path)?.parentTab))))
           entry,
   ];
 }
