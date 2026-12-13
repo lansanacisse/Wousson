@@ -100,6 +100,9 @@ String? _echeance(BuildContext context, SubscriptionState etat) {
   }
   final fin = etat.currentPeriodEnd;
   if (fin == null) return null;
+  if (etat.paidFrom case final DateTime debut) {
+    return l.billTrialThenPaid(formatDay(debut), formatDay(fin));
+  }
   return etat.isTrial
       ? l.billTrialUntil(formatDay(fin))
       : l.billValidUntil(formatDay(fin));

@@ -385,3 +385,173 @@ Deno.test('finalize : un ajustement est relu chez Paddle', async () => {
     Deno.env.delete('PADDLE_API_KEY');
   }
 });
+
+Deno.test('alignBilling : une échéance trop tôt est décalée, sans proratisation (ADR-061)', async () => {
+  await avecPaddle(
+    {
+      'GET /subscriptions/sub_1': { id: 'sub_1', status: 'active', next_billed_at: '2027-01-12T10:00:00Z' },
+      'PATCH /subscriptions/sub_1': { id: 'sub_1' },
+    },
+    async (appels) => {
+      const modifie = await paddleProvider.alignBilling!('sub_1', '2027-01-26T10:00:00.000Z');
+      vrai(modifie, 'l’échéance doit être décalée');
+      const patch = appels.find((a) => a.init?.method === 'PATCH');
+      vrai(patch !== undefined, 'un PATCH part');
+      egal(JSON.parse(String(patch!.init!.body)), {
+        next_billed_at: '2027-01-26T10:00:00.000Z',
+        proration_billing_mode: 'do_not_bill',
+      }, 'corps du PATCH');
+    },
+  );
+});
+
+Deno.test('alignBilling : déjà alignée ou plus tardive, aucun appel (rejeu, jamais d’avance)', async () => {
+  for (const actuelle of ['2027-01-26T10:00:00Z', '2027-02-26T10:00:00Z']) {
+    await avecPaddle(
+      { 'GET /subscriptions/sub_1': { id: 'sub_1', status: 'active', next_billed_at: actuelle } },
+      async (appels) => {
+        egal(await paddleProvider.alignBilling!('sub_1', '2027-01-26T10:00:00Z'), false, `rien à faire (${actuelle})`);
+        egal(appels.some((a) => a.init?.method === 'PATCH'), false, 'aucun PATCH');
+      },
+    );
+  }
+});
+
+Deno.test('alignBilling : un abonnement qui ne prélève pas ne se touche pas', async () => {
+  for (const status of ['trialing', 'paused', 'canceled']) {
+    await avecPaddle(
+      { 'GET /subscriptions/sub_1': { id: 'sub_1', status, next_billed_at: '2027-01-12T10:00:00Z' } },
+      async (appels) => {
+        egal(await paddleProvider.alignBilling!('sub_1', '2027-01-26T10:00:00Z'), false, status);
+        egal(appels.some((a) => a.init?.method === 'PATCH'), false, 'aucun PATCH');
+      },
+    );
+  }
+});
+
+Deno.test('alignBilling : un refus de Paddle lève, pour que le webhook réponde 503 et soit rejoué', async () => {
+  const original = globalThis.fetch;
+  Deno.env.set('PADDLE_API_KEY', 'pdl_sdbx_faux');
+  globalThis.fetch = ((url: string, init?: RequestInit) =>
+    Promise.resolve(
+      init?.method === 'PATCH'
+        ? new Response('{"error":{}}', { status: 400 })
+        : new Response(JSON.stringify({ data: { status: 'active', next_billed_at: '2027-01-12T10:00:00Z' } }), { status: 200 }),
+    )) as typeof fetch;
+  try {
+    let leve = false;
+    try {
+      await paddleProvider.alignBilling!('sub_1', '2027-01-26T10:00:00Z');
+    } catch {
+      leve = true;
+    }
+    vrai(leve, 'le refus doit lever');
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete('PADDLE_API_KEY');
+  }
+});
+
+Deno.test('alignBilling : un abonnement introuvable chez Paddle rend false, sans lever', async () => {
+  await avecPaddle({}, async (appels) => {
+    egal(await paddleProvider.alignBilling!('sub_absent', '2027-01-26T10:00:00Z'), false, 'ignoré');
+    egal(appels.some((a) => a.init?.method === 'PATCH'), false, 'aucun PATCH');
+  });
+});
+
+Deno.test('alignBilling : une erreur 5xx de Paddle lève (503, Paddle rejoue)', async () => {
+  const original = globalThis.fetch;
+  Deno.env.set('PADDLE_API_KEY', 'pdl_sdbx_faux');
+  globalThis.fetch = (() => Promise.resolve(new Response('panne', { status: 500 }))) as typeof fetch;
+  try {
+    let leve = false;
+    try {
+      await paddleProvider.alignBilling!('sub_1', '2027-01-26T10:00:00Z');
+    } catch {
+      leve = true;
+    }
+    vrai(leve, 'la panne doit lever');
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete('PADDLE_API_KEY');
+  }
+});
+
+/**
+ * Le webhook de bout en bout, base et Paddle simulés : l'encaissement est
+ * arrivé AVANT que l'abonnement Paddle soit actif (la base porte déjà une
+ * période payée future, l'échéance de Paddle est trop tôt).
+ */
+async function webhookAbonnement(
+  paddleAbonnement: Record<string, unknown>,
+  patchRepond: number,
+): Promise<{ status: number; patchs: number }> {
+  Deno.env.set('SUPABASE_URL', 'https://wousson.invalid');
+  Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'cle-de-test');
+  Deno.env.set('PADDLE_WEBHOOK_SECRET', 'pdl_ntfset_test');
+  Deno.env.set('PADDLE_API_KEY', 'pdl_sdbx_faux');
+  const { handleWebhook } = await import('./webhook.ts');
+
+  const original = globalThis.fetch;
+  let patchs = 0;
+  const json = (corps: unknown, status = 200) =>
+    new Response(JSON.stringify(corps), { status, headers: { 'Content-Type': 'application/json' } });
+  globalThis.fetch = ((url: string, init?: RequestInit) => {
+    const u = new URL(url);
+    const methode = init?.method ?? 'GET';
+    if (u.hostname.includes('paddle.com')) {
+      if (methode === 'PATCH') {
+        patchs++;
+        return Promise.resolve(json({ data: {} }, patchRepond));
+      }
+      return Promise.resolve(json({ data: paddleAbonnement }));
+    }
+    if (u.pathname.endsWith('/rpc/sync_provider_subscription')) {
+      return Promise.resolve(json({ applied: true, status: 'active' }));
+    }
+    if (u.pathname.endsWith('/subscriptions')) {
+      return Promise.resolve(json({
+        current_period_start: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+        current_period_end: '2099-01-26T10:00:00Z',
+      }));
+    }
+    return Promise.resolve(new Response('?', { status: 404 }));
+  }) as typeof fetch;
+
+  try {
+    const corps = charge('subscription.updated', { id: 'sub_1', status: 'active', custom_data: null });
+    const reponse = await handleWebhook(paddleProvider, new Request('https://fn/paddle-webhook', {
+      method: 'POST',
+      headers: { 'Paddle-Signature': await signer('pdl_ntfset_test', corps) },
+      body: corps,
+    }));
+    return { status: reponse.status, patchs };
+  } finally {
+    globalThis.fetch = original;
+    for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'PADDLE_WEBHOOK_SECRET', 'PADDLE_API_KEY']) Deno.env.delete(k);
+  }
+}
+
+Deno.test('webhook : un subscription.updated tardif réaligne l’échéance trop tôt (ADR-061)', async () => {
+  const r = await webhookAbonnement(
+    { id: 'sub_1', status: 'active', items: [], custom_data: {}, next_billed_at: '2027-01-12T10:00:00Z' },
+    200,
+  );
+  egal(r.status, 200, 'répond 200');
+  egal(r.patchs, 1, 'un PATCH part');
+});
+
+Deno.test('webhook : échéance déjà alignée, aucun PATCH ; PATCH refusé, 503 pour être rejoué', async () => {
+  const alignee = await webhookAbonnement(
+    { id: 'sub_1', status: 'active', items: [], custom_data: {}, next_billed_at: '2099-01-26T10:00:00Z' },
+    200,
+  );
+  egal(alignee.patchs, 0, 'rien à décaler');
+  egal(alignee.status, 200, '200');
+
+  const refuse = await webhookAbonnement(
+    { id: 'sub_1', status: 'active', items: [], custom_data: {}, next_billed_at: '2027-01-12T10:00:00Z' },
+    400,
+  );
+  egal(refuse.status, 503, 'Paddle rejoue');
+});

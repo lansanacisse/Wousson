@@ -3412,6 +3412,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get billTrialKeptHint =>
+      'Vous pouvez payer dès maintenant sans perdre vos jours d’essai : l’abonnement commence à la fin de l’essai.';
+
+  @override
+  String billTrialThenPaid(String start, String end) {
+    return 'Essai jusqu’au $start, puis abonnement payé jusqu’au $end';
+  }
+
+  @override
   String get billNoRenewal =>
       'Vous avez demandé à ne pas renouveler. La période en cours va à son terme.';
 
