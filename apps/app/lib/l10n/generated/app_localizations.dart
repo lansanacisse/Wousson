@@ -698,17 +698,17 @@ abstract class AppLocalizations {
   /// **'Augmenter'**
   String get commonIncrease;
 
-  /// No description provided for @commonCounterAtMost.
+  /// No description provided for @commonCounterAboveMaximum.
   ///
   /// In fr, this message translates to:
-  /// **'Ramené à {maximum}, le maximum possible ici.'**
-  String commonCounterAtMost(int maximum);
+  /// **'{value} dépasse le maximum possible ici : {maximum}.'**
+  String commonCounterAboveMaximum(int value, int maximum);
 
-  /// No description provided for @commonCounterAtLeast.
+  /// No description provided for @commonCounterBelowMinimum.
   ///
   /// In fr, this message translates to:
-  /// **'Ramené à {minimum}, le minimum possible ici.'**
-  String commonCounterAtLeast(int minimum);
+  /// **'{value} est en dessous du minimum possible ici : {minimum}.'**
+  String commonCounterBelowMinimum(int value, int minimum);
 
   /// No description provided for @commonPercent.
   ///
@@ -2731,6 +2731,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Effectif présent : {count}.'**
   String lsPresent(String count);
+
+  /// No description provided for @lsAboveRemovable.
+  ///
+  /// In fr, this message translates to:
+  /// **'{entered} dépasse l’effectif disponible à cette date : {available}.'**
+  String lsAboveRemovable(int entered, String available);
 
   /// No description provided for @lsPresentBoth.
   ///

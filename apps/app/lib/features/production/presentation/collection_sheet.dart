@@ -75,6 +75,11 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
   int get _total => _trays * 30 + _units;
 
+  bool get _withinBounds =>
+      WoussonCounter.accepts(_trays) &&
+      WoussonCounter.accepts(_units, maximum: 29) &&
+      WoussonCounter.accepts(_broken, maximum: _total);
+
   bool get _isToday {
     final today = productionDay(DateTime.now());
     return _day.year == today.year &&
@@ -286,7 +291,11 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         loading: _submitting,
         // Une collecte vide est une saisie erronee, pas une journee sans
         // ponte : le bouton reste inerte tant que rien n'est compte.
-        onPressed: _submitting || _total == 0 ? null : _submit,
+        // Un compteur hors bornes garde ce qui a ete tape et le dit : on
+        // n'enregistre pas tant qu'il ne le dit plus.
+        onPressed: _submitting || _total == 0 || !_withinBounds
+            ? null
+            : _submit,
       ),
     ];
   }

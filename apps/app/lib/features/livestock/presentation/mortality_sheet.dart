@@ -26,9 +26,10 @@ import 'livestock_providers.dart';
 /// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : on compte
 /// les poules mortes et on declare, sans designer quoi que ce soit.
 ///
-/// ON NE PERD PAS PLUS DE POULES QU'IL N'Y EN A. Le compteur est plafonne
-/// par l'effectif : le serveur laisserait passer, et l'effectif deviendrait
-/// negatif, ce qui n'a aucun sens et se propagerait a tous les taux.
+/// ON NE PERD PAS PLUS DE POULES QU'IL N'Y EN A. La borne est l'effectif
+/// disponible a la date choisie, pas celui du jour. Au-dela, la saisie
+/// reste telle quelle, le champ dit pourquoi et rien ne part : ramener la
+/// valeur au maximum enregistrait un nombre que personne n'avait tape.
 ///
 /// EXIGE LE RESEAU (ADR-008). La declaration part directement dans
 /// PostgreSQL, et l'effectif confirme est celui que le serveur renvoie. En
@@ -114,6 +115,23 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
+    final removable = ref.watch(
+      removableCountProvider((
+        farmId: widget.farmId,
+        category: _category,
+        day: productionDay(_occurredOn),
+      )),
+    );
+    // Inconnu si la lecture echoue : le serveur tranchera, et sans reseau
+    // l'envoi echouera de toute facon en le disant.
+    final available = removable.value;
+    final accepted =
+        !removable.isLoading &&
+        WoussonCounter.accepts(
+          _quantity,
+          minimum: 1,
+          maximum: available ?? 9999,
+        );
 
     // Vide si la lecture echoue. La feuille reste utilisable : la cause est
     // facultative, une mortalite se declare sans elle.
@@ -179,7 +197,13 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
               value: _quantity,
               // Declarer zero mortalite n'est pas une declaration.
               minimum: 1,
-              maximum: population?.countOf(_category) ?? 9999,
+              maximum: available ?? 9999,
+              aboveMaximumText: available == null
+                  ? null
+                  : context.l10n.lsAboveRemovable(
+                      _quantity,
+                      _category.countIn(available, context.l10n),
+                    ),
               enabled: !_submitting,
               onChanged: (value) => setState(() => _quantity = value),
             ),
@@ -228,7 +252,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting ? null : _submit,
+              onPressed: _submitting || !accepted ? null : _submit,
             ),
           ],
         ),

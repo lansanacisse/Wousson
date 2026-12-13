@@ -98,11 +98,6 @@ jobs:
           channel: stable
           cache: true
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
       - run: flutter pub get
 
       - name: Configuration de build
@@ -211,8 +206,8 @@ jobs:
             exit 1
           fi
 
-      - name: Build Android
-        run: flutter build apk --debug --dart-define-from-file=.env
+      # Pas de build Android tant que les stores sont en pause (decision du
+      # 13/12/2026) : un telechargement Gradle rate bloquait la publication Web.
 
       # Ce qui est publie est ce qui vient d'etre construit et verifie.
       # Recompiler dans le job de deploiement livrerait des octets que

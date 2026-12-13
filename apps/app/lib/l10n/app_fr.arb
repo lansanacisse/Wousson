@@ -141,17 +141,23 @@
   "commonClose": "Fermer",
   "commonDecrease": "Diminuer",
   "commonIncrease": "Augmenter",
-  "commonCounterAtMost": "Ramené à {maximum}, le maximum possible ici.",
-  "@commonCounterAtMost": {
+  "commonCounterAboveMaximum": "{value} dépasse le maximum possible ici : {maximum}.",
+  "@commonCounterAboveMaximum": {
     "placeholders": {
+      "value": {
+        "type": "int"
+      },
       "maximum": {
         "type": "int"
       }
     }
   },
-  "commonCounterAtLeast": "Ramené à {minimum}, le minimum possible ici.",
-  "@commonCounterAtLeast": {
+  "commonCounterBelowMinimum": "{value} est en dessous du minimum possible ici : {minimum}.",
+  "@commonCounterBelowMinimum": {
     "placeholders": {
+      "value": {
+        "type": "int"
+      },
       "minimum": {
         "type": "int"
       }
@@ -857,6 +863,17 @@
   "@lsPresent": {
     "placeholders": {
       "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsAboveRemovable": "{entered} dépasse l’effectif disponible à cette date : {available}.",
+  "@lsAboveRemovable": {
+    "placeholders": {
+      "entered": {
+        "type": "int"
+      },
+      "available": {
         "type": "String"
       }
     }

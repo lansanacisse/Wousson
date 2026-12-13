@@ -3,6 +3,7 @@
 **Statut** : acceptée
 **Date** : 2026-11-19
 **Revient sur** : le calcul de [ADR-010](ADR-010-suivi-par-periode.md) (marge = ventes − dépenses)
+**Amendée par** : [ADR-063](ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) (l’aliment sorti sans prix prend le prix de l’achat qui suit)
 **Liée à** : [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md), [ADR-036](ADR-036-l-achat-d-aliment-entre-en-stock.md)
 
 ## Contexte
