@@ -79,9 +79,10 @@ réduit aux cinq failles hors lot.
 Hors de ce lot (branche `en-tetes-et-plafond-invitations`) :
 
 * #69, #77 : HSTS posé sur le site et l’application.
-* #64 : `invite-user` refuse (429, `rate_limited`) au-delà de dix invitations
-  par heure et par appelant. **À déployer** avec la nouvelle version de
-  l’application.
+* #64 : `invite-user` appelle `create_invitation_rate_limited` (migration
+  `20261215090000`), qui refuse au-delà de dix invitations par heure et par
+  compte (429, `rate_limited`). **Ordre : `db push` d’abord, puis déploiement
+  de `invite-user`** ; l’inverse casse toute invitation.
 * #68, #70 : la CSP complète est servie en `Report-Only`. Essayer connexion,
   paiement, justificatif et PDF, lire la console, puis la passer en
   `Content-Security-Policy` et retirer les deux entrées de `known.json`.

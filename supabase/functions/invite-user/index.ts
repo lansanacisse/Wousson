@@ -194,9 +194,6 @@ const SERVER_KEY = keyFrom('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
  */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Au-dela, l'appel est refuse (429). Le pentest en tire douze d'affilee. */
-const INVITATIONS_PAR_HEURE = 10;
-
 Deno.serve(async (request) => {
   const enTetes = cors(request);
 
@@ -332,43 +329,15 @@ Deno.serve(async (request) => {
     auth: { persistSession: false },
   });
 
-  const asAdmin = createClient(SUPABASE_URL!, SERVER_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  // Chaque invitation envoie un courriel : on plafonne ici, et non dans
-  // `create_invitation`, qui n'envoie rien (#64). Le compte se lit sur les
-  // invitations que l'appelant a posees dans l'heure. Si la lecture echoue,
-  // on laisse passer : le plafond protege l'envoi, il ne doit pas bloquer
-  // l'equipe d'un client.
-  if (!provisioning) {
-    const { data: identite } = await asCaller.auth.getUser();
-    const appelant = identite?.user?.id;
-    if (appelant) {
-      const { count, error: erreurCompte } = await asAdmin
-        .from('invitations')
-        .select('id', { count: 'exact', head: true })
-        .eq('created_by', appelant)
-        .gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
-      if (erreurCompte) {
-        console.error(`Plafond d'invitations non lu : ${erreurCompte.code}`);
-      } else if ((count ?? 0) >= INVITATIONS_PAR_HEURE) {
-        return fail(
-          Code.rateLimited,
-          "Trop d'invitations en une heure. Reessayez plus tard.",
-          429,
-        );
-      }
-    }
-  }
-
+  // Chaque invitation envoie un courriel : la version plafonnee de
+  // `create_invitation` refuse au-dela de dix par heure (#64).
   const { data: created, error: createError } = provisioning
     ? await asCaller.rpc('provision_organization', {
       p_name: organizationName,
       p_manager_email: email,
       p_farm_name: payload.farm_name?.trim() || null,
     })
-    : await asCaller.rpc('create_invitation', {
+    : await asCaller.rpc('create_invitation_rate_limited', {
       p_email: email,
       p_role: payload.role,
       p_farm_id: payload.farm_id ?? null,
@@ -390,6 +359,12 @@ Deno.serve(async (request) => {
           Code.forbidden,
           "Vous n'avez pas le droit d'inviter dans cette organisation.",
           403,
+        );
+      case '53400':
+        return fail(
+          Code.rateLimited,
+          "Trop d'invitations en une heure. Reessayez plus tard.",
+          429,
         );
       case '23505':
         return fail(
@@ -435,6 +410,10 @@ Deno.serve(async (request) => {
   const acceptUrl = `${APP_ORIGIN}/accept-invitation?token=${token}`;
 
   // --- 2. Envoi, avec la cle serveur -------------------------------------
+
+  const asAdmin = createClient(SUPABASE_URL!, SERVER_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   let delivered = false;
   let deliveryCode: string | null = null;

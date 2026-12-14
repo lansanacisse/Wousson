@@ -1028,4 +1028,66 @@ export async function run(client) {
       0,
     );
   });
+
+  // ===================================================================
+  group('Dix invitations envoyées par heure, au plus (#64)');
+  // ===================================================================
+  //
+  // `invite-user` appelle la version plafonnée : chaque appel envoie un
+  // courriel. Le compte inclut ce que les tests précédents ont déjà créé
+  // dans la même transaction, d'où le calcul de ce qui reste.
+
+  await client.query('savepoint plafond');
+  await asUser(client, ids.bManager, async () => {
+    const deja = await client.query(
+      `select count(*)::int as n from public.invitations
+       where created_by = $1 and created_at > now() - interval '1 hour'`,
+      [ids.bManager],
+    );
+    const restant = Math.max(0, 10 - deja.rows[0].n);
+
+    let acceptees = 0;
+    for (let i = 0; i < restant; i++) {
+      const r = await callOrCode(
+        client,
+        `select public.create_invitation_rate_limited($1, 'farm_manager') as r`,
+        [`plafond-${i}@test.invalid`],
+      );
+      if (r.ok) acceptees++;
+    }
+    expectEqual('sous le plafond, chaque invitation passe', acceptees, restant);
+
+    const refus = await callOrCode(
+      client,
+      `select public.create_invitation_rate_limited($1, 'farm_manager') as r`,
+      ['plafond-de-trop@test.invalid'],
+    );
+    expectEqual('la onzième est refusée', refus.code, '53400');
+    check(
+      'le refus se lit tel quel',
+      refus.message === 'Trop d’invitations en une heure. Réessayez plus tard.',
+      refus.message,
+    );
+
+    const directe = await callOrCode(
+      client,
+      `select public.create_invitation($1, 'farm_manager') as r`,
+      ['plafond-directe@test.invalid'],
+    );
+    check(
+      'create_invitation, qui n envoie rien, reste sans plafond',
+      directe.ok,
+      directe.code,
+    );
+  });
+
+  const anonyme = await asAnon(client, () =>
+    callOrCode(
+      client,
+      `select public.create_invitation_rate_limited('x@test.invalid', 'farm_manager')`,
+    ),
+  );
+  expectEqual('un visiteur ne l appelle pas', anonyme.code, DENIED);
+  await client.query('rollback to savepoint plafond');
+  await client.query('release savepoint plafond');
 }
