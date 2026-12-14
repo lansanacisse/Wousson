@@ -187,8 +187,11 @@ void main() {
       );
 
       expect(asked.last.category, LivestockCategory.chick);
-      // Toute la bande disponible par defaut.
-      expect(find.widgetWithText(TextField, '450'), findsOneWidget);
+      // Rien n'est propose : un appui trop vite passait toute la bande.
+      expect(find.widgetWithText(TextField, '0'), findsOneWidget);
+      expect(save(tester), isNull);
+
+      await type(tester, '450');
       expect(save(tester), isNotNull);
 
       await type(tester, '600');

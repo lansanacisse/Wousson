@@ -32,7 +32,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
       .read(livestockRepositoryProvider)
       .newOperationId();
 
-  int? _quantity;
+  int _quantity = 0;
   DateTime _occurredOn = productionDay(DateTime.now());
 
   bool _submitting = false;
@@ -93,9 +93,11 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
     final available = removable.value;
     final maximum = available ?? chicks;
 
-    // Toute la bande disponible par defaut. Ce qui est tape reste tel quel,
-    // meme au-dela : le champ dit pourquoi et le bouton reste inerte.
-    final quantity = _quantity ?? (maximum < 1 ? 1 : maximum);
+    // RIEN N'EST PROPOSE. Prerempli avec toute la bande, un appui trop vite
+    // la passait entiere en ponte, et le geste ne se reprend pas ici. Ce qui
+    // est tape reste tel quel, meme au-dela : le champ dit pourquoi et le
+    // bouton reste inerte.
+    final quantity = _quantity;
     final accepted =
         !removable.isLoading &&
         WoussonCounter.accepts(quantity, minimum: 1, maximum: maximum);
@@ -144,7 +146,6 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
             WoussonCounter(
               label: context.l10n.lsHowManyChicksMove,
               value: quantity,
-              minimum: 1,
               maximum: maximum,
               aboveMaximumText: context.l10n.lsAboveRemovable(
                 quantity,
