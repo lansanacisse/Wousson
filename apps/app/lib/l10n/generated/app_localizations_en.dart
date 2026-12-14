@@ -2766,6 +2766,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It returns to revenue without its cancelled payments: the full amount will be due. Then enter the money already received again.';
 
   @override
+  String get finRestoreSaleNeedsContact =>
+      'A sale with money due names its customer: type their name, then choose or create their contact.';
+
+  @override
   String get finSaleRestoredWithoutPayments =>
       'Sale restored. Its cancelled payments do not come back: enter the money already received again.';
 
