@@ -5146,7 +5146,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String finUnvaluedFeed(String quantity) {
-    return '$quantity d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.';
+    return '$quantity d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.';
   }
 
   @override

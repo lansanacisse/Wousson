@@ -9009,7 +9009,7 @@ abstract class AppLocalizations {
   /// No description provided for @finUnvaluedFeed.
   ///
   /// In fr, this message translates to:
-  /// **'{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.'**
+  /// **'{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.'**
   String finUnvaluedFeed(String quantity);
 
   /// No description provided for @finCostBasis.

@@ -5110,7 +5110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String finUnvaluedFeed(String quantity) {
-    return '$quantity of feed used with no known purchase price: counted at zero. Enter a price on the opening stock to value it.';
+    return '$quantity of feed used with no known purchase price: counted at zero. Record a feed purchase with its price: this feed will take it.';
   }
 
   @override

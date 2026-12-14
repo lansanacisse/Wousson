@@ -1664,7 +1664,7 @@
   "finCharges": "Costs",
   "finExpensesPaid": "Expenses paid, feed purchases included",
   "finFeedPurchasesInStock": "Of which feed purchases put into stock",
-  "finUnvaluedFeed": "{quantity} of feed used with no known purchase price: counted at zero. Enter a price on the opening stock to value it.",
+  "finUnvaluedFeed": "{quantity} of feed used with no known purchase price: counted at zero. Record a feed purchase with its price: this feed will take it.",
   "finCostBasis": "Feed counts when it is used, not when it is bought: {feed} of feed, {other} of other expenses.",
   "feedRationSuggestion": "Daily ration: {quantity} {unit} for {birds}",
   "invStateNoStockYet": "No stock yet",

@@ -43,5 +43,7 @@ void main() {
 
     expect(text, startsWith('300 kg d’aliment'));
     expect(text, isNot(contains('300,0')));
+    // ADR-063 : c'est l'achat suivant qui les valorise.
+    expect(text, contains('Enregistrez un achat d’aliment'));
   });
 }

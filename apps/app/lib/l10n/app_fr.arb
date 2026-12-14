@@ -3009,7 +3009,7 @@
   "finCharges": "Charges",
   "finExpensesPaid": "Dépenses payées, achats d’aliment compris",
   "finFeedPurchasesInStock": "Dont achats d’aliment entrés en stock",
-  "finUnvaluedFeed": "{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.",
+  "finUnvaluedFeed": "{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.",
   "@finUnvaluedFeed": {
     "placeholders": {
       "quantity": {
