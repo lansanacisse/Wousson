@@ -163,41 +163,52 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         top: WoussonSpacing.lg,
         bottom: MediaQuery.of(context).viewInsets.bottom + WoussonSpacing.lg,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              context.l10n.prodNewCollection,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
+      // LE BOUTON NE DEFILE PAS. Sous les champs, la ligne du taux de ponte
+      // le poussait hors d'une fenetre basse des qu'un compte etait tape :
+      // il n'en restait qu'un filet, et les clics tombaient a cote.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    context.l10n.prodNewCollection,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
 
-            _DayPicker(
-              day: _day,
-              enabled: !_submitting,
-              onPicked: (day) => setState(() {
-                _day = day;
-                _error = null;
-              }),
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
+                  _DayPicker(
+                    day: _day,
+                    enabled: !_submitting,
+                    onPicked: (day) => setState(() {
+                      _day = day;
+                      _error = null;
+                    }),
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
 
-            // LE MOIS CLOS PASSE AVANT LE RESTE. La cloture ferme aussi la
-            // collecte (ADR-016) : le dire ici evite de compter pour rien,
-            // puis de recevoir un refus pris pour une panne.
-            if (monthClosed)
-              _MonthClosed(day: _day)
-            // Le jour est deja enregistre : on ne propose pas de recompter.
-            // Une seconde saisie serait refusee par la contrainte « une par
-            // ferme et par jour », et on aurait compte pour rien.
-            else if (existing != null)
-              _AlreadyRecorded(collection: existing)
-            else
-              ..._form(),
-          ],
-        ),
+                  // LE MOIS CLOS PASSE AVANT LE RESTE. La cloture ferme aussi la
+                  // collecte (ADR-016) : le dire ici evite de compter pour rien,
+                  // puis de recevoir un refus pris pour une panne.
+                  if (monthClosed)
+                    _MonthClosed(day: _day)
+                  // Le jour est deja enregistre : on ne propose pas de recompter.
+                  // Une seconde saisie serait refusee par la contrainte « une par
+                  // ferme et par jour », et on aurait compte pour rien.
+                  else if (existing != null)
+                    _AlreadyRecorded(collection: existing)
+                  else
+                    ..._form(),
+                ],
+              ),
+            ),
+          ),
+          if (!monthClosed && existing == null) ..._actions(),
+        ],
       ),
     );
   }
@@ -265,7 +276,11 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         enabled: !_submitting,
         onChanged: (value) => setState(() => _broken = value),
       ),
+    ];
+  }
 
+  List<Widget> _actions() {
+    return <Widget>[
       if (_error != null) ...<Widget>[
         const SizedBox(height: WoussonSpacing.md),
         WoussonNotification.error(
