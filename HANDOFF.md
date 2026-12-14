@@ -62,15 +62,15 @@ Elles vont avec la version de l’application qui scinde `finance.read` en
 
 ## Reste à faire
 
-1. Écrire l’ADR-064 (amende l’ADR-027, « La lecture ne change pas ») **avant
-   de fusionner**, avec sa ligne dans `CLAUDE.md`.
-2. Mettre à jour l’ADR-039 (troisième exception), l’ADR-054 et l’ADR-061
-   (remboursement), `docs/roles-access.md`, et le nombre de migrations dans
-   `CLAUDE.md`.
-3. Retirer de `security/pentest/known.json` les entrées #57 à #63, #65 à #67
-   et #71 à #76, puis rejouer le pentest local.
-4. Jouer `npm run test:mutations` sur la base locale.
-5. Avec accord : `supabase db push`, puis déploiement de `billing-portal`,
+Faits depuis (commits `528216d`, `3b902ee`, `2575c7d`) : ADR-064 et sa ligne
+dans `CLAUDE.md`, ADR-027 marquée amendée, ADR-039, ADR-054 et ADR-061 mis à
+jour, `docs/roles-access.md`, nombre de migrations (120), et `known.json`
+réduit aux cinq failles hors lot.
+
+1. Rejouer le pentest local, `npm run test:pending` et `npm run test:mutations`
+   sur la base locale (impossible dans la session qui a fait ces commits :
+   ni Flutter, ni images Docker de Supabase).
+2. Avec accord : `supabase db push`, puis déploiement de `billing-portal`,
    puis PR et fusion. Jamais de `db push` pendant la CI « Base de données ».
 
 Hors de ce lot, toujours ouverts : #64, #68 à #70, #77.
