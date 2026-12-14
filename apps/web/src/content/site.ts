@@ -128,7 +128,7 @@ export const WHATSAPP_URL = whatsappUrl(
  */
 export const PRICE = {
   /** HT, tenus égaux à `plan_prices` et au catalogue Paddle (ADR-054). */
-  eur: '22 €',
+  eur: { fr: '22 €', en: '€22' },
   trialDays: 14,
 } as const;
 
