@@ -139,8 +139,8 @@ async function parcours(client) {
   expectEqual('les poules restent au cheptel', await pondeuses(), 100);
 
   const fiche = await one(client,
-    `insert into public.contacts (organization_id, name, is_customer)
-     values ($1, 'Client retabli', true) returning id`, [ids.orgA]);
+    `insert into public.contacts (organization_id, name, is_customer, operation_id)
+     values ($1, 'Client retabli', true, gen_random_uuid()) returning id`, [ids.orgA]);
   const rattachee = await asUser(client, ids.aOperator, () => tenter(client,
     `update public.sales set contact_id = $2 where id = $1`, [venteId, fiche.id]));
   check('une vente annulee se rattache a une fiche', rattachee.ok, rattachee.message ?? '');
