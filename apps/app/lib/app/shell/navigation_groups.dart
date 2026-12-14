@@ -196,7 +196,7 @@ abstract final class NavigationGroups {
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
           glyph: WoussonGlyph.depenses,
-          permission: Permissions.financeRead,
+          permission: Permissions.expensesRead,
         ),
         AppTab(
           path: '/sales',
@@ -204,7 +204,7 @@ abstract final class NavigationGroups {
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long,
           glyph: WoussonGlyph.ventes,
-          permission: Permissions.financeRead,
+          permission: Permissions.salesRead,
         ),
         AppTab(
           path: '/receivables',
@@ -216,7 +216,7 @@ abstract final class NavigationGroups {
           // fonctionnalites » chez le responsable : elles sont des rubriques
           // de son onglet Argent (ADR-062). Le gestionnaire, sans cet
           // onglet, y garde les Creances.
-          permission: Permissions.financeRead,
+          permission: Permissions.salesRead,
         ),
         AppTab(
           path: '/contacts',

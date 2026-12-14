@@ -2039,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @prodBrokenSuffix.
   ///
   /// In fr, this message translates to:
-  /// **', {count} cassés'**
+  /// **', {count, plural, =1{1 cassé} other{{count} cassés}}'**
   String prodBrokenSuffix(int count);
 
   /// No description provided for @prodEggs.
@@ -2048,11 +2048,11 @@ abstract class AppLocalizations {
   /// **'{count} œufs'**
   String prodEggs(String count);
 
-  /// No description provided for @prodLost.
+  /// No description provided for @prodBrokenCount.
   ///
   /// In fr, this message translates to:
-  /// **'{count} perdus'**
-  String prodLost(int count);
+  /// **'{count, plural, =1{1 cassé} other{{count} cassés}}'**
+  String prodBrokenCount(int count);
 
   /// No description provided for @prodRecorded.
   ///
@@ -2203,6 +2203,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.'**
   String get prodOnePerDay;
+
+  /// No description provided for @prodCollectionDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour de la collecte'**
+  String get prodCollectionDay;
+
+  /// No description provided for @prodMoveHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La collecte change de jour. La ration d’aliment sortie avec elle la suit.'**
+  String get prodMoveHint;
 
   /// No description provided for @prodCorrectionFailedAction.
   ///
@@ -3835,6 +3847,126 @@ abstract class AppLocalizations {
   /// **'En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.'**
   String get invRationHelper;
 
+  /// No description provided for @invEditRation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la ration'**
+  String get invEditRation;
+
+  /// No description provided for @invRationIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration en {unit}'**
+  String invRationIn(String unit);
+
+  /// No description provided for @invRationEditHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.'**
+  String get invRationEditHelper;
+
+  /// No description provided for @invRationInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez une ration supérieure à zéro, ou laissez vide.'**
+  String get invRationInvalid;
+
+  /// No description provided for @invRemoveRation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la ration'**
+  String get invRemoveRation;
+
+  /// No description provided for @invRationFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ration n’a pas pu être enregistrée.'**
+  String get invRationFailedAction;
+
+  /// No description provided for @invRationSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration enregistrée.'**
+  String get invRationSaved;
+
+  /// No description provided for @invRationRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration retirée.'**
+  String get invRationRemoved;
+
+  /// No description provided for @invNameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».'**
+  String get invNameTaken;
+
+  /// No description provided for @invStateArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivés'**
+  String get invStateArchived;
+
+  /// No description provided for @invArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get invArchived;
+
+  /// No description provided for @invArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver l’article'**
+  String get invArchive;
+
+  /// No description provided for @invRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir l’article'**
+  String get invRestore;
+
+  /// No description provided for @invArchiveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver « {name} » ?'**
+  String invArchiveTitle(String name);
+
+  /// No description provided for @invArchiveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.'**
+  String get invArchiveBody;
+
+  /// No description provided for @invArchiveRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il lui reste {quantity} en stock.'**
+  String invArchiveRemaining(String quantity);
+
+  /// No description provided for @invArchivedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article archivé.'**
+  String get invArchivedDone;
+
+  /// No description provided for @invRestoredDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article rétabli.'**
+  String get invRestoredDone;
+
+  /// No description provided for @invArchiveFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article n’a pas pu être archivé.'**
+  String get invArchiveFailedAction;
+
+  /// No description provided for @invRestoreFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article n’a pas pu être rétabli.'**
+  String get invRestoreFailedAction;
+
   /// No description provided for @invCreate.
   ///
   /// In fr, this message translates to:
@@ -4632,6 +4764,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La vente sera entièrement réglée.'**
   String get finWillBeSettled;
+
+  /// No description provided for @finPayExceedsDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le règlement dépasse le reste dû : {amount} au plus.'**
+  String finPayExceedsDue(String amount);
+
+  /// No description provided for @finPaidExceedsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant réglé dépasse le total de la vente : {amount} au plus.'**
+  String finPaidExceedsTotal(String amount);
 
   /// No description provided for @finWillRemain.
   ///
@@ -5958,6 +6102,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.'**
   String billGraceUntil(String date);
+
+  /// No description provided for @billInvoiceFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La facture n’a pas pu être ouverte.'**
+  String get billInvoiceFailedAction;
 
   /// No description provided for @billInvoice.
   ///
@@ -8859,7 +9009,7 @@ abstract class AppLocalizations {
   /// No description provided for @finUnvaluedFeed.
   ///
   /// In fr, this message translates to:
-  /// **'{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.'**
+  /// **'{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.'**
   String finUnvaluedFeed(String quantity);
 
   /// No description provided for @finCostBasis.

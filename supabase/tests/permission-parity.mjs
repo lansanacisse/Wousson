@@ -210,7 +210,12 @@ function buildProbes() {
       sql: `update public.inventory_items set unit = 'kg' where id = $1`,
       params: [ids.itemA1],
     },
-    'finance.read': {
+    'sales.read': {
+      kind: 'read',
+      sql: 'select 1 from public.sales where organization_id = $1',
+      params: [ids.orgA],
+    },
+    'expenses.read': {
       kind: 'read',
       sql: 'select 1 from public.expenses where organization_id = $1',
       params: [ids.orgA],

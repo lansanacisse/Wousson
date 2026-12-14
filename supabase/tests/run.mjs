@@ -80,6 +80,7 @@ import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
 import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
 import { run as runNextPurchasePriceTests } from './prix-de-l-achat-suivant.test.mjs';
 import { run as runOutflowFloorTests } from './sortie-sous-zero.test.mjs';
+import { run as runMoneyReadTests } from './lecture-de-l-argent.test.mjs';
 
 const applyPending = process.argv.includes('--with-pending');
 const allowProductionLocks = process.argv.includes(
@@ -157,6 +158,7 @@ try {
   await runWhatsappVoiceTests(client);
   await runNextPurchasePriceTests(client);
   await runOutflowFloorTests(client);
+  await runMoneyReadTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne

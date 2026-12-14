@@ -115,7 +115,8 @@ void main() {
     test('une seule rubrique permise : pas de sélecteur', () {
       final access = _Without(scopeFor(OrgRole.farmManager), <String>{
         Permissions.reportsRead,
-        Permissions.financeRead,
+        Permissions.salesRead,
+        Permissions.expensesRead,
       });
       expect(sectionsFor(access, '/sales'), isEmpty);
     });

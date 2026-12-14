@@ -238,6 +238,45 @@ export async function run(client) {
   );
   await client.query(`select set_config('wousson.deletion_request', 'off', true)`);
 
+  // UNE ORGANISATION ECHUE SE SUPPRIME AUSSI. Essai expire : la saisie est
+  // verrouillee, et la cascade, qui met des lignes a jour, etait refusee.
+  await client.query(
+    `update public.subscriptions
+        set status = 'trialing', current_period_end = now() - interval '2 days'
+      where organization_id = $1`,
+    [ids.orgB],
+  );
+  const verrou = await client.query(
+    'select app.organization_write_locked($1) as v',
+    [ids.orgB],
+  );
+  check('l organisation B est bien verrouillee', verrou.rows[0].v === true);
+
+  const sansDrapeau = await callOrCode(
+    client,
+    `update public.egg_collections set units = units
+      where id = (select id from public.egg_collections
+                   where organization_id = $1 limit 1)`,
+    [ids.orgB],
+  );
+  check(
+    'hors suppression, le verrou refuse toujours la saisie',
+    !sansDrapeau.ok && sansDrapeau.code === DENIED,
+    sansDrapeau.ok ? 'ACCEPTE' : sansDrapeau.message,
+  );
+
+  // UN ANCIEN SALARIE D'AILLEURS. Le responsable de B a accepte jadis une
+  // invitation chez A : elle retenait son compte.
+  const invitation = await client.query(
+    `insert into public.invitations
+       (organization_id, farm_id, email, role, token_hash, created_at,
+        expires_at, status, accepted_at, accepted_by)
+     values ($1, $2, 'manager.b@test.invalid', 'farm_operator', 'h-ancien',
+             now() - interval '100 days', now() - interval '60 days', 'accepted', now() - interval '90 days', $3)
+     returning id`,
+    [ids.orgA, ids.farmA2, ids.bManager],
+  );
+
   await asUser(client, ids.platform, async () => {
     const done = await callOrCode(
       client,
@@ -246,6 +285,19 @@ export async function run(client) {
     );
     check('l organisation est supprimee', done.ok, done.message ?? '');
   });
+
+  const ancienne = await client.query(
+    'select status, accepted_at, accepted_by from public.invitations where id = $1',
+    [invitation.rows[0].id],
+  );
+  check(
+    'l invitation d ailleurs garde sa trace, sans le compte disparu',
+    ancienne.rowCount === 1 &&
+      ancienne.rows[0].status === 'accepted' &&
+      ancienne.rows[0].accepted_at !== null &&
+      ancienne.rows[0].accepted_by === null,
+    JSON.stringify(ancienne.rows[0] ?? null),
+  );
 
   const orgAfter = await client.query(
     `select

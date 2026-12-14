@@ -265,6 +265,15 @@ Deno.test('portail : lien généré côté serveur pour le client Paddle', async
   });
 });
 
+Deno.test('facture : lien demandé à Paddle, nul quand la facture n’existe pas', async () => {
+  await avecPaddle({
+    'GET /transactions/txn_1/invoice': { url: 'https://paddle-invoices.test/txn_1.pdf' },
+  }, async () => {
+    egal(await paddleProvider.paymentInvoiceUrl!('txn_1'), 'https://paddle-invoices.test/txn_1.pdf', 'lien');
+    egal(await paddleProvider.paymentInvoiceUrl!('txn_2'), null, 'sans facture');
+  });
+});
+
 Deno.test('production : l’API de production seulement si on le dit', async () => {
   await avecPaddle({ 'GET /subscriptions/sub_1': { id: 'sub_1', status: 'active', items: [] } }, async (appels) => {
     await paddleProvider.finalize!(evenement('subscription', { providerSubscriptionId: 'sub_1' }));

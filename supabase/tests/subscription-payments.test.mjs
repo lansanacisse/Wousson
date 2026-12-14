@@ -435,6 +435,17 @@ export async function run(client) {
   group('Un remboursement integral ferme la periode');
   // ===================================================================
 
+  // UN SEUL REGLEMENT COUVRE LA SUITE. Avec un autre encore en cours, seul
+  // le temps de celui qu'on rembourse est repris : `paddle-reglement`.
+  await client.query(
+    `update public.subscription_payments set status = 'refunded'
+      where organization_id = $1 and status = 'succeeded'
+        and id <> (select id from public.subscription_payments
+                    where organization_id = $1 and status = 'succeeded'
+                    order by settled_at desc, id limit 1)`,
+    [ids.orgA],
+  );
+
   const { rows: dernier } = await client.query(
     `select reference, amount from public.subscription_payments
      where organization_id = $1 and status = 'succeeded'

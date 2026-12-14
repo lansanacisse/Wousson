@@ -1103,7 +1103,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String prodBrokenSuffix(int count) {
-    return ', $count cassés';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cassés',
+      one: '1 cassé',
+    );
+    return ', $_temp0';
   }
 
   @override
@@ -1112,8 +1118,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String prodLost(int count) {
-    return '$count perdus';
+  String prodBrokenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cassés',
+      one: '1 cassé',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1209,6 +1221,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get prodOnePerDay =>
       'Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.';
+
+  @override
+  String get prodCollectionDay => 'Jour de la collecte';
+
+  @override
+  String get prodMoveHint =>
+      'La collecte change de jour. La ration d’aliment sortie avec elle la suit.';
 
   @override
   String get prodCorrectionFailedAction =>
@@ -2150,6 +2169,76 @@ class AppLocalizationsFr extends AppLocalizations {
       'En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.';
 
   @override
+  String get invEditRation => 'Modifier la ration';
+
+  @override
+  String invRationIn(String unit) {
+    return 'Ration en $unit';
+  }
+
+  @override
+  String get invRationEditHelper =>
+      'Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.';
+
+  @override
+  String get invRationInvalid =>
+      'Indiquez une ration supérieure à zéro, ou laissez vide.';
+
+  @override
+  String get invRemoveRation => 'Retirer la ration';
+
+  @override
+  String get invRationFailedAction => 'La ration n’a pas pu être enregistrée.';
+
+  @override
+  String get invRationSaved => 'Ration enregistrée.';
+
+  @override
+  String get invRationRemoved => 'Ration retirée.';
+
+  @override
+  String get invNameTaken =>
+      'Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».';
+
+  @override
+  String get invStateArchived => 'Archivés';
+
+  @override
+  String get invArchived => 'Archivé';
+
+  @override
+  String get invArchive => 'Archiver l’article';
+
+  @override
+  String get invRestore => 'Rétablir l’article';
+
+  @override
+  String invArchiveTitle(String name) {
+    return 'Archiver « $name » ?';
+  }
+
+  @override
+  String get invArchiveBody =>
+      'L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.';
+
+  @override
+  String invArchiveRemaining(String quantity) {
+    return 'Il lui reste $quantity en stock.';
+  }
+
+  @override
+  String get invArchivedDone => 'Article archivé.';
+
+  @override
+  String get invRestoredDone => 'Article rétabli.';
+
+  @override
+  String get invArchiveFailedAction => 'L’article n’a pas pu être archivé.';
+
+  @override
+  String get invRestoreFailedAction => 'L’article n’a pas pu être rétabli.';
+
+  @override
   String get invCreate => 'Créer l’article';
 
   @override
@@ -2604,6 +2693,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finWillBeSettled => 'La vente sera entièrement réglée.';
+
+  @override
+  String finPayExceedsDue(String amount) {
+    return 'Le règlement dépasse le reste dû : $amount au plus.';
+  }
+
+  @override
+  String finPaidExceedsTotal(String amount) {
+    return 'Le montant réglé dépasse le total de la vente : $amount au plus.';
+  }
 
   @override
   String finWillRemain(String amount) {
@@ -3392,6 +3491,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String billGraceUntil(String date) {
     return 'La saisie reste ouverte jusqu’au $date. Mettez à jour votre carte pour éviter la suspension.';
   }
+
+  @override
+  String get billInvoiceFailedAction => 'La facture n’a pas pu être ouverte.';
 
   @override
   String get billInvoice => 'Facture';
@@ -5056,7 +5158,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String finUnvaluedFeed(String quantity) {
-    return '$quantity d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.';
+    return '$quantity d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.';
   }
 
   @override

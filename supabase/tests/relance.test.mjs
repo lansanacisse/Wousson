@@ -93,10 +93,13 @@ export async function run(client) {
     );
     expectEqual('il ne lit pas les relances', lu.count, 0);
 
-    const luA = await asUser(client, ids.aOperator2, () =>
-      essai(client, 'select 1 from public.receivable_reminders where contact_id = $1', [id]),
-    );
-    expectEqual('un membre de l’organisation les lit, bloc ou non', luA.count, 2);
+    // ADR-064 : la lecture suit le bloc, comme l'ecriture.
+    const lire = (membre) =>
+      asUser(client, membre, () =>
+        essai(client, 'select 1 from public.receivable_reminders where contact_id = $1', [id]),
+      );
+    expectEqual('un membre du bloc Ventes les lit', (await lire(ids.aOperator)).count, 2);
+    expectEqual('sans ce bloc, il n’en lit aucune', (await lire(ids.aOperator2)).count, 0);
   });
 
   // ===================================================================

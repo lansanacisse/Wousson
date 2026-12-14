@@ -62,9 +62,10 @@ class InventoryRepository {
   Future<List<StockLine>> stock(
     String farmId, {
     InventoryCategory? category,
+    bool activeOnly = true,
   }) async {
     final [itemRows, levelMap] = await Future.wait<Object>([
-      items(farmId, category: category),
+      items(farmId, category: category, activeOnly: activeOnly),
       levels(farmId),
     ]);
 
@@ -121,7 +122,9 @@ class InventoryRepository {
         .order('created_at', ascending: false)
         .limit(limit);
 
-    return rows.map(InventoryMovement.fromRow).toList(growable: false);
+    return _withStatus(
+      rows.map(InventoryMovement.fromRow).toList(growable: false),
+    );
   }
 
   /// L'achat d'ou vient une entree, lu avec elle. Deux cles etrangeres
@@ -195,22 +198,26 @@ class InventoryRepository {
     );
   }
 
+  /// Identifiants par lecture de statut : au-dela, l'adresse de la requete
+  /// depasse ce que le serveur accepte.
+  static const int _statusBatch = 100;
+
   /// Le statut depend des mouvements qui designent chacun : une seconde
   /// lecture, bornee aux identifiants deja lus.
   Future<List<InventoryMovement>> _withStatus(
     List<InventoryMovement> movements,
   ) async {
     if (movements.isEmpty) return movements;
-    final ids = movements.map((m) => m.id).join(',');
 
-    final children = await _client
-        .from('inventory_movements')
-        .select('corrects_movement_id, reverses_movement_id')
-        .or('corrects_movement_id.in.($ids),reverses_movement_id.in.($ids)');
+    final ids = movements.map((m) => m.id).toList(growable: false);
+    final batches = await Future.wait(<Future<List<Map<String, dynamic>>>>[
+      for (var i = 0; i < ids.length; i += _statusBatch)
+        _childrenOf(ids.skip(i).take(_statusBatch).join(',')),
+    ]);
 
     final corrected = <String>{};
     final cancelled = <String>{};
-    for (final row in children) {
+    for (final row in batches.expand((rows) => rows)) {
       if (row['corrects_movement_id'] case final String id) corrected.add(id);
       if (row['reverses_movement_id'] case final String id) cancelled.add(id);
     }
@@ -225,6 +232,11 @@ class InventoryRepository {
           m,
     ];
   }
+
+  Future<List<Map<String, dynamic>>> _childrenOf(String ids) => _client
+      .from('inventory_movements')
+      .select('corrects_movement_id, reverses_movement_id')
+      .or('corrects_movement_id.in.($ids),reverses_movement_id.in.($ids)');
 
   /// Noms des auteurs de mouvements, indexes par identifiant.
   ///
@@ -292,9 +304,6 @@ class InventoryRepository {
 
   /// Fixe, modifie ou retire ([threshold] nul) le seuil d'alerte d'un
   /// article. `inventory_items_update` exige le bloc `inventory`.
-  ///
-  /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
-  /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.
   Future<InventoryItem> updateReorderThreshold(
     String itemId,
     double? threshold,
@@ -302,9 +311,37 @@ class InventoryRepository {
     if (threshold != null && threshold < 0) {
       throw ArgumentError.value(threshold, 'threshold', 'jamais négatif');
     }
+    return _updateItem(itemId, <String, Object?>{
+      'reorder_threshold': threshold,
+    });
+  }
+
+  /// Fixe, modifie ou retire ([ration] nulle) la ration par bete et par
+  /// jour. Elle vaut pour les prochaines collectes : les sorties deja
+  /// ecrites gardent leur quantite.
+  Future<InventoryItem> updateDailyRation(String itemId, double? ration) async {
+    if (ration != null && ration <= 0) {
+      throw ArgumentError.value(ration, 'ration', 'toujours positive');
+    }
+    return _updateItem(itemId, <String, Object?>{
+      'daily_ration_per_hen': ration,
+    });
+  }
+
+  /// Archive ou retablit un article. Archive, il quitte l'inventaire, les
+  /// alertes, les saisies et la ration automatique ; ses mouvements restent.
+  Future<InventoryItem> setItemActive(String itemId, {required bool active}) =>
+      _updateItem(itemId, <String, Object?>{'is_active': active});
+
+  /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
+  /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.
+  Future<InventoryItem> _updateItem(
+    String itemId,
+    Map<String, Object?> values,
+  ) async {
     final updated = await _client
         .from('inventory_items')
-        .update(<String, Object?>{'reorder_threshold': threshold})
+        .update(values)
         .eq('id', itemId)
         .select()
         .single();

@@ -507,6 +507,9 @@ class SaleBalance {
   /// Reste du.
   double get outstanding => totalAmount - paidAmount;
 
+  /// Un reglement de [amount] depasserait-il le reste du ?
+  bool exceededBy(double amount) => overpays(amount, outstanding);
+
   /// Entierement reglee.
   bool get isSettled => outstanding <= 0;
 
@@ -515,6 +518,10 @@ class SaleBalance {
   /// fausserait la relance.
   bool get isPartial => paidAmount > 0 && outstanding > 0;
 }
+
+/// [paid] depasse-t-il [due] ? Au centime pres : une soustraction de
+/// decimaux laisse des restes plus fins que l'argent.
+bool overpays(double paid, double due) => paid - due >= 0.005;
 
 double? _num(Object? value) => switch (value) {
   null => null,

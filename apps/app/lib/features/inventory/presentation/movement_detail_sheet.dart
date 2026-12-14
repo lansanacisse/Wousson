@@ -169,7 +169,7 @@ class MovementDetailSheet extends ConsumerWidget {
                       farmName: farmName,
                     ),
                   ),
-                if (m.purchase != null && access.can(Permissions.financeRead))
+                if (m.purchase != null && access.can(Permissions.expensesRead))
                   WoussonButton.secondary(
                     label: l.stkSeeExpense,
                     onPressed: () {

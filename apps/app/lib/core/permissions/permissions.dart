@@ -96,7 +96,10 @@ abstract final class Permissions {
   static const String inventoryUpdate = 'inventory.update';
 
   // --- Finances ----------------------------------------------------------
-  static const String financeRead = 'finance.read';
+  // L'argent se lit par bloc (ADR-064) : qui ramasse les oeufs ne voit ni
+  // les ventes ni les depenses. `finance.read` les ouvrait a tout membre.
+  static const String salesRead = 'sales.read';
+  static const String expensesRead = 'expenses.read';
 
   // Ventes et depenses se saisissent et se confirment separement : ce sont
   // deux blocs, qu'une ferme confie souvent a deux personnes (ADR-027).
@@ -116,7 +119,8 @@ abstract final class Permissions {
   static const String financeClose = 'finance.close';
 
   // --- Carnet (ADR-049) --------------------------------------------------
-  /// Lire le carnet : il porte des téléphones, il suit la lecture des finances.
+  /// Lire le carnet : il porte des téléphones, il suit la lecture des ventes
+  /// ou celle des dépenses.
   static const String contactsRead = 'contacts.read';
 
   /// Créer ou corriger une fiche, depuis le carnet ou un formulaire.
@@ -136,6 +140,9 @@ abstract final class Permissions {
   static const String reportsRead = 'reports.read';
 
   // --- Abonnement --------------------------------------------------------
+  /// Lire l'abonnement : offre, dates, fournisseur. Le responsable et
+  /// l'equipe. Un gestionnaire sait seulement si la saisie est ouverte, par
+  /// `entry_locked` (ADR-064).
   static const String billingRead = 'billing.read';
   static const String billingManage = 'billing.manage';
 
@@ -190,7 +197,8 @@ abstract final class Permissions {
     inventoryCreate,
     inventoryConsume,
     inventoryUpdate,
-    financeRead,
+    salesRead,
+    expensesRead,
     salesCreate,
     salesApprove,
     expensesCreate,
@@ -301,7 +309,8 @@ abstract final class PermissionMatrix {
     // Sauf la cloture, qui est son geste et le sien seul : arreter un mois
     // rend immuable ce que le gestionnaire y a saisi. Donner le verrou a
     // celui qui ecrit reviendrait a n'en pas avoir (ADR-016).
-    Permissions.financeRead,
+    Permissions.salesRead,
+    Permissions.expensesRead,
     Permissions.financeClose,
 
     // Le carnet se lit avec les finances. Archiver et fusionner touchent
@@ -336,7 +345,8 @@ abstract final class PermissionMatrix {
   /// Permissions du gestionnaire ferme, avant ses blocs.
   ///
   /// IL LIT TOUT CE QUE SA FERME PRODUIT, et ne saisit que ce que ses blocs
-  /// lui ouvrent (ADR-027). Sans bloc, c'est un associe ou un comptable.
+  /// lui ouvrent (ADR-027). L'argent fait exception : ventes et depenses ne
+  /// se lisent qu'avec leur bloc (ADR-064).
   ///
   /// Ce qu'il n'a jamais releve de la DECISION : la structure de
   /// l'organisation, la cloture d'un mois. Ce sont les gestes du
@@ -348,10 +358,7 @@ abstract final class PermissionMatrix {
     Permissions.livestockRead,
     Permissions.productionRead,
     Permissions.inventoryRead,
-    Permissions.financeRead,
-    Permissions.contactsRead,
     Permissions.dashboardRead,
-    Permissions.billingRead,
     Permissions.profileRead,
     Permissions.profileDelete,
   };
@@ -378,12 +385,16 @@ abstract final class PermissionMatrix {
       Permissions.inventoryUpdate,
     },
     MemberDuty.sales: <String>{
+      Permissions.salesRead,
+      Permissions.contactsRead,
       Permissions.salesCreate,
       Permissions.salesApprove,
       Permissions.contactsWrite,
       Permissions.receivablesRemind,
     },
     MemberDuty.expenses: <String>{
+      Permissions.expensesRead,
+      Permissions.contactsRead,
       Permissions.expensesCreate,
       Permissions.expensesApprove,
       Permissions.contactsWrite,

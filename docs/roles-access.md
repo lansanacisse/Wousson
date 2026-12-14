@@ -95,7 +95,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Exporter écritures, bilan, relevé (ADR-051) | non | **oui** | non |
 | Marges, rapports | support | **oui** | non |
 | Clôture mensuelle | non | **oui** | non |
-| Abonnement | oui | consultation | consultation |
+| Abonnement | oui | consultation | non, seulement si la saisie est ouverte (#63) |
 
 `support` signifie intervention dans le cadre des fonctions d'administration et de support prévues, jamais un accès illimité non audité.
 
@@ -115,8 +115,16 @@ le responsable attribue à chaque membre, lui compris :
 Dans le tableau ci-dessus, « gestionnaire » désigne un membre qui porte les
 quatre blocs, ce qu'est tout gestionnaire après la migration. Le rôle garde
 la lecture et la décision : gérer les membres et leurs blocs, clôturer un
-mois, l'abonnement et les réglages restent au responsable. Les blocs portent
-sur l'écriture seulement : tout membre actif lit les données de ses fermes.
+mois, l'abonnement et les réglages restent au responsable.
+
+Depuis l'[ADR-064](architecture/ADR-064-la-lecture-de-l-argent-suit-les-blocs.md),
+la lecture de l'argent suit aussi les blocs. Le responsable lit tout par son
+rôle ; un autre membre lit les ventes, encaissements et relances avec le bloc
+Ventes, les dépenses et leurs justificatifs avec le bloc Dépenses, le carnet
+avec l'un des deux, la marge avec les deux. Collecte, cheptel et stocks
+restent lisibles par tout membre actif. L'abonnement ne se lit que par le
+responsable ; les autres membres savent seulement si la saisie est ouverte
+(`entry_locked`, #63).
 
 Une exception : effacer une collecte ou une mortalité, mois ouvert, reste aussi
 au responsable par son rôle. Il ne saisit pas, mais il nettoie ce qu'un membre

@@ -20,8 +20,10 @@ export async function run(client) {
   group('Prix publies sur le site (ADR-023)');
 
   const source = readFileSync(SITE, 'utf8');
-  const bloc = source.match(/export const PRICE = \{([\s\S]*?)\}/)?.[1] ?? '';
-  const champ = (nom) => bloc.match(new RegExp(`${nom}:\\s*'([^']*)'`))?.[1];
+  const bloc = source.match(/export const PRICE = \{([\s\S]*?)\} as const/)?.[1] ?? '';
+  // Un montant, ecrit a la facon de chaque langue : « 22 € » et « €22 ».
+  const euros = bloc.match(/eur:\s*\{([^}]*)\}/)?.[1] ?? '';
+  const prixEn = (langue) => euros.match(new RegExp(`${langue}:\\s*'([^']*)'`))?.[1] ?? '';
   const essai = Number(bloc.match(/trialDays:\s*(\d+)/)?.[1]);
 
   const { rows } = await client.query(
@@ -36,6 +38,7 @@ export async function run(client) {
 
   // Le site ne publie que l'euro : le prix en francs guineens reste en
   // base pour le reglement, pas sur la page.
-  expectEqual('le prix en euros est celui de la base', chiffres(champ('eur') ?? ''), prix.EUR);
+  expectEqual('le prix en euros est celui de la base', chiffres(prixEn('fr')), prix.EUR);
+  expectEqual('et la page anglaise annonce le meme', chiffres(prixEn('en')), prix.EUR);
   expectEqual('la duree d essai est celle du plan', essai, rows[0]?.trial_days);
 }

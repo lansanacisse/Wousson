@@ -237,7 +237,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     permission: Permissions.inventoryCreate,
     builder: InventoryScreen.new,
   ),
-  // `finance.read` et non `finance.create` : ces deux ecrans sont
+  // `sales.read` et non `sales.create` : ces deux ecrans sont
   // l'historique detaille derriere les indicateurs Ventes et Depenses du
   // responsable, qui n'ecrit pas.
   //
@@ -246,7 +246,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // `finance.create` : le responsable voit la liste, le gestionnaire voit
   // la liste et le bouton. Un seul ecran, deux droits.
   //
-  // Les entrees de la barre laterale portent aussi `finance.read` : le
+  // Les entrees de la barre laterale portent aussi la lecture : le
   // responsable y lit ses ventes et ses depenses, comme sur telephone
   // depuis son onglet Argent et son accueil (ADR-032).
   //
@@ -256,13 +256,13 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ShellRouteSpec(
     path: '/sales',
     title: NavLabel.sales,
-    permission: Permissions.financeRead,
+    permission: Permissions.salesRead,
     builder: SalesScreen.new,
   ),
   ShellRouteSpec(
     path: '/expenses',
     title: NavLabel.expenses,
-    permission: Permissions.financeRead,
+    permission: Permissions.expensesRead,
     builder: ExpensesScreen.new,
   ),
 
@@ -317,7 +317,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ShellRouteSpec(
     path: '/receivables',
     title: NavLabel.receivables,
-    permission: Permissions.financeRead,
+    permission: Permissions.salesRead,
     builder: ReceivablesScreen.new,
   ),
   ShellRouteSpec(

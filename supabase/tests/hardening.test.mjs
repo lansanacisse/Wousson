@@ -96,6 +96,8 @@ export async function run(client) {
   const attendues = [
     'attachment_path_in_use',
     'can_read_attachment_entry',
+    'can_read_expenses',
+    'can_read_sales',
     'can_write_expense_attachment',
     'feed_outflow_value',
     'has_duty',
@@ -112,7 +114,7 @@ export async function run(client) {
   ];
 
   expectEqual(
-    'quinze fonctions app restent executables, pas une de plus',
+    'dix-sept fonctions app restent executables, pas une de plus',
     ouvertes.rows.map((r) => r.proname).join(','),
     attendues.join(','),
   );
@@ -125,6 +127,23 @@ export async function run(client) {
     join pg_namespace nsp on nsp.oid = p.pronamespace
     where nsp.nspname = 'app' and p.proacl is null`);
   expectEqual('aucune fonction app sans ACL explicite', implicites.rows[0].n, 0);
+
+  // SANS COMPTE, RIEN NE S'APPELLE (#65 a #76). PostgreSQL donne EXECUTE a
+  // PUBLIC a la creation : une fonction nouvelle l'a sauf revocation. Deux
+  // exceptions : les versions des textes legaux, lues avant l'inscription,
+  // et le declencheur d'evenement de Supabase.
+  const anonymes = await client.query(`
+    select p.proname from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.prorettype not in ('event_trigger'::regtype, 'trigger'::regtype)
+      and has_function_privilege('anon', p.oid, 'execute')
+    order by 1`);
+  expectEqual(
+    'un visiteur n appelle qu une fonction publique',
+    anonymes.rows.map((r) => r.proname).join(','),
+    'legal_versions_in_force',
+  );
 
   // Les deux fonctions relevees par l'audit ne repondent plus.
   await asUser(client, ids.aOperator2, async () => {

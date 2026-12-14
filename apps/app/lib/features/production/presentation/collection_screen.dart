@@ -187,7 +187,7 @@ class _RecentCollections extends ConsumerWidget {
                       // donc a part, jamais deduit du total en silence.
                       if (collection.broken > 0)
                         Text(
-                          context.l10n.prodLost(collection.broken),
+                          context.l10n.prodBrokenCount(collection.broken),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: WoussonColors.redAccent,
                           ),

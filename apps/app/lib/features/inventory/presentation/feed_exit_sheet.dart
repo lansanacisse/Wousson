@@ -413,16 +413,19 @@ class _AvailableStock extends StatelessWidget {
                     : WoussonColors.bluePrimary,
               ),
             ),
-            const SizedBox(width: WoussonSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
-              child: Text(
-                stockUnitLabel(current.item.unit, context.l10n),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.textMuted,
+            // « Aucune entrée kg » ne veut rien dire.
+            if (quantity != null) ...<Widget>[
+              const SizedBox(width: WoussonSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
+                child: Text(
+                  stockUnitLabel(current.item.unit, context.l10n),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: WoussonColors.textMuted,
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
         if (low) ...<Widget>[

@@ -422,4 +422,16 @@ export const paddleProvider: PaymentProvider = {
     if (!url) throw new Error('Paddle n’a pas rendu de lien de portail');
     return url;
   },
+
+  async paymentInvoiceUrl(providerPaymentId: string): Promise<string | null> {
+    // Le lien expire au bout d'une heure : le stocker à l'encaissement
+    // donnerait une facture morte.
+    try {
+      const facture = await paddle(`/transactions/${encodeURIComponent(providerPaymentId)}/invoice`);
+      return texte(facture.url);
+    } catch (error) {
+      if (error instanceof IntrouvableChezPaddle) return null;
+      throw error;
+    }
+  },
 };

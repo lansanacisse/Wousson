@@ -227,7 +227,7 @@ class ProductionCostMetrics {
         rearingCost: _double(row['rearing_cost']) ?? 0,
         totalEggs: _int(row['total_eggs']),
         traysProduced: _double(row['trays_produced']) ?? 0,
-        costPerTray: _double(row['cost_per_tray']),
+        costPerTray: _knownCost(row),
         feedPurchases: _double(row['feed_purchases']) ?? 0,
         feedCost: _double(row['feed_cost']) ?? 0,
         otherCosts: _double(row['other_costs']) ?? 0,
@@ -236,6 +236,13 @@ class ProductionCostMetrics {
         sales: _double(row['sales']) ?? 0,
         operatingMargin: _double(row['operating_margin']) ?? 0,
       );
+
+  /// Des oeufs et aucun cout saisi : le serveur divise zero, et l'ecran
+  /// annoncait une alveole gratuite. Le cout n'est pas nul, il est inconnu.
+  static double? _knownCost(Map<String, dynamic> row) =>
+      (_double(row['production_cost']) ?? 0) == 0
+      ? null
+      : _double(row['cost_per_tray']);
 
   final PeriodBounds period;
   final String currency;
@@ -275,8 +282,8 @@ class ProductionCostMetrics {
 
   /// Depenses pondeuses et communes, par alveole.
   ///
-  /// Null, et non zero, quand rien n'a ete produit : un cout par alveole
-  /// de zero laisserait croire a une production gratuite.
+  /// Null, et non zero, quand rien n'a ete produit ou qu'aucun cout n'est
+  /// saisi : zero laisserait croire a une production gratuite.
   final double? costPerTray;
 }
 

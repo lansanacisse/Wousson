@@ -202,7 +202,7 @@ abstract final class NavigationLayouts {
       // une barre d'aplats se lisait comme un onglet inactif.
       icon: Icons.account_balance_wallet,
       selectedIcon: Icons.account_balance_wallet,
-      permission: Permissions.financeRead,
+      permission: Permissions.salesRead,
       sections: <String>['/sales', '/expenses', '/receivables', '/margins'],
     ),
     _account,

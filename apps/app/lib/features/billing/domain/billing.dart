@@ -181,7 +181,7 @@ class SubscriptionPayment {
     this.checkoutUrl,
     this.settledAt,
     this.failureReason,
-    this.invoiceUrl,
+    this.providerPaymentId,
   });
 
   factory SubscriptionPayment.fromRow(Map<String, dynamic> row) {
@@ -202,8 +202,7 @@ class SubscriptionPayment {
           ? null
           : DateTime.parse(row['settled_at'] as String),
       failureReason: row['failure_reason'] as String?,
-      invoiceUrl:
-          (row['metadata'] as Map<String, dynamic>?)?['invoice_url'] as String?,
+      providerPaymentId: row['provider_payment_id'] as String?,
     );
   }
 
@@ -229,8 +228,13 @@ class SubscriptionPayment {
   final DateTime? settledAt;
   final String? failureReason;
 
-  /// Facture du fournisseur, quand il en emet une.
-  final String? invoiceUrl;
+  /// Le paiement chez le fournisseur. Nul : regle hors de tout fournisseur.
+  final String? providerPaymentId;
+
+  /// Encaisse, ou encaisse puis rembourse : le fournisseur tient sa facture.
+  bool get hasInvoice =>
+      providerPaymentId != null &&
+      (status == PaymentStatus.succeeded || status == PaymentStatus.refunded);
 
   bool get isExpired => expiresAt.isBefore(DateTime.now());
 
@@ -342,6 +346,10 @@ class SubscriptionState {
     this.managedByProvider = false,
     this.exempt = false,
   });
+
+  /// Ce qu'un gestionnaire sait de l'abonnement : la saisie est suspendue.
+  /// Ni l'offre, ni les dates, ni la raison (ADR-064).
+  const SubscriptionState.entryLocked() : this(status: 'expired');
 
   /// Acces offert par l'equipe Wousson : le serveur dit que rien ne
   /// restreint cette organisation, quelle que soit sa ligne d'abonnement.

@@ -96,7 +96,7 @@ void main() {
 
       final access = AccessControl(AccessScope.fromContext(context));
       expect(access.can(Permissions.usersManage), isTrue);
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
       expect(access.can(Permissions.auditRead), isTrue);
     });
 
@@ -111,7 +111,7 @@ void main() {
       expect(context.farmIds, hasLength(1));
 
       final access = AccessControl(AccessScope.fromContext(context));
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
       expect(access.can(Permissions.usersManage), isFalse);
       expect(access.can(Permissions.invitationsRead), isFalse);
     });
@@ -132,7 +132,7 @@ void main() {
       expect(access.can(Permissions.productionCreate), isTrue);
       expect(access.can(Permissions.livestockMortalityCreate), isTrue);
       expect(access.can(Permissions.inventoryConsume), isTrue);
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
       expect(access.can(Permissions.usersManage), isFalse);
       expect(access.can(Permissions.financeClose), isFalse);
     });

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
@@ -34,6 +35,7 @@ void main() {
     InventoryCategory category = InventoryCategory.feed,
     String unit = 'kg',
     double? threshold,
+    double? ration,
   }) => InventoryItem(
     id: id,
     organizationId: 'org',
@@ -42,6 +44,7 @@ void main() {
     category: category,
     unit: unit,
     reorderThreshold: threshold,
+    dailyRationPerHen: ration,
   );
 
   StockLine line(InventoryItem i, double? quantity) => StockLine(
@@ -754,6 +757,183 @@ void main() {
     });
   });
 
+  testWidgets('sur petit écran, « Aucune entrée » se lit en entier', (
+    tester,
+  ) async {
+    await pumpAt(
+      tester,
+      const Size(419, 900),
+      stock: <StockLine>[line(son, null), line(mais, 50)],
+    );
+    await tester.tap(find.text('Son de ble').first);
+    await tester.pumpAndSettle();
+
+    final figure = find.descendant(
+      of: find.byType(FittedBox),
+      matching: find.text('Aucune entrée', findRichText: true),
+    );
+    expect(figure, findsOneWidget);
+    final text = tester.renderObject<RenderParagraph>(
+      find
+              .descendant(of: figure, matching: find.byType(RichText))
+              .evaluate()
+              .isEmpty
+          ? figure
+          : find.descendant(of: figure, matching: find.byType(RichText)),
+    );
+    expect(text.didExceedMaxLines, isFalse);
+    expect(tester.getRect(figure).right, lessThan(419 / 2));
+  });
+
+  group('La ration se règle depuis la fiche', () {
+    final ponte = item('i-4', 'Ponte', ration: 0.045);
+
+    Future<FakeInventoryRepository> open(
+      WidgetTester tester,
+      InventoryItem chosen,
+    ) async {
+      final repository = await pumpAt(
+        tester,
+        const Size(1400, 900),
+        stock: <StockLine>[line(ponte, 100), line(son, 50), line(eau, 10)],
+      );
+      await tester.tap(find.text(chosen.name).first);
+      await tester.pumpAndSettle();
+      return repository;
+    }
+
+    Future<void> edit(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Modifier la ration'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modifier la ration'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('modifier la ration l’enregistre et la montre entière', (
+      tester,
+    ) async {
+      final repository = await open(tester, ponte);
+      // Trois décimales : arrondie à 0,05, la ration affichée serait fausse.
+      expect(find.text('0,045 kg'), findsOneWidget);
+
+      await edit(tester);
+      await tester.enterText(find.widgetWithText(TextField, '0,045'), '0,12');
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.rations, <(String, double?)>[('i-4', 0.12)]);
+      expect(find.text('Ration enregistrée.'), findsOneWidget);
+      expect(find.text('0,12 kg'), findsOneWidget);
+    });
+
+    testWidgets('un aliment créé sans ration en reçoit une', (tester) async {
+      final repository = await open(tester, son);
+      await edit(tester);
+
+      expect(find.text('Retirer la ration'), findsNothing);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(TextField),
+        ),
+        '0,1',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.rations, <(String, double?)>[('i-1', 0.1)]);
+    });
+
+    testWidgets('une ration nulle est refusée avant l’envoi', (tester) async {
+      final repository = await open(tester, ponte);
+      await edit(tester);
+      await tester.enterText(find.widgetWithText(TextField, '0,045'), '0');
+      await tester.pump();
+
+      expect(
+        find.text('Indiquez une ration supérieure à zéro, ou laissez vide.'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Enregistrer'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(repository.rations, isEmpty);
+    });
+
+    testWidgets('un article qui n’est pas un aliment n’a pas de ration', (
+      tester,
+    ) async {
+      await open(tester, eau);
+      expect(find.text('Modifier la ration'), findsNothing);
+    });
+  });
+
+  group('Un article s’archive', () {
+    testWidgets('il quitte l’inventaire, se retrouve et se rétablit', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(1400, 900));
+      expect(find.text('Archivés'), findsNothing);
+
+      await tester.tap(find.text('Eau').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Archiver l’article'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archiver l’article'));
+      await tester.pumpAndSettle();
+
+      // Le stock restant se dit avant de confirmer.
+      expect(
+        find.textContaining('Il lui reste 120 litres en stock.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Archiver l’article'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Article archivé.'), findsOneWidget);
+      // Reste le seul nom du panneau ; plus aucune saisie possible.
+      expect(find.text('Eau'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Entrée'), findsNothing);
+      expect(find.text('Affichage de 1 à 2 sur 2 articles'), findsOneWidget);
+
+      // « Tous » : le filtre d'etat, et le sens de l'historique apres lui.
+      await tester.ensureVisible(find.text('Tous').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tous').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivés').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Eau'), findsNWidgets(2));
+      expect(find.text('Son de ble'), findsNothing);
+
+      await tester.ensureVisible(find.text('Rétablir l’article'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rétablir l’article'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Entrée'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('l’historique garde le nom d’un article archivé', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        const Size(1400, 900),
+        stock: <StockLine>[line(archive(son), 10), line(eau, 120)],
+        movements: <InventoryMovement>[movement],
+      );
+      expect(find.text('Son de ble'), findsOneWidget);
+      expect(find.text('−50 kg'), findsOneWidget);
+      expect(find.text('Inconnu'), findsNothing);
+    });
+  });
+
   testWidgets('le responsable lit les stocks sans pouvoir les ecrire', (
     tester,
   ) async {
@@ -776,6 +956,19 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsNothing);
   });
 }
+
+InventoryItem archive(InventoryItem item, {bool active = false}) =>
+    InventoryItem(
+      id: item.id,
+      organizationId: item.organizationId,
+      farmId: item.farmId,
+      name: item.name,
+      category: item.category,
+      unit: item.unit,
+      reorderThreshold: item.reorderThreshold,
+      dailyRationPerHen: item.dailyRationPerHen,
+      isActive: active,
+    );
 
 /// Ferme courante figee : l'ecran est garde par `CurrentFarmGuard`.
 class StubCurrentFarm extends CurrentFarm {
@@ -802,6 +995,9 @@ class FakeInventoryRepository implements InventoryRepository {
   /// Les seuils demandes, dans l'ordre : (article, seuil).
   final List<(String, double?)> thresholds = <(String, double?)>[];
 
+  /// Les rations demandees, dans l'ordre : (article, ration).
+  final List<(String, double?)> rations = <(String, double?)>[];
+
   /// Vrai : l'ecriture du seuil echoue comme sur un reseau coupe.
   bool offline = false;
 
@@ -812,6 +1008,38 @@ class FakeInventoryRepository implements InventoryRepository {
   ) async {
     if (offline) throw Exception('SocketException: Failed host lookup');
     thresholds.add((itemId, threshold));
+    return _replace(itemId, (item) => (threshold, item.dailyRationPerHen));
+  }
+
+  @override
+  Future<InventoryItem> updateDailyRation(String itemId, double? ration) async {
+    rations.add((itemId, ration));
+    return _replace(itemId, (item) => (item.reorderThreshold, ration));
+  }
+
+  @override
+  Future<InventoryItem> setItemActive(
+    String itemId, {
+    required bool active,
+  }) async {
+    stockLines = <StockLine>[
+      for (final line in stockLines)
+        if (line.item.id != itemId)
+          line
+        else
+          StockLine(
+            item: archive(line.item, active: active),
+            level: line.level,
+          ),
+    ];
+    return stockLines.firstWhere((line) => line.item.id == itemId).item;
+  }
+
+  /// Rejoue l'article avec un autre couple (seuil, ration).
+  InventoryItem _replace(
+    String itemId,
+    (double?, double?) Function(InventoryItem) settings,
+  ) {
     stockLines = <StockLine>[
       for (final line in stockLines)
         if (line.item.id != itemId)
@@ -825,7 +1053,8 @@ class FakeInventoryRepository implements InventoryRepository {
               name: line.item.name,
               category: line.item.category,
               unit: line.item.unit,
-              reorderThreshold: threshold,
+              reorderThreshold: settings(line.item).$1,
+              dailyRationPerHen: settings(line.item).$2,
             ),
             level: line.level,
           ),
@@ -837,8 +1066,10 @@ class FakeInventoryRepository implements InventoryRepository {
   Future<List<StockLine>> stock(
     String farmId, {
     InventoryCategory? category,
+    bool activeOnly = true,
   }) async => stockLines
       .where((line) => category == null || line.item.category == category)
+      .where((line) => !activeOnly || line.item.isActive)
       .toList(growable: false);
 
   @override

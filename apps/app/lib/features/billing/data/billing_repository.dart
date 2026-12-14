@@ -50,6 +50,10 @@ abstract interface class BillingRepository {
 
   /// Adresse du portail du fournisseur : carte, factures, resiliation.
   Future<Uri> portalUrl();
+
+  /// Adresse de la facture d'un reglement. Elle expire vite : on la demande
+  /// au moment de l'ouvrir, jamais a l'avance.
+  Future<Uri> invoiceUrl(String paymentId);
 }
 
 class SupabaseBillingRepository implements BillingRepository {
@@ -98,7 +102,13 @@ class SupabaseBillingRepository implements BillingRepository {
         )
         .maybeSingle();
 
-    final state = row == null ? null : SubscriptionState.fromRow(row);
+    // Aucune ligne : pas d'abonnement, ou un gestionnaire qui n'a pas a le
+    // lire (ADR-064). Le serveur lui dit seulement si la saisie est fermee.
+    if (row == null) {
+      final locked = await _client.rpc<bool>('entry_locked');
+      return locked == true ? const SubscriptionState.entryLocked() : null;
+    }
+    final state = SubscriptionState.fromRow(row);
 
     // L'ACCES OFFERT SE LIT DU SERVEUR, jamais d'une date recalculee ici.
     final exempt = await _client.rpc<bool>('organization_billing_exempt');
@@ -175,8 +185,17 @@ class SupabaseBillingRepository implements BillingRepository {
   }
 
   @override
-  Future<Uri> portalUrl() async {
-    final response = await _client.functions.invoke('billing-portal');
+  Future<Uri> portalUrl() => _billingLink();
+
+  @override
+  Future<Uri> invoiceUrl(String paymentId) =>
+      _billingLink(<String, Object?>{'payment_id': paymentId});
+
+  Future<Uri> _billingLink([Map<String, Object?>? body]) async {
+    final response = await _client.functions.invoke(
+      'billing-portal',
+      body: body,
+    );
     final data = response.data;
     final url = data is Map ? data['url'] : null;
     if (response.status >= 400 || url is! String) {

@@ -261,11 +261,12 @@ class _BodyState extends ConsumerState<_Body> {
             onDismiss: () => setState(() => _error = null),
           ),
         ],
-        if (_c.isCustomer) ...<Widget>[
+        // « Reste dû : 0 » serait faux pour qui ne lit pas les ventes.
+        if (_c.isCustomer && access.can(Permissions.salesRead)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           _CustomerSection(contactId: _c.id),
         ],
-        if (_c.isSupplier) ...<Widget>[
+        if (_c.isSupplier && access.can(Permissions.expensesRead)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           _SupplierSection(contactId: _c.id),
         ],

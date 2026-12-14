@@ -575,7 +575,7 @@
       }
     }
   },
-  "prodBrokenSuffix": ", {count} cassés",
+  "prodBrokenSuffix": ", {count, plural, =1{1 cassé} other{{count} cassés}}",
   "@prodBrokenSuffix": {
     "placeholders": {
       "count": {
@@ -591,8 +591,8 @@
       }
     }
   },
-  "prodLost": "{count} perdus",
-  "@prodLost": {
+  "prodBrokenCount": "{count, plural, =1{1 cassé} other{{count} cassés}}",
+  "@prodBrokenCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -669,6 +669,8 @@
   "prodMonthClosedMessage": "Ce mois a été arrêté par votre responsable : plus aucune collecte n’y entre. Choisissez une autre date, ou signalez-lui l’oubli.",
   "prodAlreadyTitle": "Collecte déjà enregistrée",
   "prodOnePerDay": "Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.",
+  "prodCollectionDay": "Jour de la collecte",
+  "prodMoveHint": "La collecte change de jour. La ration d’aliment sortie avec elle la suit.",
   "prodCorrectionFailedAction": "La correction n’a pas pu être enregistrée.",
   "prodCorrectTitle": "Corriger la collecte du {date}",
   "@prodCorrectTitle": {
@@ -1250,6 +1252,47 @@
     }
   },
   "invRationHelper": "En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.",
+  "invEditRation": "Modifier la ration",
+  "invRationIn": "Ration en {unit}",
+  "@invRationIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invRationEditHelper": "Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.",
+  "invRationInvalid": "Indiquez une ration supérieure à zéro, ou laissez vide.",
+  "invRemoveRation": "Retirer la ration",
+  "invRationFailedAction": "La ration n’a pas pu être enregistrée.",
+  "invRationSaved": "Ration enregistrée.",
+  "invRationRemoved": "Ration retirée.",
+  "invNameTaken": "Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».",
+  "invStateArchived": "Archivés",
+  "invArchived": "Archivé",
+  "invArchive": "Archiver l’article",
+  "invRestore": "Rétablir l’article",
+  "invArchiveTitle": "Archiver « {name} » ?",
+  "@invArchiveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invArchiveBody": "L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.",
+  "invArchiveRemaining": "Il lui reste {quantity} en stock.",
+  "@invArchiveRemaining": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "invArchivedDone": "Article archivé.",
+  "invRestoredDone": "Article rétabli.",
+  "invArchiveFailedAction": "L’article n’a pas pu être archivé.",
+  "invRestoreFailedAction": "L’article n’a pas pu être rétabli.",
   "invCreate": "Créer l’article",
   "invReverseTooltip": "Annuler ce mouvement",
   "finStatusDraft": "Brouillon",
@@ -1512,6 +1555,22 @@
   "finReferenceHelper": "Numéro de transaction mobile money, bordereau. C’est ce qui permet de retrouver un règlement contesté.",
   "finPaymentDate": "Date du règlement",
   "finWillBeSettled": "La vente sera entièrement réglée.",
+  "finPayExceedsDue": "Le règlement dépasse le reste dû : {amount} au plus.",
+  "@finPayExceedsDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaidExceedsTotal": "Le montant réglé dépasse le total de la vente : {amount} au plus.",
+  "@finPaidExceedsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "finWillRemain": "Il restera {amount}.",
   "@finWillRemain": {
     "placeholders": {
@@ -1978,6 +2037,7 @@
       }
     }
   },
+  "billInvoiceFailedAction": "La facture n’a pas pu être ouverte.",
   "billInvoice": "Facture",
   "billTrialUntil": "Essai jusqu’au {date}",
   "@billTrialUntil": {
@@ -2949,7 +3009,7 @@
   "finCharges": "Charges",
   "finExpensesPaid": "Dépenses payées, achats d’aliment compris",
   "finFeedPurchasesInStock": "Dont achats d’aliment entrés en stock",
-  "finUnvaluedFeed": "{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.",
+  "finUnvaluedFeed": "{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Enregistrez un achat d’aliment avec son prix : ces sorties le prendront.",
   "@finUnvaluedFeed": {
     "placeholders": {
       "quantity": {

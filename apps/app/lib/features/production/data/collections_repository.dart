@@ -168,8 +168,12 @@ class CollectionsRepository {
   /// Corrige une collecte deja enregistree.
   ///
   /// CORRIGER, PAS SUPPRIMER. 14 alveoles comptees au lieu de 15 : on
-  /// reprend le chiffre. La ligne reste, avec son `operation_id`, sa date
-  /// et son auteur ; seules les quantites bougent.
+  /// reprend le chiffre. La ligne reste, avec son `operation_id` et son
+  /// auteur ; les quantites bougent, et la date si [day] est donne.
+  ///
+  /// UN JOUR DEJA PRIS EST REFUSE par `egg_collections_one_per_day` :
+  /// [CollectionAlreadyRecorded], comme a la saisie. La ration d'aliment
+  /// suit la collecte a sa nouvelle date, cote serveur.
   ///
   /// C'est `production.update`, accordee au SEUL gestionnaire : ce role
   /// compte, ce role corrige. Le responsable qui reprendrait la saisie
@@ -181,6 +185,7 @@ class CollectionsRepository {
     required int trays,
     required int units,
     required int broken,
+    DateTime? day,
     String? notes,
   }) async {
     if (trays == 0 && units == 0) {
@@ -198,19 +203,31 @@ class CollectionsRepository {
       );
     }
 
-    final updated = await _client
-        .from('egg_collections')
-        .update(<String, Object?>{
-          'trays': trays,
-          'units': units,
-          'broken': broken,
-          'notes': ?notes,
-        })
-        .eq('id', collection.id)
-        .select()
-        .single();
+    final date = day == null ? null : productionDay(day);
 
-    return EggCollection.fromRow(updated);
+    try {
+      final updated = await _client
+          .from('egg_collections')
+          .update(<String, Object?>{
+            'trays': trays,
+            'units': units,
+            'broken': broken,
+            if (date != null) 'collection_date': asDate(date),
+            'notes': ?notes,
+          })
+          .eq('id', collection.id)
+          .select()
+          .single();
+
+      return EggCollection.fromRow(updated);
+    } on supabase.PostgrestException catch (error) {
+      if (date != null && error.code == '23505') {
+        throw CollectionAlreadyRecorded(
+          await collectionOn(collection.farmId, date),
+        );
+      }
+      rethrow;
+    }
   }
 
   /// Efface une collecte qui n'aurait pas du exister (ADR-028).

@@ -48,7 +48,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
             <h2 className="text-2xl font-bold">{t.monthlyName}</h2>
             <p className="mt-4">
               <span className="inline-block animate-pop text-4xl font-bold tracking-tight [animation-delay:150ms]">
-                {PRICE.eur}
+                {PRICE.eur[locale]}
               </span>{' '}
               <span className="text-blue-primary/80">{t.perMonth}</span>
             </p>

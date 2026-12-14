@@ -22,9 +22,9 @@ import 'finance_providers.dart';
 
 /// Encaissement d'un reglement sur une vente.
 ///
-/// LE MONTANT N'EST PAS PLAFONNE AU RESTE DU. Un client peut payer d'avance,
-/// ou arrondir a la hausse. Refuser le trop-percu obligerait a mentir sur ce
-/// qui est reellement entre en caisse, et la caisse, elle, ne ment pas.
+/// UN REGLEMENT NE DEPASSE PAS LE RESTE DU : `payments_within_sale_total`
+/// le refuse. Le champ le dit pendant la frappe, au lieu d'annoncer une
+/// vente soldee puis d'echouer a l'envoi.
 ///
 /// LA DEVISE EST CELLE DE LA VENTE, et PostgreSQL le verrouille par une cle
 /// etrangere : un reglement en euros sur une vente en francs guineens est
@@ -128,6 +128,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
     final currency = widget.sale.currency;
     final remaining = widget.balance.outstanding - _amount;
     final settled = widget.balance.isSettled;
+    final tooMuch = widget.balance.exceededBy(_amount);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -195,6 +196,11 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 controller: _amountController,
                 decimal: true,
                 enabled: !_submitting,
+                errorText: tooMuch
+                    ? context.l10n.finPayExceedsDue(
+                        formatAmount(widget.balance.outstanding, currency),
+                      )
+                    : null,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: WoussonSpacing.md),
@@ -230,7 +236,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 onPicked: (d) => setState(() => _paidOn = d),
               ),
 
-              if (_amount > 0) ...<Widget>[
+              if (_amount > 0 && !tooMuch) ...<Widget>[
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   remaining <= 0
@@ -261,7 +267,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 icon: Icons.check,
                 expanded: true,
                 loading: _submitting,
-                onPressed: _submitting || _amount <= 0 ? null : _submit,
+                onPressed: _submitting || _amount <= 0 || tooMuch
+                    ? null
+                    : _submit,
               ),
             ],
           ],
