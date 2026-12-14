@@ -6079,6 +6079,12 @@ abstract class AppLocalizations {
   /// **'La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.'**
   String billGraceUntil(String date);
 
+  /// No description provided for @billInvoiceFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La facture n’a pas pu être ouverte.'**
+  String get billInvoiceFailedAction;
+
   /// No description provided for @billInvoice.
   ///
   /// In fr, this message translates to:

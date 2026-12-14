@@ -452,6 +452,20 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'Session expired. Sign in again.',
   ),
   ServerMessage('Session requise.', 'Session required.'),
+  ServerMessage('Règlement inconnu.', 'Unknown payment.'),
+  ServerMessage('Règlement introuvable.', 'Payment not found.'),
+  ServerMessage(
+    'Ce règlement n’a pas de facture.',
+    'This payment has no invoice.',
+  ),
+  ServerMessage(
+    'La facture n’a pas pu être lue.',
+    'The invoice could not be read.',
+  ),
+  ServerMessage(
+    'La facture n’a pas pu être ouverte. Réessayez dans un instant.',
+    'The invoice could not be opened. Try again in a moment.',
+  ),
   ServerMessage(
     'Trop de demandes en peu de temps. Reessayez dans une heure.',
     'Too many requests in a short time. Try again in an hour.',

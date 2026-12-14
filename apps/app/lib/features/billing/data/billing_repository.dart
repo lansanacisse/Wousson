@@ -50,6 +50,10 @@ abstract interface class BillingRepository {
 
   /// Adresse du portail du fournisseur : carte, factures, resiliation.
   Future<Uri> portalUrl();
+
+  /// Adresse de la facture d'un reglement. Elle expire vite : on la demande
+  /// au moment de l'ouvrir, jamais a l'avance.
+  Future<Uri> invoiceUrl(String paymentId);
 }
 
 class SupabaseBillingRepository implements BillingRepository {
@@ -175,8 +179,17 @@ class SupabaseBillingRepository implements BillingRepository {
   }
 
   @override
-  Future<Uri> portalUrl() async {
-    final response = await _client.functions.invoke('billing-portal');
+  Future<Uri> portalUrl() => _billingLink();
+
+  @override
+  Future<Uri> invoiceUrl(String paymentId) =>
+      _billingLink(<String, Object?>{'payment_id': paymentId});
+
+  Future<Uri> _billingLink([Map<String, Object?>? body]) async {
+    final response = await _client.functions.invoke(
+      'billing-portal',
+      body: body,
+    );
     final data = response.data;
     final url = data is Map ? data['url'] : null;
     if (response.status >= 400 || url is! String) {

@@ -196,7 +196,9 @@ désactivé en base et `year` est refusé au checkout.
   Sans accès : lecture seule, consultation et export possibles, rien de
   supprimé. L'application et `whatsapp-webhook` passent par la même garde.
 * **Portail** : `billing-portal` renvoie le portail client Paddle (carte,
-  résiliation, factures).
+  résiliation, factures). Avec `payment_id`, elle renvoie la facture de ce
+  règlement : le lien de Paddle expire en une heure, il se demande au moment
+  de l'ouvrir et ne s'enregistre jamais.
 * **Prix hors taxe** ; la TVA est celle de Paddle.
 * Stripe, PayPal et Orange Money sont retirés (confirmation du 11 décembre
   2026) : fonctions, adaptateurs et secrets en premier temps, lignes

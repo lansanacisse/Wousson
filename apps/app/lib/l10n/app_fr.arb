@@ -2019,6 +2019,7 @@
       }
     }
   },
+  "billInvoiceFailedAction": "La facture n’a pas pu être ouverte.",
   "billInvoice": "Facture",
   "billTrialUntil": "Essai jusqu’au {date}",
   "@billTrialUntil": {

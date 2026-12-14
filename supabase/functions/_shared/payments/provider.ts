@@ -155,6 +155,13 @@ export interface PaymentProvider {
 
   /** Adresse du portail ou le client gere son abonnement, s'il en a un. */
   createPortal?(customerId: string, returnUrl: string): Promise<string>;
+
+  /**
+   * Adresse de la facture d'un paiement. TEMPORAIRE chez la plupart des
+   * fournisseurs : elle se demande au moment de l'ouvrir et ne s'enregistre
+   * pas. `null` : ce paiement n'a pas de facture.
+   */
+  paymentInvoiceUrl?(providerPaymentId: string): Promise<string | null>;
 }
 
 /** Une variable d'environnement, et son nom si elle manque. */

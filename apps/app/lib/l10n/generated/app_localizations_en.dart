@@ -3440,6 +3440,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billInvoiceFailedAction => 'The invoice could not be opened.';
+
+  @override
   String get billInvoice => 'Invoice';
 
   @override

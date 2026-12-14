@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
@@ -63,14 +64,51 @@ class SubscriptionHistoryScreen extends ConsumerWidget {
   }
 }
 
-class _Reglement extends StatelessWidget {
+class _Reglement extends ConsumerStatefulWidget {
   const _Reglement({required this.paiement});
 
   final SubscriptionPayment paiement;
 
   @override
+  ConsumerState<_Reglement> createState() => _ReglementState();
+}
+
+class _ReglementState extends ConsumerState<_Reglement> {
+  bool _enCours = false;
+
+  Future<void> _ouvrirFacture() async {
+    setState(() => _enCours = true);
+    try {
+      final url = await ref
+          .read(billingRepositoryProvider)
+          .invoiceUrl(widget.paiement.id);
+      // `_self` : apres une attente, un navigateur bloque toute nouvelle
+      // fenetre. Le lien est un telechargement, la page reste en place.
+      await launchUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_self',
+      );
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            describeFailure(
+              error,
+              action: context.l10n.billInvoiceFailedAction,
+            ).message,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final facture = paiement.invoiceUrl;
+    final paiement = widget.paiement;
     return WoussonCard(
       title: context.l10n.billAmountExclTax(
         formatAmount(paiement.amount, paiement.currency),
@@ -84,14 +122,11 @@ class _Reglement extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (facture != null) ...<Widget>[
+          if (paiement.hasInvoice) ...<Widget>[
             TextButton.icon(
               icon: const Icon(Icons.receipt_long_outlined),
               label: Text(context.l10n.billInvoice),
-              onPressed: () => launchUrl(
-                Uri.parse(facture),
-                mode: LaunchMode.externalApplication,
-              ),
+              onPressed: _enCours ? null : _ouvrirFacture,
             ),
             const SizedBox(width: WoussonSpacing.sm),
           ],
