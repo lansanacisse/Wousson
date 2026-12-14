@@ -3,6 +3,7 @@
 **Statut** : acceptée
 **Date** : 2026-09-23
 **Remplace** : [ADR-024](ADR-024-le-responsable-peut-aussi-saisir.md)
+**Amendée par** : [ADR-064](ADR-064-la-lecture-de-l-argent-suit-les-blocs.md), pour la lecture de l'argent
 **Liée à** : [ADR-005](ADR-005-navigation-par-role.md), ~~[ADR-011](ADR-011-le-responsable-saisit-la-collecte.md)~~, [ADR-016](ADR-016-cloture-mensuelle.md), [ADR-020](ADR-020-le-gestionnaire-absorbe-l-agent.md), [ADR-023](ADR-023-inscription-en-libre-service.md)
 
 ## Contexte
