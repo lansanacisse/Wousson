@@ -278,6 +278,12 @@ async function parcours(client) {
   await asUser(client, ids.aOperator, () => tenter(client,
     `update public.sales set status = 'cancelled' where id = $1`, [venteId]));
   expectEqual('annuler la vente rend les betes', await pondeuses(), 100);
+  // Retablie, elle redevient due : elle nomme son client (ADR-059).
+  const client059 = await one(client,
+    `insert into public.contacts (organization_id, name, is_customer, operation_id)
+     values ($1, 'Client reforme', true, gen_random_uuid()) returning id`, [ids.orgA]);
+  await asUser(client, ids.aOperator, () => tenter(client,
+    `update public.sales set contact_id = $2 where id = $1`, [venteId, client059.id]));
   await asUser(client, ids.aOperator, () => tenter(client,
     `update public.sales set status = 'confirmed' where id = $1`, [venteId]));
   expectEqual('la retablir les ressort', await pondeuses(), 92);

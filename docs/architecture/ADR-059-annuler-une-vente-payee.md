@@ -57,6 +57,12 @@ savoir lesquels ont été annulés avec la vente et lesquels l’étaient déjà
 encaissement ressaisi à la main est vrai ; un encaissement ressuscité peut ne
 plus l’être.
 
+**Une vente rétablie nomme son client** (ajouté le 13 décembre 2026). Comme
+elle revient due en entier, elle suit la règle de l’ADR-049 : sans fiche client,
+le déclencheur `sales_restored_names_customer` refuse, par `restore_sale` comme
+par une écriture directe du statut. L’écran demande confirmation, et propose de
+choisir ou de créer la fiche au même endroit.
+
 ## Les neuf questions
 
 | Question | Réponse |

@@ -16,8 +16,6 @@ import '../../../shared/widgets/wousson_text_field.dart';
 import '../../contacts/domain/contact.dart';
 import '../../contacts/presentation/contact_field.dart';
 import '../../contacts/presentation/contacts_providers.dart';
-import '../../insights/presentation/insights_providers.dart'
-    show financeMetricsProvider, productionCostProvider;
 import '../../inventory/domain/inventory.dart';
 import '../../inventory/presentation/inventory_providers.dart';
 import '../../inventory/presentation/movement_sheet.dart' show showNewItemSheet;
@@ -267,11 +265,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         }
       }
 
-      ref
-        ..invalidate(expensesProvider)
-        ..invalidate(expenseTotalsProvider)
-        ..invalidate(financeMetricsProvider)
-        ..invalidate(productionCostProvider);
+      invalidateExpenses(ref);
       if (_isPurchase) invalidateStock(ref, widget.farmId);
 
       // La dépense est enregistrée : un envoi raté ne l'annule pas, il se dit.

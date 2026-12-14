@@ -2,6 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../finance/presentation/finance_providers.dart'
+    show eggStockProvider;
+import '../../insights/presentation/insights_providers.dart'
+    show productionMetricsProvider;
+import '../../inventory/presentation/inventory_providers.dart'
+    show invalidateStock;
 import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/egg_collection.dart';
 
@@ -10,6 +16,21 @@ final recentCollectionsProvider =
     FutureProvider.family<List<EggCollection>, String>((ref, farmId) {
       return ref.watch(collectionsRepositoryProvider).recent(farmId);
     });
+
+/// Relit tout ce qui depend d'une collecte, apres l'avoir saisie, corrigee
+/// ou effacee.
+///
+/// Le stock en fait partie : la collecte sort la ration du jour (ADR-047),
+/// l'effacer la rend. Le cout d'une alveole aussi : il divise par les oeufs.
+void invalidateCollections(WidgetRef ref, String farmId) {
+  ref
+    ..invalidate(recentCollectionsProvider(farmId))
+    ..invalidate(todayCollectionProvider(farmId))
+    ..invalidate(monthlyCollectionsProvider)
+    ..invalidate(productionMetricsProvider)
+    ..invalidate(eggStockProvider);
+  invalidateStock(ref, farmId);
+}
 
 /// Ferme et mois, pour relire une periode revolue.
 @immutable

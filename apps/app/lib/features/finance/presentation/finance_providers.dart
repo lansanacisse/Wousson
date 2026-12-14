@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../insights/domain/period.dart';
-import '../../insights/presentation/insights_providers.dart' show InsightsQuery;
+import '../../insights/presentation/insights_providers.dart'
+    show InsightsQuery, financeMetricsProvider, productionCostProvider;
+import '../../livestock/presentation/livestock_providers.dart'
+    show invalidateLivestock;
+import '../../notifications/presentation/notifications_providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -123,6 +127,35 @@ final paymentsProvider = FutureProvider.family<List<Payment>, String>((
 ) {
   return ref.watch(financeRepositoryProvider).paymentsFor(saleId);
 });
+
+/// Relit tout ce qui depend d'une vente ou de ses reglements.
+///
+/// Le cheptel en fait partie : une reforme vendue sort ses betes, l'annuler
+/// les rend (ADR-044).
+void invalidateSales(WidgetRef ref, String farmId) {
+  ref
+    ..invalidate(salesProvider(farmId))
+    ..invalidate(periodSalesProvider)
+    ..invalidate(monthSalesProvider)
+    ..invalidate(saleBalancesProvider(farmId))
+    ..invalidate(receivablesProvider(farmId))
+    ..invalidate(paymentsProvider)
+    ..invalidate(eggStockProvider)
+    ..invalidate(financeMetricsProvider)
+    ..invalidate(productionCostProvider)
+    ..invalidate(notificationsProvider);
+  invalidateLivestock(ref, farmId);
+}
+
+/// Relit tout ce qui depend d'une depense.
+void invalidateExpenses(WidgetRef ref) {
+  ref
+    ..invalidate(expensesProvider)
+    ..invalidate(expenseTotalsProvider)
+    ..invalidate(monthExpensesProvider)
+    ..invalidate(financeMetricsProvider)
+    ..invalidate(productionCostProvider);
+}
 
 /// Mois arretes pour cette ferme (ADR-016).
 ///

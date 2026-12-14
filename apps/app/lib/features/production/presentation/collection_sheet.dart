@@ -16,9 +16,6 @@ import '../../../shared/widgets/wousson_notification.dart';
 // tables datees (ADR-016) : la collecte en fait partie.
 import '../../finance/domain/period_closure.dart';
 import '../../finance/presentation/finance_providers.dart';
-import '../../insights/presentation/insights_providers.dart';
-import '../../inventory/presentation/inventory_providers.dart'
-    show invalidateStock;
 import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
@@ -113,13 +110,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
       // L'historique vient du serveur : sans cette relecture, l'ecran
       // appelant reproposerait de saisir ce qui vient de l'etre.
-      // Le cout d'une alveole divise par les oeufs : il change avec eux.
-      ref
-        ..invalidate(recentCollectionsProvider(widget.farmId))
-        ..invalidate(productionCostProvider);
-      // La collecte sort la ration du jour (ADR-047) et efface l'alerte
-      // « Collecte non saisie » : stock et alertes se relisent.
-      invalidateStock(ref, widget.farmId);
+      invalidateCollections(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop(context.l10n.prodEggsSaved(saved.totalEggs));

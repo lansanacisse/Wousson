@@ -384,6 +384,10 @@ class Sale {
 
   bool get isEditable => status.isEditable;
 
+  /// Rétablie, elle revient sans ses règlements (ADR-059) : elle serait due
+  /// sans que personne puisse être relancé. Le serveur le refuse aussi.
+  bool get restoresAsUnnamedCredit => contactId == null && totalAmount > 0;
+
   Map<String, Object?> toPayload() => <String, Object?>{
     'organization_id': organizationId,
     'farm_id': farmId,

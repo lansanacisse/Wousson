@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../insights/presentation/insights_providers.dart'
+    show livestockMetricsProvider, productionMetricsProvider;
 import '../domain/farm_population.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
@@ -44,6 +46,17 @@ final livestockEventsProvider =
     FutureProvider.family<List<LivestockEvent>, String>((ref, farmId) {
       return ref.watch(livestockRepositoryProvider).events(farmId);
     });
+
+/// Relit tout ce qui depend de l'effectif de la ferme, apres une saisie.
+///
+/// Le taux de ponte en fait partie : les pondeuses sont son denominateur.
+void invalidateLivestock(WidgetRef ref, String farmId) {
+  ref
+    ..invalidate(livestockEventsProvider(farmId))
+    ..invalidate(farmPopulationProvider(farmId))
+    ..invalidate(livestockMetricsProvider)
+    ..invalidate(productionMetricsProvider);
+}
 
 /// Causes de mortalite proposees a la saisie.
 ///
