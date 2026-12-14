@@ -1211,6 +1211,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.';
 
   @override
+  String get prodCollectionDay => 'Jour de la collecte';
+
+  @override
+  String get prodMoveHint =>
+      'La collecte change de jour. La ration d’aliment sortie avec elle la suit.';
+
+  @override
   String get prodCorrectionFailedAction =>
       'La correction n’a pas pu être enregistrée.';
 

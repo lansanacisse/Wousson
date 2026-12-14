@@ -385,6 +385,8 @@
   "prodMonthClosedMessage": "This month has been closed by your supervisor: no more collections can go into it. Choose another date, or tell them what was missed.",
   "prodAlreadyTitle": "Collection already recorded",
   "prodOnePerDay": "Only one collection per day. Choose another day, or correct this one from History if the count is wrong.",
+  "prodCollectionDay": "Collection day",
+  "prodMoveHint": "The collection moves to another day. The feed ration taken out with it follows.",
   "prodCorrectionFailedAction": "The correction could not be saved.",
   "prodCorrectTitle": "Correct the collection of {date}",
   "prodCorrectHint": "Recorded at {eggs} eggs. Adjust what does not match; the entry is never deleted.",

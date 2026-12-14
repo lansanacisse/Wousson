@@ -2204,6 +2204,18 @@ abstract class AppLocalizations {
   /// **'Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.'**
   String get prodOnePerDay;
 
+  /// No description provided for @prodCollectionDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour de la collecte'**
+  String get prodCollectionDay;
+
+  /// No description provided for @prodMoveHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La collecte change de jour. La ration d’aliment sortie avec elle la suit.'**
+  String get prodMoveHint;
+
   /// No description provided for @prodCorrectionFailedAction.
   ///
   /// In fr, this message translates to:

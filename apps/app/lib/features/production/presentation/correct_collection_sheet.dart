@@ -8,7 +8,11 @@ import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../finance/domain/period_closure.dart';
+import '../../finance/presentation/finance_providers.dart';
+import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
 import 'collection_providers.dart';
@@ -43,6 +47,10 @@ class _CorrectCollectionSheetState
   late int _units = widget.collection.units;
   late int _broken = widget.collection.broken;
 
+  /// Une collecte saisie au mauvais jour se deplace : l'effacer pour la
+  /// resaisir perdait son auteur et son heure.
+  late DateTime _day = widget.collection.collectionDate;
+
   bool _submitting = false;
   String? _error;
 
@@ -55,7 +63,11 @@ class _CorrectCollectionSheetState
       WoussonCounter.accepts(_units, maximum: 29) &&
       WoussonCounter.accepts(_broken, maximum: _total);
 
+  bool get _moved =>
+      !DateUtils.isSameDay(_day, widget.collection.collectionDate);
+
   bool get _changed =>
+      _moved ||
       _trays != widget.collection.trays ||
       _units != widget.collection.units ||
       _broken != widget.collection.broken;
@@ -74,12 +86,21 @@ class _CorrectCollectionSheetState
             trays: _trays,
             units: _units,
             broken: _broken,
+            day: _moved ? _day : null,
           );
 
       invalidateCollections(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();
+    } on CollectionAlreadyRecorded catch (conflict) {
+      // Un autre appareil a pris ce jour entre la lecture et l'envoi.
+      if (!mounted) return;
+      ref.invalidate(recentCollectionsProvider(widget.farmId));
+      setState(() {
+        _submitting = false;
+        _error = _takenMessage(conflict.existing);
+      });
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -92,10 +113,24 @@ class _CorrectCollectionSheetState
     }
   }
 
+  String _takenMessage(EggCollection? existing) => existing == null
+      ? context.l10n.prodAlreadyThatDayNoCount
+      : context.l10n.prodAlreadyThatDay(existing.totalEggs);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final date = widget.collection.collectionDate;
+
+    // Ce que le serveur refuserait se dit avant l'envoi : le jour deja
+    // compte, et le mois clos.
+    final target = _moved
+        ? ref.watch(collectionOnDayProvider(CollectionDay(widget.farmId, _day)))
+        : null;
+    final taken = target?.value;
+    final monthClosed =
+        _moved &&
+        ref.watch(closureCalendarProvider(widget.farmId)).isClosed(_day);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -120,6 +155,31 @@ class _CorrectCollectionSheetState
                 color: WoussonColors.textMuted,
               ),
             ),
+            const SizedBox(height: WoussonSpacing.md),
+
+            WoussonDateField(
+              label: context.l10n.prodCollectionDay,
+              value: _day,
+              enabled: !_submitting,
+              onPicked: (day) => setState(() {
+                _day = day;
+                _error = null;
+              }),
+            ),
+            if (monthClosed)
+              WoussonNotification(
+                title: context.l10n.prodMonthClosedTitle(formatMonth(_day)),
+                message: context.l10n.prodMonthClosedMessage,
+              )
+            else if (taken != null)
+              WoussonNotification.error(message: _takenMessage(taken))
+            else if (_moved)
+              Text(
+                context.l10n.prodMoveHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: WoussonColors.textMuted,
+                ),
+              ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCounter(
@@ -173,7 +233,13 @@ class _CorrectCollectionSheetState
               // n'est pas une correction, et l'ecriture porterait un
               // horodatage qui laisserait croire a une reprise.
               onPressed:
-                  _submitting || !_changed || _total == 0 || !_withinBounds
+                  _submitting ||
+                      !_changed ||
+                      _total == 0 ||
+                      !_withinBounds ||
+                      monthClosed ||
+                      taken != null ||
+                      (target?.isLoading ?? false)
                   ? null
                   : _submit,
             ),

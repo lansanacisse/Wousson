@@ -669,6 +669,8 @@
   "prodMonthClosedMessage": "Ce mois a été arrêté par votre responsable : plus aucune collecte n’y entre. Choisissez une autre date, ou signalez-lui l’oubli.",
   "prodAlreadyTitle": "Collecte déjà enregistrée",
   "prodOnePerDay": "Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.",
+  "prodCollectionDay": "Jour de la collecte",
+  "prodMoveHint": "La collecte change de jour. La ration d’aliment sortie avec elle la suit.",
   "prodCorrectionFailedAction": "La correction n’a pas pu être enregistrée.",
   "prodCorrectTitle": "Corriger la collecte du {date}",
   "@prodCorrectTitle": {

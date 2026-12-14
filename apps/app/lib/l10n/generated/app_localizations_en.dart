@@ -1197,6 +1197,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only one collection per day. Choose another day, or correct this one from History if the count is wrong.';
 
   @override
+  String get prodCollectionDay => 'Collection day';
+
+  @override
+  String get prodMoveHint =>
+      'The collection moves to another day. The feed ration taken out with it follows.';
+
+  @override
   String get prodCorrectionFailedAction => 'The correction could not be saved.';
 
   @override
