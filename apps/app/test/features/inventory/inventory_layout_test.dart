@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
@@ -754,6 +755,34 @@ void main() {
       expect(find.text('Seuil d’alerte'), findsWidgets);
       expect(find.text('Modifier le seuil'), findsNothing);
     });
+  });
+
+  testWidgets('sur petit écran, « Aucune entrée » se lit en entier', (
+    tester,
+  ) async {
+    await pumpAt(
+      tester,
+      const Size(419, 900),
+      stock: <StockLine>[line(son, null), line(mais, 50)],
+    );
+    await tester.tap(find.text('Son de ble').first);
+    await tester.pumpAndSettle();
+
+    final figure = find.descendant(
+      of: find.byType(FittedBox),
+      matching: find.text('Aucune entrée', findRichText: true),
+    );
+    expect(figure, findsOneWidget);
+    final text = tester.renderObject<RenderParagraph>(
+      find
+              .descendant(of: figure, matching: find.byType(RichText))
+              .evaluate()
+              .isEmpty
+          ? figure
+          : find.descendant(of: figure, matching: find.byType(RichText)),
+    );
+    expect(text.didExceedMaxLines, isFalse);
+    expect(tester.getRect(figure).right, lessThan(419 / 2));
   });
 
   group('La ration se règle depuis la fiche', () {

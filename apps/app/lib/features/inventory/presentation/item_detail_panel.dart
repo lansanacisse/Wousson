@@ -531,27 +531,32 @@ class _Figure extends StatelessWidget {
             ),
           ),
           const SizedBox(height: WoussonSpacing.xs),
-          Text.rich(
-            TextSpan(
-              children: <InlineSpan>[
-                TextSpan(
-                  text: value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: tone,
-                  ),
-                ),
-                if (unit.isNotEmpty)
+          // Reduit plutot que coupe : deux tuiles cote a cote sur telephone
+          // ne laissent pas la place d'« Aucune entrée ».
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text.rich(
+              TextSpan(
+                children: <InlineSpan>[
                   TextSpan(
-                    text: ' $unit',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: WoussonColors.textMuted,
+                    text: value,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: tone,
                     ),
                   ),
-              ],
+                  if (unit.isNotEmpty)
+                    TextSpan(
+                      text: ' $unit',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: WoussonColors.textMuted,
+                      ),
+                    ),
+                ],
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
