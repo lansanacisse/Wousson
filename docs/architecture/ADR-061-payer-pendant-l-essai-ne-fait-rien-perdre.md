@@ -109,6 +109,10 @@ la contrainte `subscriptions_period_order` refuse. L'annulation de
 l'abonnement Paddle reste un geste du responsable de l'équipe, comme pour
 tout remboursement.
 
+Un remboursement plus tardif suit la règle générale de l’ADR-054 : il ne
+retire que le temps que ce règlement couvrait encore, et ne coupe pas un
+client qu’un autre règlement couvre.
+
 ### Bac à sable
 
 Le geste se rejoue sans carte réelle : cartes de test Paddle, essai de 14

@@ -36,7 +36,14 @@ saisie à attribuer : rien ne retient plus ces comptes.
 Deux exceptions, tenues par la fonction :
 
 * un compte de l’équipe Wousson n’est jamais effacé par ce chemin ;
-* un compte encore membre d’une autre organisation ne l’est pas non plus.
+* un compte encore membre d’une autre organisation ne l’est pas non plus ;
+* un compte retenu par d’autres traces (une saisie ailleurs, par exemple) est
+  gardé, au lieu de faire échouer toute la suppression. Une invitation
+  acceptée ailleurs ne le retient plus : elle garde sa date, le lien vers le
+  compte tombe (migration `20261214100000`).
+
+Une organisation échue se supprime elle aussi : pendant la suppression, et
+pour cette organisation seule, le verrou de saisie ne bloque pas la cascade.
 
 **La coquille vide garde ses comptes.** L’ADR-026 laisse l’équipe effacer
 sans demande une organisation qui n’a rien saisi. Personne n’a demandé la

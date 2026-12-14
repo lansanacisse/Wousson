@@ -232,7 +232,12 @@ l’arrivée de Paddle.
   porte, et les prix affichés suivent sa règle. La section « TVA » de
   l’ADR-038 tombe.
 * Les remboursements se décident chez Paddle ; le webhook en reçoit le
-  résultat et le journal le garde.
+  résultat et le journal le garde. Rembourser un règlement ne reprend que
+  ce qu’il achetait encore : une période déjà passée ne bouge rien, et si un
+  autre règlement couvre la suite, seul le temps non écoulé de celui-ci est
+  retiré. L’accès ne s’arrête que si plus rien ne le couvre (migration
+  `20261214090000`). Tant qu’elle n’est pas en production, les événements
+  `adjustment.*` restent désactivés chez Paddle.
 * Paddle prélève sa commission sur chaque vente : la marge de l’offre se
   recalcule sur le versement net.
 * Le bac à sable et la production sont deux jeux de secrets distincts ;
