@@ -1553,6 +1553,22 @@
   "finReferenceHelper": "Numéro de transaction mobile money, bordereau. C’est ce qui permet de retrouver un règlement contesté.",
   "finPaymentDate": "Date du règlement",
   "finWillBeSettled": "La vente sera entièrement réglée.",
+  "finPayExceedsDue": "Le règlement dépasse le reste dû : {amount} au plus.",
+  "@finPayExceedsDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaidExceedsTotal": "Le montant réglé dépasse le total de la vente : {amount} au plus.",
+  "@finPaidExceedsTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "finWillRemain": "Il restera {amount}.",
   "@finWillRemain": {
     "placeholders": {

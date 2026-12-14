@@ -809,6 +809,8 @@
   "finReferenceHelper": "Mobile money transaction number, bank slip. It is what lets you find a disputed payment.",
   "finPaymentDate": "Payment date",
   "finWillBeSettled": "The sale will be paid in full.",
+  "finPayExceedsDue": "The payment exceeds the amount due: {amount} at most.",
+  "finPaidExceedsTotal": "The amount paid exceeds the sale total: {amount} at most.",
   "finWillRemain": "{amount} will remain.",
   "finSavePayment": "Save the payment",
   "finPayments": "Payments",

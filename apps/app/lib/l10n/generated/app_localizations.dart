@@ -4753,6 +4753,18 @@ abstract class AppLocalizations {
   /// **'La vente sera entièrement réglée.'**
   String get finWillBeSettled;
 
+  /// No description provided for @finPayExceedsDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le règlement dépasse le reste dû : {amount} au plus.'**
+  String finPayExceedsDue(String amount);
+
+  /// No description provided for @finPaidExceedsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le montant réglé dépasse le total de la vente : {amount} au plus.'**
+  String finPaidExceedsTotal(String amount);
+
   /// No description provided for @finWillRemain.
   ///
   /// In fr, this message translates to:

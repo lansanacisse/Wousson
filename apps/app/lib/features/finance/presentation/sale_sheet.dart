@@ -17,7 +17,8 @@ import '../../../shared/widgets/wousson_unit_field.dart';
 import '../../contacts/domain/contact.dart';
 import '../../contacts/presentation/contact_field.dart';
 import '../../contacts/presentation/contacts_providers.dart';
-import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
+import '../../insights/presentation/metric_widgets.dart'
+    show formatAmount, formatAmountValue;
 import '../domain/amount_entry.dart';
 import '../domain/egg_stock.dart';
 import '../domain/finance.dart';
@@ -305,6 +306,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
       }
     }
     final outstanding = _storedTotal - _paid;
+    final paidTooMuch =
+        !_isEditing && _storedTotal > 0 && overpays(_paid, _storedTotal);
 
     // LE MOIS CLOS SE DIT AVANT L'ENVOI. Le serveur refusera de toute
     // facon ; le dire ici evite au gestionnaire de saisir une vente
@@ -505,6 +508,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 controller: _paidController,
                 decimal: true,
                 enabled: !_submitting,
+                errorText: paidTooMuch
+                    ? context.l10n.finPaidExceedsTotal(
+                        formatAmount(_storedTotal, currency),
+                      )
+                    : null,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: WoussonSpacing.sm),
@@ -522,7 +530,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 ],
               ),
 
-              if (_storedTotal > 0) ...<Widget>[
+              if (_storedTotal > 0 && !paidTooMuch) ...<Widget>[
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   outstanding <= 0
@@ -575,7 +583,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               expanded: true,
               loading: _submitting,
               onPressed:
-                  _submitting || _quantity <= 0 || closedMonth || overEggStock
+                  _submitting ||
+                      _quantity <= 0 ||
+                      closedMonth ||
+                      overEggStock ||
+                      paidTooMuch
                   ? null
                   : _submit,
             ),

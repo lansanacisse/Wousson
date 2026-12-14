@@ -2676,6 +2676,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get finWillBeSettled => 'La vente sera entièrement réglée.';
 
   @override
+  String finPayExceedsDue(String amount) {
+    return 'Le règlement dépasse le reste dû : $amount au plus.';
+  }
+
+  @override
+  String finPaidExceedsTotal(String amount) {
+    return 'Le montant réglé dépasse le total de la vente : $amount au plus.';
+  }
+
+  @override
   String finWillRemain(String amount) {
     return 'Il restera $amount.';
   }
