@@ -114,6 +114,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'Last active supervisor: appoint another one before removing them',
   ),
   ServerMessage('Droit insuffisant pour inviter', 'Not allowed to invite'),
+  ServerMessage(
+    'Trop d’invitations en une heure. Réessayez plus tard.',
+    'Too many invitations in one hour. Try again later.',
+  ),
   ServerMessage('Ferme hors de votre périmètre', 'Farm outside your scope'),
   ServerMessage(
     'Ferme inconnue dans cette organisation',
