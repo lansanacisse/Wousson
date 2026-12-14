@@ -2039,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @prodBrokenSuffix.
   ///
   /// In fr, this message translates to:
-  /// **', {count} cassés'**
+  /// **', {count, plural, =1{1 cassé} other{{count} cassés}}'**
   String prodBrokenSuffix(int count);
 
   /// No description provided for @prodEggs.
@@ -2048,11 +2048,11 @@ abstract class AppLocalizations {
   /// **'{count} œufs'**
   String prodEggs(String count);
 
-  /// No description provided for @prodLost.
+  /// No description provided for @prodBrokenCount.
   ///
   /// In fr, this message translates to:
-  /// **'{count} perdus'**
-  String prodLost(int count);
+  /// **'{count, plural, =1{1 cassé} other{{count} cassés}}'**
+  String prodBrokenCount(int count);
 
   /// No description provided for @prodRecorded.
   ///

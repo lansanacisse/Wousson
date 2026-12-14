@@ -575,7 +575,7 @@
       }
     }
   },
-  "prodBrokenSuffix": ", {count} cassés",
+  "prodBrokenSuffix": ", {count, plural, =1{1 cassé} other{{count} cassés}}",
   "@prodBrokenSuffix": {
     "placeholders": {
       "count": {
@@ -591,8 +591,8 @@
       }
     }
   },
-  "prodLost": "{count} perdus",
-  "@prodLost": {
+  "prodBrokenCount": "{count, plural, =1{1 cassé} other{{count} cassés}}",
+  "@prodBrokenCount": {
     "placeholders": {
       "count": {
         "type": "int"

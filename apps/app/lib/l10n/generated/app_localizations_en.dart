@@ -1090,7 +1090,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String prodBrokenSuffix(int count) {
-    return ', $count broken';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count broken',
+      one: '1 broken',
+    );
+    return ', $_temp0';
   }
 
   @override
@@ -1099,8 +1105,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prodLost(int count) {
-    return '$count lost';
+  String prodBrokenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count broken',
+      one: '1 broken',
+    );
+    return '$_temp0';
   }
 
   @override
