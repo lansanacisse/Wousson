@@ -929,6 +929,7 @@
   "invErrAlreadyMember": "This address already belongs to a member. Use another one, or reactivate the existing account from the list.",
   "invErrInvalidEmail": "This address is not valid. Check what you typed.",
   "invErrQuota": "The email quota has been reached for now. Try again later, or pass the link on yourself.",
+  "invErrRateLimited": "Too many invitations in one hour. Try again later.",
   "invErrNotSent": "The email could not be sent. Pass the link on yourself.",
   "invErrProvider": "The sending service refused the message. Pass the link on yourself, and tell Wousson: the project’s SMTP is at fault.",
   "invErrKey": "The sending service refused our key. Pass the link on yourself, and tell Wousson.",

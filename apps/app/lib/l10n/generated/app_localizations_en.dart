@@ -3087,6 +3087,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The email quota has been reached for now. Try again later, or pass the link on yourself.';
 
   @override
+  String get invErrRateLimited =>
+      'Too many invitations in one hour. Try again later.';
+
+  @override
   String get invErrNotSent =>
       'The email could not be sent. Pass the link on yourself.';
 

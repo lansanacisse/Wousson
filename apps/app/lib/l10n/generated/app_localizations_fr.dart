@@ -3109,6 +3109,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le quota de courriels est atteint pour le moment. Réessayez plus tard, ou transmettez le lien à la main.';
 
   @override
+  String get invErrRateLimited =>
+      'Trop d’invitations en une heure. Réessayez plus tard.';
+
+  @override
   String get invErrNotSent =>
       'Le courriel n’a pas pu partir. Transmettez le lien à la main.';
 

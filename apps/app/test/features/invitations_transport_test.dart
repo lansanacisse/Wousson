@@ -229,6 +229,35 @@ void main() {
       );
     });
 
+    test('le plafond horaire ne se contourne pas en repli', () async {
+      serveur.reponses[_fonction] = (
+        429,
+        <String, Object?>{
+          'code': 'rate_limited',
+          'error': "Trop d'invitations en une heure. Reessayez plus tard.",
+        },
+      );
+
+      await expectLater(
+        SupabaseUsersRepository(
+          client,
+        ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator),
+        throwsA(
+          isA<InvitationFailure>().having(
+            (e) => e.reason,
+            'reason',
+            InvitationError.rateLimited,
+          ),
+        ),
+      );
+
+      expect(
+        serveur.chemins.where((c) => c == _rpcInvitation),
+        isEmpty,
+        reason: 'la creation directe passerait outre le plafond (#64)',
+      );
+    });
+
     test('une fonction injoignable retombe sur la creation directe', () async {
       serveur.injoignables.add(_fonction);
       serveur.reponses[_rpcInvitation] = (

@@ -44,6 +44,9 @@ const Code = {
   unauthenticated: 'unauthenticated',
   forbidden: 'forbidden',
   alreadyMember: 'already_member',
+
+  /** Plafond horaire atteint : rien n'est cree, rien n'est envoye. */
+  rateLimited: 'rate_limited',
   emailRateLimited: 'email_rate_limited',
   emailNotSent: 'email_not_sent',
   misconfigured: 'misconfigured',
@@ -191,6 +194,9 @@ const SERVER_KEY = keyFrom('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
  */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Au-dela, l'appel est refuse (429). Le pentest en tire douze d'affilee. */
+const INVITATIONS_PAR_HEURE = 10;
+
 Deno.serve(async (request) => {
   const enTetes = cors(request);
 
@@ -326,6 +332,36 @@ Deno.serve(async (request) => {
     auth: { persistSession: false },
   });
 
+  const asAdmin = createClient(SUPABASE_URL!, SERVER_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  // Chaque invitation envoie un courriel : on plafonne ici, et non dans
+  // `create_invitation`, qui n'envoie rien (#64). Le compte se lit sur les
+  // invitations que l'appelant a posees dans l'heure. Si la lecture echoue,
+  // on laisse passer : le plafond protege l'envoi, il ne doit pas bloquer
+  // l'equipe d'un client.
+  if (!provisioning) {
+    const { data: identite } = await asCaller.auth.getUser();
+    const appelant = identite?.user?.id;
+    if (appelant) {
+      const { count, error: erreurCompte } = await asAdmin
+        .from('invitations')
+        .select('id', { count: 'exact', head: true })
+        .eq('created_by', appelant)
+        .gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
+      if (erreurCompte) {
+        console.error(`Plafond d'invitations non lu : ${erreurCompte.code}`);
+      } else if ((count ?? 0) >= INVITATIONS_PAR_HEURE) {
+        return fail(
+          Code.rateLimited,
+          "Trop d'invitations en une heure. Reessayez plus tard.",
+          429,
+        );
+      }
+    }
+  }
+
   const { data: created, error: createError } = provisioning
     ? await asCaller.rpc('provision_organization', {
       p_name: organizationName,
@@ -399,10 +435,6 @@ Deno.serve(async (request) => {
   const acceptUrl = `${APP_ORIGIN}/accept-invitation?token=${token}`;
 
   // --- 2. Envoi, avec la cle serveur -------------------------------------
-
-  const asAdmin = createClient(SUPABASE_URL!, SERVER_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 
   let delivered = false;
   let deliveryCode: string | null = null;

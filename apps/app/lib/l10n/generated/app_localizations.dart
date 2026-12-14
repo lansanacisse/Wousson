@@ -5473,6 +5473,12 @@ abstract class AppLocalizations {
   /// **'Le quota de courriels est atteint pour le moment. Réessayez plus tard, ou transmettez le lien à la main.'**
   String get invErrQuota;
 
+  /// No description provided for @invErrRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d’invitations en une heure. Réessayez plus tard.'**
+  String get invErrRateLimited;
+
   /// No description provided for @invErrNotSent.
   ///
   /// In fr, this message translates to:

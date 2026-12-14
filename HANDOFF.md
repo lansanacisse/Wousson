@@ -1,7 +1,10 @@
-# Reprise : branche `suite-recette-14-12`
+# Reprise : après la recette du 14 décembre
 
-État au 14 décembre 2026. Rien n’est fusionné, rien n’est déployé, aucune
-migration n’est appliquée en production.
+État au 14 décembre 2026, soir. La branche `suite-recette-14-12` est
+**fusionnée dans `main`** (PR #102, puis #103). Ce qui suit reste vrai pour
+la production : **aucune migration 20261214* n’y est appliquée** à notre
+connaissance, et `billing-portal` n’est pas déployée. À vérifier par
+`supabase migration list` avant tout geste.
 
 ## Ce qui est fait (14 commits de recette)
 
@@ -73,7 +76,15 @@ réduit aux cinq failles hors lot.
 2. Avec accord : `supabase db push`, puis déploiement de `billing-portal`,
    puis PR et fusion. Jamais de `db push` pendant la CI « Base de données ».
 
-Hors de ce lot, toujours ouverts : #64, #68 à #70, #77.
+Hors de ce lot (branche `en-tetes-et-plafond-invitations`) :
+
+* #69, #77 : HSTS posé sur le site et l’application.
+* #64 : `invite-user` refuse (429, `rate_limited`) au-delà de dix invitations
+  par heure et par appelant. **À déployer** avec la nouvelle version de
+  l’application.
+* #68, #70 : la CSP complète est servie en `Report-Only`. Essayer connexion,
+  paiement, justificatif et PDF, lire la console, puis la passer en
+  `Content-Security-Policy` et retirer les deux entrées de `known.json`.
 
 ## Commandes de test
 
