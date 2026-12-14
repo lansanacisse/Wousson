@@ -189,7 +189,7 @@ void main() {
       final access = AccessControl(scope);
 
       expect(access.can(Permissions.productionCreate), isTrue);
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
       expect(access.can(Permissions.reportsRead), isFalse);
       expect(access.canInFarm(Permissions.productionCreate, 'farm-1'), isTrue);
       expect(

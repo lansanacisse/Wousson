@@ -314,7 +314,7 @@ void main() {
       // quand l'onglet est plus permissif que sa route.
       //
       // L'inverse est legitime et desormais employe. `/sales` exige
-      // `finance.read`, parce que le responsable y lit l'historique
+      // `sales.read`, parce que le responsable y lit l'historique
       // derriere son indicateur Ventes ; l'ONGLET « Ventes » du
       // gestionnaire, lui, exige `finance.create`, parce que dans une barre
       // ce mot designe le geste de vendre, pas la consultation. L'onglet

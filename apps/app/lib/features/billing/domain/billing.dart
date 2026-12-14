@@ -347,6 +347,10 @@ class SubscriptionState {
     this.exempt = false,
   });
 
+  /// Ce qu'un gestionnaire sait de l'abonnement : la saisie est suspendue.
+  /// Ni l'offre, ni les dates, ni la raison (ADR-064).
+  const SubscriptionState.entryLocked() : this(status: 'expired');
+
   /// Acces offert par l'equipe Wousson : le serveur dit que rien ne
   /// restreint cette organisation, quelle que soit sa ligne d'abonnement.
   factory SubscriptionState.exempted(SubscriptionState? row) =>

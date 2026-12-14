@@ -65,13 +65,13 @@ class _MoneyShortcuts extends ConsumerWidget {
         (
           '/expenses',
           NavLabel.expenses,
-          Permissions.financeRead,
+          Permissions.expensesRead,
           Icons.payments_outlined,
         ),
         (
           '/receivables',
           NavLabel.receivables,
-          Permissions.financeRead,
+          Permissions.salesRead,
           Icons.request_quote_outlined,
         ),
         (

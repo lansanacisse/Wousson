@@ -62,14 +62,15 @@ void main() {
       test('un responsable ${status.wireName} perd toutes ses permissions', () {
         final access = _member(OrgRole.farmManager, status: status);
         expect(access.grantedPermissions, isEmpty);
-        expect(access.can(Permissions.financeRead), isFalse);
+        expect(access.can(Permissions.salesRead), isFalse);
         expect(access.can(Permissions.productionCreate), isFalse);
       });
     }
 
     test('seul le statut actif ouvre des droits', () {
       final access = _member(OrgRole.farmManager);
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
+      expect(access.can(Permissions.expensesRead), isTrue);
     });
   });
 
@@ -78,7 +79,8 @@ void main() {
     setUp(() => access = _member(OrgRole.farmOperator));
 
     test('tient les stocks et les finances', () {
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isTrue);
+      expect(access.can(Permissions.expensesRead), isTrue);
       expect(access.can(Permissions.salesCreate), isTrue);
       expect(access.can(Permissions.expensesCreate), isTrue);
       expect(access.can(Permissions.inventoryCreate), isTrue);
@@ -152,13 +154,41 @@ void main() {
       }
     });
 
+    test('l’argent se lit par bloc (ADR-064)', () {
+      AccessControl avec(Set<MemberDuty> duties) =>
+          _member(OrgRole.farmOperator, duties: duties);
+
+      for (final duty in <MemberDuty>[
+        MemberDuty.collection,
+        MemberDuty.inventory,
+      ]) {
+        final access = avec(<MemberDuty>{duty});
+        expect(access.can(Permissions.salesRead), isFalse);
+        expect(access.can(Permissions.expensesRead), isFalse);
+        expect(access.can(Permissions.contactsRead), isFalse);
+      }
+      expect(
+        avec(MemberDuty.values.toSet()).can(Permissions.billingRead),
+        isFalse,
+      );
+      final vendeur = avec(<MemberDuty>{MemberDuty.sales});
+      expect(vendeur.can(Permissions.salesRead), isTrue);
+      expect(vendeur.can(Permissions.expensesRead), isFalse);
+      expect(vendeur.can(Permissions.contactsRead), isTrue);
+
+      final acheteur = avec(<MemberDuty>{MemberDuty.expenses});
+      expect(acheteur.can(Permissions.salesRead), isFalse);
+      expect(acheteur.can(Permissions.expensesRead), isTrue);
+      expect(acheteur.can(Permissions.contactsRead), isTrue);
+    });
+
     test('sans bloc, un gestionnaire lit et ne saisit rien', () {
       final access = _member(
         OrgRole.farmOperator,
         duties: const <MemberDuty>{},
       );
       expect(access.can(Permissions.productionRead), isTrue);
-      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.salesRead), isFalse);
       for (final duty in MemberDuty.values) {
         for (final permission in PermissionMatrix.forDuty(duty)) {
           expect(access.can(permission), isFalse, reason: permission);
@@ -217,7 +247,7 @@ void main() {
       for (final permission in <String>[
         Permissions.productionRead,
         Permissions.productionCreate,
-        Permissions.financeRead,
+        Permissions.salesRead,
         Permissions.inventoryRead,
         Permissions.livestockRead,
       ]) {

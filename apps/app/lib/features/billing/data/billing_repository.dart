@@ -102,7 +102,13 @@ class SupabaseBillingRepository implements BillingRepository {
         )
         .maybeSingle();
 
-    final state = row == null ? null : SubscriptionState.fromRow(row);
+    // Aucune ligne : pas d'abonnement, ou un gestionnaire qui n'a pas a le
+    // lire (ADR-064). Le serveur lui dit seulement si la saisie est fermee.
+    if (row == null) {
+      final locked = await _client.rpc<bool>('entry_locked');
+      return locked == true ? const SubscriptionState.entryLocked() : null;
+    }
+    final state = SubscriptionState.fromRow(row);
 
     // L'ACCES OFFERT SE LIT DU SERVEUR, jamais d'une date recalculee ici.
     final exempt = await _client.rpc<bool>('organization_billing_exempt');

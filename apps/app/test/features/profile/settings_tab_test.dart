@@ -102,8 +102,8 @@ void main() {
   });
 
   // LA FACTURATION SUIT `billing.pay` : le responsable seul. Le gestionnaire
-  // garde `billing.read` (la banniere lui dit de prevenir son responsable),
-  // mais ne voit pas la rubrique.
+  // ne lit pas l'abonnement (ADR-064) : la banniere lui dit seulement de
+  // prevenir son responsable.
   //
   // Ce test avait un role sans `billing.read` a lui opposer : l'agent
   // terrain, retire par l'ADR-020. C'est `operations`, ci-dessus, qui porte
@@ -115,7 +115,7 @@ void main() {
       contains(SettingsTab.billing),
     );
 
-    expect(gestionnaire.can(Permissions.billingRead), isTrue);
+    expect(gestionnaire.can(Permissions.billingRead), isFalse);
     expect(gestionnaire.can(Permissions.billingPay), isFalse);
     expect(
       SettingsTab.visibleTo(gestionnaire, withSidebar: true),
