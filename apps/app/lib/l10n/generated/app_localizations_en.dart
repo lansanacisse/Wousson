@@ -2158,6 +2158,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invRationRemoved => 'Ration removed.';
 
   @override
+  String get invNameTaken =>
+      'An item on this farm already has this name. If it is archived, restore it from the “Archived” filter.';
+
+  @override
+  String get invStateArchived => 'Archived';
+
+  @override
+  String get invArchived => 'Archived';
+
+  @override
+  String get invArchive => 'Archive the item';
+
+  @override
+  String get invRestore => 'Restore the item';
+
+  @override
+  String invArchiveTitle(String name) {
+    return 'Archive “$name”?';
+  }
+
+  @override
+  String get invArchiveBody =>
+      'The item leaves the inventory, the alerts, the entry forms and the automatic ration. Its history stays, and you can restore it.';
+
+  @override
+  String invArchiveRemaining(String quantity) {
+    return 'It still has $quantity in stock.';
+  }
+
+  @override
+  String get invArchivedDone => 'Item archived.';
+
+  @override
+  String get invRestoredDone => 'Item restored.';
+
+  @override
+  String get invArchiveFailedAction => 'The item could not be archived.';
+
+  @override
+  String get invRestoreFailedAction => 'The item could not be restored.';
+
+  @override
   String get invCreate => 'Create the item';
 
   @override

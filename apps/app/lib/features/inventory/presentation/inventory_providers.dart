@@ -7,12 +7,28 @@ import '../../insights/presentation/insights_providers.dart'
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/inventory.dart';
 
-/// Stock complet d'une ferme : articles et niveaux assembles.
-final stockProvider = FutureProvider.family<List<StockLine>, String>((
+/// Articles et niveaux d'une ferme, archives compris.
+///
+/// L'historique en tire ses noms : un article archive garde ses mouvements.
+final allStockProvider = FutureProvider.family<List<StockLine>, String>((
   ref,
   farmId,
 ) {
-  return ref.watch(inventoryRepositoryProvider).stock(farmId);
+  return ref
+      .watch(inventoryRepositoryProvider)
+      .stock(farmId, activeOnly: false);
+});
+
+/// Stock d'une ferme : les articles en service.
+final stockProvider = FutureProvider.family<List<StockLine>, String>((
+  ref,
+  farmId,
+) async {
+  final lines = await ref.watch(allStockProvider(farmId).future);
+  return <StockLine>[
+    for (final line in lines)
+      if (line.item.isActive) line,
+  ];
 });
 
 /// Aliment seulement.
@@ -133,6 +149,7 @@ DateTime recentExitsSince(DateTime now) =>
 /// Relit tout ce qui depend du stock, apres une saisie.
 void invalidateStock(WidgetRef ref, String farmId) {
   ref
+    ..invalidate(allStockProvider(farmId))
     ..invalidate(stockProvider(farmId))
     ..invalidate(feedStockProvider(farmId))
     ..invalidate(movementsProvider(farmId))
@@ -175,7 +192,7 @@ final stockHistoryProvider =
           ? const <String>[]
           : <String>[
               for (final line in await ref.watch(
-                stockProvider(query.farmId).future,
+                allStockProvider(query.farmId).future,
               ))
                 if (line.item.name.toLowerCase().contains(needle)) line.item.id,
             ];

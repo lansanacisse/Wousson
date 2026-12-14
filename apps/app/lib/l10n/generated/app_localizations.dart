@@ -3883,6 +3883,78 @@ abstract class AppLocalizations {
   /// **'Ration retirée.'**
   String get invRationRemoved;
 
+  /// No description provided for @invNameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».'**
+  String get invNameTaken;
+
+  /// No description provided for @invStateArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivés'**
+  String get invStateArchived;
+
+  /// No description provided for @invArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get invArchived;
+
+  /// No description provided for @invArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver l’article'**
+  String get invArchive;
+
+  /// No description provided for @invRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir l’article'**
+  String get invRestore;
+
+  /// No description provided for @invArchiveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver « {name} » ?'**
+  String invArchiveTitle(String name);
+
+  /// No description provided for @invArchiveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.'**
+  String get invArchiveBody;
+
+  /// No description provided for @invArchiveRemaining.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il lui reste {quantity} en stock.'**
+  String invArchiveRemaining(String quantity);
+
+  /// No description provided for @invArchivedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article archivé.'**
+  String get invArchivedDone;
+
+  /// No description provided for @invRestoredDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article rétabli.'**
+  String get invRestoredDone;
+
+  /// No description provided for @invArchiveFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article n’a pas pu être archivé.'**
+  String get invArchiveFailedAction;
+
+  /// No description provided for @invRestoreFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’article n’a pas pu être rétabli.'**
+  String get invRestoreFailedAction;
+
   /// No description provided for @invCreate.
   ///
   /// In fr, this message translates to:

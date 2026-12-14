@@ -62,9 +62,10 @@ class InventoryRepository {
   Future<List<StockLine>> stock(
     String farmId, {
     InventoryCategory? category,
+    bool activeOnly = true,
   }) async {
     final [itemRows, levelMap] = await Future.wait<Object>([
-      items(farmId, category: category),
+      items(farmId, category: category, activeOnly: activeOnly),
       levels(farmId),
     ]);
 
@@ -326,6 +327,11 @@ class InventoryRepository {
       'daily_ration_per_hen': ration,
     });
   }
+
+  /// Archive ou retablit un article. Archive, il quitte l'inventaire, les
+  /// alertes, les saisies et la ration automatique ; ses mouvements restent.
+  Future<InventoryItem> setItemActive(String itemId, {required bool active}) =>
+      _updateItem(itemId, <String, Object?>{'is_active': active});
 
   /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
   /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.

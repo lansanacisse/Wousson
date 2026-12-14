@@ -45,12 +45,14 @@ class InventoryScreen extends ConsumerWidget {
 enum _StockState {
   all,
   normal,
-  low;
+  low,
+  archived;
 
   String labelIn(AppLocalizations l) => switch (this) {
     _StockState.all => l.invStateAll,
     _StockState.normal => l.invStateNormal,
     _StockState.low => l.invStateLow,
+    _StockState.archived => l.invStateArchived,
   };
 }
 
@@ -104,6 +106,7 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
     final needle = _query.trim().toLowerCase();
 
     final kept = lines.where((line) {
+      if (line.item.isActive == (_state == _StockState.archived)) return false;
       if (_category != null && line.item.category != _category) return false;
 
       final below = line.isBelowThreshold;
@@ -188,7 +191,7 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
   @override
   Widget build(BuildContext context) {
     final farmId = widget.farmId;
-    final stock = ref.watch(stockProvider(farmId));
+    final stock = ref.watch(allStockProvider(farmId));
     final access = ref.watch(accessProvider);
     final canWrite = access.can(Permissions.inventoryCreate);
     final canExit = access.can(Permissions.inventoryConsume);
@@ -200,9 +203,13 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
           title: context.l10n.invUnavailableTitle,
           description: context.l10n.invUnavailableDescription,
           details: '$error',
-          onRetry: () => ref.invalidate(stockProvider(farmId)),
+          onRetry: () => ref.invalidate(allStockProvider(farmId)),
         ),
-        data: (lines) {
+        data: (all) {
+          final lines = <StockLine>[
+            for (final line in all)
+              if (line.item.isActive) line,
+          ];
           final feed = <StockLine>[
             for (final line in lines)
               if (line.item.category == InventoryCategory.feed) line,
@@ -212,7 +219,7 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
           ).isMobile;
 
           // Un article supprime ou d'une autre ferme ne reste pas choisi.
-          final selected = lines
+          final selected = all
               .where((line) => line.item.id == _selected?.id)
               .firstOrNull
               ?.item;
@@ -222,7 +229,7 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
             // autre appareil a saisi.
             onRefresh: () async {
               invalidateStock(ref, farmId);
-              await ref.read(stockProvider(farmId).future);
+              await ref.read(allStockProvider(farmId).future);
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -231,8 +238,8 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
                     _sideBySideWidth + WoussonSpacing.lg * 2;
 
                 final inventory = _InventoryBlock(
-                  lines: lines,
-                  visible: _visible(lines),
+                  lines: all,
+                  visible: _visible(all),
                   farmId: farmId,
                   canWrite: canWrite,
                   compact: compact,
@@ -270,7 +277,7 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
                 final panel = StockSidePanel(
                   key: _panelKey,
                   farmId: farmId,
-                  lines: lines,
+                  lines: all,
                   item: selected,
                   onClearItem: () => setState(() => _selected = null),
                   onNewExit: canExit && feed.isNotEmpty
@@ -688,6 +695,15 @@ class _FilterBar extends StatelessWidget {
       for (final c in InventoryCategory.values)
         if (lines.any((line) => line.item.category == c)) c,
     ];
+    // « Archives » ne se propose que s'il y en a ; choisi, il reste dans la
+    // liste meme apres avoir retabli le dernier.
+    final states = <_StockState>[
+      for (final s in _StockState.values)
+        if (s != _StockState.archived ||
+            s == state ||
+            lines.any((line) => !line.item.isActive))
+          s,
+    ];
 
     if (compact) {
       return Padding(
@@ -716,6 +732,7 @@ class _FilterBar extends StatelessWidget {
                 isScrollControlled: true,
                 builder: (_) => _FiltersSheet(
                   present: present,
+                  states: states,
                   category: category,
                   state: state,
                   onCategory: onCategory,
@@ -772,7 +789,7 @@ class _FilterBar extends StatelessWidget {
               isExpanded: true,
               decoration: InputDecoration(labelText: context.l10n.invState),
               items: <DropdownMenuItem<_StockState>>[
-                for (final s in _StockState.values)
+                for (final s in states)
                   DropdownMenuItem<_StockState>(
                     value: s,
                     child: Text(s.labelIn(context.l10n)),
@@ -816,6 +833,7 @@ class _FilterBar extends StatelessWidget {
 class _FiltersSheet extends StatelessWidget {
   const _FiltersSheet({
     required this.present,
+    required this.states,
     required this.category,
     required this.state,
     required this.onCategory,
@@ -823,6 +841,7 @@ class _FiltersSheet extends StatelessWidget {
   });
 
   final List<InventoryCategory> present;
+  final List<_StockState> states;
   final InventoryCategory? category;
   final _StockState state;
   final ValueChanged<InventoryCategory?> onCategory;
@@ -875,7 +894,7 @@ class _FiltersSheet extends StatelessWidget {
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
               children: <Widget>[
-                for (final s in _StockState.values)
+                for (final s in states)
                   ChoiceChip(
                     label: Text(s.labelIn(context.l10n)),
                     selected: state == s,
@@ -1338,6 +1357,12 @@ class _State extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!line.item.isActive) {
+      return WoussonBadge(
+        label: context.l10n.invArchived,
+        tone: WoussonBadgeTone.pending,
+      );
+    }
     // UN SEUIL SAISI N'EST PAS « SANS SEUIL ». Un article neuf n'a pas
     // encore de niveau : l'essai du 18 novembre y lisait « Sans seuil »
     // alors que le seuil venait d'etre saisi.
@@ -1416,7 +1441,10 @@ class _RowActions extends ConsumerWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (labelled) ...<Widget>[
+          // Un article archive ne se saisit plus : il se retablit d'abord.
+          if (!line.item.isActive)
+            const SizedBox.shrink()
+          else if (labelled) ...<Widget>[
             WoussonButton.primary(
               label: l.invEntry,
               icon: Icons.arrow_downward,

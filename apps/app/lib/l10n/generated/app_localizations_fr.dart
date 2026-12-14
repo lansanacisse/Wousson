@@ -2178,6 +2178,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invRationRemoved => 'Ration retirée.';
 
   @override
+  String get invNameTaken =>
+      'Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».';
+
+  @override
+  String get invStateArchived => 'Archivés';
+
+  @override
+  String get invArchived => 'Archivé';
+
+  @override
+  String get invArchive => 'Archiver l’article';
+
+  @override
+  String get invRestore => 'Rétablir l’article';
+
+  @override
+  String invArchiveTitle(String name) {
+    return 'Archiver « $name » ?';
+  }
+
+  @override
+  String get invArchiveBody =>
+      'L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.';
+
+  @override
+  String invArchiveRemaining(String quantity) {
+    return 'Il lui reste $quantity en stock.';
+  }
+
+  @override
+  String get invArchivedDone => 'Article archivé.';
+
+  @override
+  String get invRestoredDone => 'Article rétabli.';
+
+  @override
+  String get invArchiveFailedAction => 'L’article n’a pas pu être archivé.';
+
+  @override
+  String get invRestoreFailedAction => 'L’article n’a pas pu être rétabli.';
+
+  @override
   String get invCreate => 'Créer l’article';
 
   @override

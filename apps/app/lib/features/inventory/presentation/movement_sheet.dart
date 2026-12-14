@@ -418,12 +418,17 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       Navigator.of(context).pop(created);
     } on Object catch (error) {
       if (!mounted) return;
+      final failure = describeFailure(
+        error,
+        action: context.l10n.invCreateFailedAction,
+      );
       setState(() {
         _submitting = false;
-        _error = describeFailure(
-          error,
-          action: context.l10n.invCreateFailedAction,
-        ).message;
+        // Le nom est unique par ferme, articles archives compris : le seul
+        // conflit possible a la creation.
+        _error = failure.kind == FailureKind.conflict
+            ? context.l10n.invNameTaken
+            : failure.message;
       });
     }
   }

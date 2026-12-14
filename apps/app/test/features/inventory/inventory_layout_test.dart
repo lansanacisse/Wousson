@@ -844,6 +844,67 @@ void main() {
     });
   });
 
+  group('Un article s’archive', () {
+    testWidgets('il quitte l’inventaire, se retrouve et se rétablit', (
+      tester,
+    ) async {
+      await pumpAt(tester, const Size(1400, 900));
+      expect(find.text('Archivés'), findsNothing);
+
+      await tester.tap(find.text('Eau').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Archiver l’article'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archiver l’article'));
+      await tester.pumpAndSettle();
+
+      // Le stock restant se dit avant de confirmer.
+      expect(
+        find.textContaining('Il lui reste 120 litres en stock.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Archiver l’article'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Article archivé.'), findsOneWidget);
+      // Reste le seul nom du panneau ; plus aucune saisie possible.
+      expect(find.text('Eau'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Entrée'), findsNothing);
+      expect(find.text('Affichage de 1 à 2 sur 2 articles'), findsOneWidget);
+
+      // « Tous » : le filtre d'etat, et le sens de l'historique apres lui.
+      await tester.ensureVisible(find.text('Tous').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tous').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Archivés').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Eau'), findsNWidgets(2));
+      expect(find.text('Son de ble'), findsNothing);
+
+      await tester.ensureVisible(find.text('Rétablir l’article'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rétablir l’article'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Entrée'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('l’historique garde le nom d’un article archivé', (
+      tester,
+    ) async {
+      await pumpAt(
+        tester,
+        const Size(1400, 900),
+        stock: <StockLine>[line(archive(son), 10), line(eau, 120)],
+        movements: <InventoryMovement>[movement],
+      );
+      expect(find.text('Son de ble'), findsOneWidget);
+      expect(find.text('−50 kg'), findsOneWidget);
+      expect(find.text('Inconnu'), findsNothing);
+    });
+  });
+
   testWidgets('le responsable lit les stocks sans pouvoir les ecrire', (
     tester,
   ) async {
@@ -866,6 +927,19 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsNothing);
   });
 }
+
+InventoryItem archive(InventoryItem item, {bool active = false}) =>
+    InventoryItem(
+      id: item.id,
+      organizationId: item.organizationId,
+      farmId: item.farmId,
+      name: item.name,
+      category: item.category,
+      unit: item.unit,
+      reorderThreshold: item.reorderThreshold,
+      dailyRationPerHen: item.dailyRationPerHen,
+      isActive: active,
+    );
 
 /// Ferme courante figee : l'ecran est garde par `CurrentFarmGuard`.
 class StubCurrentFarm extends CurrentFarm {
@@ -914,6 +988,24 @@ class FakeInventoryRepository implements InventoryRepository {
     return _replace(itemId, (item) => (item.reorderThreshold, ration));
   }
 
+  @override
+  Future<InventoryItem> setItemActive(
+    String itemId, {
+    required bool active,
+  }) async {
+    stockLines = <StockLine>[
+      for (final line in stockLines)
+        if (line.item.id != itemId)
+          line
+        else
+          StockLine(
+            item: archive(line.item, active: active),
+            level: line.level,
+          ),
+    ];
+    return stockLines.firstWhere((line) => line.item.id == itemId).item;
+  }
+
   /// Rejoue l'article avec un autre couple (seuil, ration).
   InventoryItem _replace(
     String itemId,
@@ -945,8 +1037,10 @@ class FakeInventoryRepository implements InventoryRepository {
   Future<List<StockLine>> stock(
     String farmId, {
     InventoryCategory? category,
+    bool activeOnly = true,
   }) async => stockLines
       .where((line) => category == null || line.item.category == category)
+      .where((line) => !activeOnly || line.item.isActive)
       .toList(growable: false);
 
   @override

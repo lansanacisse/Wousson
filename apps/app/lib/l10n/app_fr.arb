@@ -1265,6 +1265,32 @@
   "invRationFailedAction": "La ration n’a pas pu être enregistrée.",
   "invRationSaved": "Ration enregistrée.",
   "invRationRemoved": "Ration retirée.",
+  "invNameTaken": "Un article de cette ferme porte déjà ce nom. S’il est archivé, rétablissez-le depuis le filtre « Archivés ».",
+  "invStateArchived": "Archivés",
+  "invArchived": "Archivé",
+  "invArchive": "Archiver l’article",
+  "invRestore": "Rétablir l’article",
+  "invArchiveTitle": "Archiver « {name} » ?",
+  "@invArchiveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invArchiveBody": "L’article quitte l’inventaire, les alertes, les saisies et la ration automatique. Son historique reste, et vous pourrez le rétablir.",
+  "invArchiveRemaining": "Il lui reste {quantity} en stock.",
+  "@invArchiveRemaining": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "invArchivedDone": "Article archivé.",
+  "invRestoredDone": "Article rétabli.",
+  "invArchiveFailedAction": "L’article n’a pas pu être archivé.",
+  "invRestoreFailedAction": "L’article n’a pas pu être rétabli.",
   "invCreate": "Créer l’article",
   "invReverseTooltip": "Annuler ce mouvement",
   "finStatusDraft": "Brouillon",

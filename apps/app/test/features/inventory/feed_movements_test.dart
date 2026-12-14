@@ -208,6 +208,7 @@ class FakeInventoryRepository implements InventoryRepository {
   Future<List<StockLine>> stock(
     String farmId, {
     InventoryCategory? category,
+    bool activeOnly = true,
   }) async => stockLines
       .where((line) => category == null || line.item.category == category)
       .toList(growable: false);
@@ -343,6 +344,10 @@ class FakeInventoryRepository implements InventoryRepository {
     String itemId,
     double? threshold,
   ) => throw UnimplementedError();
+
+  @override
+  Future<InventoryItem> setItemActive(String itemId, {required bool active}) =>
+      throw UnimplementedError();
 
   @override
   Future<InventoryItem> updateDailyRation(String itemId, double? ration) =>
