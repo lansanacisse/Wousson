@@ -4933,6 +4933,18 @@ abstract class AppLocalizations {
   /// **'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Rétablir la vente ne les rétablira pas : l’argent déjà reçu se ressaisira. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.'**
   String get finCancelSaleExplanation;
 
+  /// No description provided for @finRestoreSaleQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir cette vente ?'**
+  String get finRestoreSaleQuestion;
+
+  /// No description provided for @finRestoreSaleExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle revient dans le chiffre d’affaires, sans ses encaissements annulés : elle sera due en entier. Ressaisissez ensuite l’argent déjà reçu.'**
+  String get finRestoreSaleExplanation;
+
   /// No description provided for @finSaleRestoredWithoutPayments.
   ///
   /// In fr, this message translates to:

@@ -10,7 +10,6 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
@@ -104,10 +103,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             hatchDate: _hatchDate,
           );
 
-      ref
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(livestockMetricsProvider);
+      invalidateLivestock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(this.context).pop();

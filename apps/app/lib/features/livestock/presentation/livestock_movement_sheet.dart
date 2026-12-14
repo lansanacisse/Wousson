@@ -17,7 +17,6 @@ import '../../../shared/widgets/wousson_text_field.dart';
 import '../../billing/presentation/entry_lock.dart';
 import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'arrival_actions.dart';
@@ -164,19 +163,12 @@ class _LivestockMovementSheetState
         );
       }
 
-      ref
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(livestockMetricsProvider);
+      invalidateLivestock(ref, widget.farmId);
 
       // LA FERME QUI RECOIT A CHANGE ELLE AUSSI. Sans cela son effectif
       // resterait celui d'avant jusqu'au prochain demarrage, et deux
       // ecrans donneraient deux nombres pour la meme ferme.
-      if (destination != null) {
-        ref
-          ..invalidate(farmPopulationProvider(destination))
-          ..invalidate(livestockEventsProvider(destination));
-      }
+      if (destination != null) invalidateLivestock(ref, destination);
 
       if (!mounted) return;
       Navigator.of(context).pop(

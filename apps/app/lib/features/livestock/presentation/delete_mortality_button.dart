@@ -11,7 +11,6 @@ import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
 
@@ -99,11 +98,7 @@ class _DeleteMortalityButtonState extends ConsumerState<DeleteMortalityButton> {
 
     try {
       await ref.read(livestockRepositoryProvider).deleteMortality(widget.event);
-      ref
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockMetricsProvider)
-        ..invalidate(productionMetricsProvider);
+      invalidateLivestock(ref, widget.farmId);
       messenger.showSnackBar(SnackBar(content: Text(l10n.lsMortalityDeleted)));
     } on Object catch (error) {
       messenger.showSnackBar(

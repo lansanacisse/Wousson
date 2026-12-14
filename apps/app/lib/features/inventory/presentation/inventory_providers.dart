@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../shared/models/measurement_unit.dart';
+import '../../insights/presentation/insights_providers.dart'
+    show feedMetricsProvider, productionCostProvider;
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/inventory.dart';
 
@@ -116,7 +118,7 @@ String? commonFeedUnit(Iterable<StockLine> lines) {
 DateTime recentExitsSince(DateTime now) =>
     DateTime(now.year, now.month, now.day - 6);
 
-/// Relit tout ce que la page Stocks affiche, apres une saisie.
+/// Relit tout ce qui depend du stock, apres une saisie.
 void invalidateStock(WidgetRef ref, String farmId) {
   ref
     ..invalidate(stockProvider(farmId))
@@ -126,6 +128,9 @@ void invalidateStock(WidgetRef ref, String farmId) {
     ..invalidate(itemMovementsProvider)
     ..invalidate(stockHistoryProvider)
     ..invalidate(relatedMovementsProvider)
+    // L'aliment pese sur le cout quand il sort du stock (ADR-045).
+    ..invalidate(feedMetricsProvider)
+    ..invalidate(productionCostProvider)
     // Un stock qui passe sous son seuil, ou le retrouve, change les
     // alertes : elles se recalculent sans attendre un rechargement.
     ..invalidate(notificationsProvider);

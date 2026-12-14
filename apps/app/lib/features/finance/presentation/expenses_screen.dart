@@ -428,11 +428,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
             reason: reason,
             operationId: const Uuid().v4(),
           );
-      ref
-        ..invalidate(expensesProvider)
-        ..invalidate(expenseTotalsProvider)
-        ..invalidate(financeMetricsProvider)
-        ..invalidate(productionCostProvider);
+      invalidateExpenses(ref);
       invalidateStock(ref, widget.farmId);
     } on Object catch (error) {
       if (!mounted) return;
@@ -499,11 +495,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
         _ExpenseAction.restore => repository.restoreExpense(widget.expense),
         _ExpenseAction.edit => Future<void>.value(),
       };
-      ref
-        ..invalidate(expensesProvider)
-        ..invalidate(expenseTotalsProvider)
-        ..invalidate(financeMetricsProvider)
-        ..invalidate(productionCostProvider);
+      invalidateExpenses(ref);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);

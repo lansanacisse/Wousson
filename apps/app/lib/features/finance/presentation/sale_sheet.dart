@@ -17,11 +17,7 @@ import '../../../shared/widgets/wousson_unit_field.dart';
 import '../../contacts/domain/contact.dart';
 import '../../contacts/presentation/contact_field.dart';
 import '../../contacts/presentation/contacts_providers.dart';
-import '../../insights/presentation/insights_providers.dart'
-    show financeMetricsProvider;
 import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
-import '../../livestock/presentation/livestock_providers.dart';
-import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/amount_entry.dart';
 import '../domain/egg_stock.dart';
 import '../domain/finance.dart';
@@ -261,16 +257,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
       }
       if (contact != null) invalidateContacts(ref, contactId: contact.id);
 
-      ref
-        ..invalidate(salesProvider(widget.farmId))
-        ..invalidate(periodSalesProvider)
-        ..invalidate(financeMetricsProvider)
-        ..invalidate(receivablesProvider(widget.farmId))
-        ..invalidate(saleBalancesProvider(widget.farmId))
-        // Une reforme vendue sort des betes : le cheptel se relit.
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(notificationsProvider);
+      invalidateSales(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();

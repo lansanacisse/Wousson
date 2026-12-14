@@ -9,7 +9,6 @@ import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_notification.dart';
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
 import 'collection_providers.dart';
@@ -77,10 +76,7 @@ class _CorrectCollectionSheetState
             broken: _broken,
           );
 
-      ref
-        ..invalidate(recentCollectionsProvider(widget.farmId))
-        ..invalidate(todayCollectionProvider(widget.farmId))
-        ..invalidate(productionCostProvider);
+      invalidateCollections(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();

@@ -12,11 +12,11 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../contacts/presentation/contacts_providers.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
-import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import 'finance_providers.dart';
 
@@ -104,12 +104,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             externalReference: reference.isEmpty ? null : reference,
           );
 
-      ref
-        ..invalidate(receivablesProvider(widget.farmId))
-        ..invalidate(saleBalancesProvider(widget.farmId))
-        ..invalidate(paymentsProvider(widget.sale.id))
-        // Une creance reglee perd son alerte de retard.
-        ..invalidate(notificationsProvider);
+      invalidateSales(ref, widget.farmId);
+      final contactId = widget.sale.contactId;
+      if (contactId != null) invalidateContacts(ref, contactId: contactId);
 
       if (!mounted) return;
       Navigator.of(context).pop();

@@ -10,7 +10,6 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
@@ -56,11 +55,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
           );
 
       // Les deux taux changent de denominateur.
-      ref
-        ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId))
-        ..invalidate(livestockMetricsProvider)
-        ..invalidate(productionMetricsProvider);
+      invalidateLivestock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop(

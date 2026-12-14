@@ -10,7 +10,6 @@ import '../../billing/presentation/entry_lock.dart';
 import '../../finance/domain/period_closure.dart' show formatLongDate;
 import '../../finance/presentation/finance_providers.dart'
     show closureCalendarProvider;
-import '../../insights/presentation/insights_providers.dart';
 import '../domain/egg_collection.dart';
 import 'collection_providers.dart';
 
@@ -97,12 +96,7 @@ class _DeleteCollectionButtonState
 
     try {
       await ref.read(collectionsRepositoryProvider).delete(widget.collection);
-      ref
-        ..invalidate(monthlyCollectionsProvider)
-        ..invalidate(recentCollectionsProvider(widget.farmId))
-        ..invalidate(todayCollectionProvider(widget.farmId))
-        ..invalidate(productionMetricsProvider)
-        ..invalidate(productionCostProvider);
+      invalidateCollections(ref, widget.farmId);
       messenger.showSnackBar(SnackBar(content: Text(l10n.prodDeleted)));
     } on Object catch (error) {
       messenger.showSnackBar(

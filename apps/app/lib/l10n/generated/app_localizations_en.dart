@@ -2759,6 +2759,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be removed from revenue and receivables, and its payments will be cancelled with it. Restoring the sale will not restore them: money already received must be entered again. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
 
   @override
+  String get finRestoreSaleQuestion => 'Restore this sale?';
+
+  @override
+  String get finRestoreSaleExplanation =>
+      'It returns to revenue without its cancelled payments: the full amount will be due. Then enter the money already received again.';
+
+  @override
   String get finSaleRestoredWithoutPayments =>
       'Sale restored. Its cancelled payments do not come back: enter the money already received again.';
 
