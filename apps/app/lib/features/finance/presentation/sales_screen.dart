@@ -406,10 +406,12 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
       ),
       onSelected: _run,
       itemBuilder: (context) => <PopupMenuEntry<_SaleAction>>[
-        PopupMenuItem<_SaleAction>(
-          value: _SaleAction.edit,
-          child: Text(context.l10n.finCorrect),
-        ),
+        // Annulee, elle ne pese plus nulle part : on la retablit d'abord.
+        if (!cancelled)
+          PopupMenuItem<_SaleAction>(
+            value: _SaleAction.edit,
+            child: Text(context.l10n.finCorrect),
+          ),
         if (cancelled)
           PopupMenuItem<_SaleAction>(
             value: _SaleAction.restore,
