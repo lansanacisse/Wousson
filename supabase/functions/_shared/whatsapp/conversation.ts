@@ -281,7 +281,7 @@ export function converse(message: Inbound, state: State | null, ctx: Context): T
     }
     default:
       // Une étape que cette version ne connaît plus, gardée en base avant
-      // un déploiement (les œufs sales, ADR-053) : on repart du début.
+      // un déploiement : on repart du début.
       return start(ctx);
   }
 }

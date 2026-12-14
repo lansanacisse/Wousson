@@ -285,8 +285,8 @@ export async function seed(client) {
 
   // LE TARIF EST UNE LIGNE A PART DEPUIS L'ADR-019. `plans.price_amount`
   // reste le prix de reference affiche ; ce qui est reellement debite se
-  // lit dans `plan_prices`, par devise, parce que ni Stripe ni PayPal ne
-  // facturent en GNF. Une offre sans ligne ici n'est payable par personne.
+  // lit dans `plan_prices`, par devise, parce que la carte ne debite pas le
+  // GNF. Une offre sans ligne ici n'est payable par personne.
   await client.query(
     `insert into public.plan_prices (plan_id, currency, billing_interval, amount)
      values ($1, 'GNF', 'month', 0)`,

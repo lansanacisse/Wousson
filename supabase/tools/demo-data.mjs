@@ -108,7 +108,6 @@ function collectesSurUneAnnee(jours, effectifNominal, graine) {
       trays: Math.floor(oeufs / 30),
       units: oeufs % 30,
       broken: suivant() < 0.35 ? Math.ceil(suivant() * 4) : 0,
-      dirty: suivant() < 0.5 ? Math.ceil(suivant() * 6) : 0,
     });
   }
 

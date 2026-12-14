@@ -54,7 +54,11 @@ est une donnée perdue.
 2. **Dans la PR suivante**, une fois le build de `main` en ligne et la fonction
    WhatsApp redéployée : suppression de la colonne. Les contraintes ne portent
    plus que sur les cassés : jamais négatifs, jamais plus nombreux que le
-   total.
+   total. **Fait le 12 décembre 2026** par la migration
+   `20261212140000_retrait_des_oeufs_sales.sql`, une fois l’application Web
+   publiée sans la colonne. Seules ses deux contraintes en dépendaient
+   encore ; elles se reposent sous les mêmes noms. La valeur unique encore
+   portée (un œuf, le 18 novembre) part avec la colonne.
 
 **Les migrations déjà appliquées gardent le mot.** Elles ne se modifient pas.
 Celle de l’organisation de démonstration, retirée depuis (ADR-031), en fait
@@ -73,9 +77,10 @@ partie.
 
 ## Vérifications
 
-* Tests base : le stock d’œufs ne retranche que les cassés et les ventes ; une
-  collecte avec une valeur `dirty` héritée compte ses œufs comme bons ;
-  `production_by_period` ne rend plus que les cassés.
+* Tests base : le stock d’œufs ne retranche que les cassés et les ventes ;
+  `production_by_period` ne rend plus que les cassés ; la colonne `dirty`
+  n’existe plus, et des cassés négatifs ou plus nombreux que le total sont
+  refusés.
 * Application : aucun champ, libellé ni affichage d’œufs sales. Le contrôle du
   français et la parité avec le site public restent verts.
 * WhatsApp : la conversation passe des cassés au récapitulatif, et le

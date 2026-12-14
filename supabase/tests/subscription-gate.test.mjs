@@ -305,16 +305,15 @@ export async function run(client) {
   // ===================================================================
 
   // UNE LISTE, NON UN TYPE ENUMERE. Un moyen de paiement n'est pas une
-  // categorie fermee comme un statut : Orange Money aujourd'hui, MTN ou
-  // Wave demain selon les pays. Une contrainte de verification s'etend en
+  // categorie fermee comme un statut : Paddle aujourd'hui, MTN ou Wave
+  // demain selon les pays. Une contrainte de verification s'etend en
   // une ligne et se teste dans la transaction qui la pose ; un type
   // enumere interdit d'employer une valeur ajoutee avant de valider.
   for (const fournisseur of [
-    'orange_money',
+    'paddle',
     'mtn_money',
     'wave',
     'mobile_money',
-    'stripe',
     'bank_transfer',
     'manual',
   ]) {
@@ -350,6 +349,23 @@ export async function run(client) {
     !inconnu.ok && inconnu.code === '23503',
     inconnu.code ?? 'accepte',
   );
+
+  // Retires de la liste (ADR-054, second temps).
+  for (const retire of ['orange_money', 'paypal', 'stripe']) {
+    const essai = await asUser(client, ids.platform, () =>
+      callOrCode(
+        client,
+        `select public.set_subscription(
+                  $1, 'standard', 'active', now() + interval '30 days', $2)`,
+        [ids.orgA, retire],
+      ),
+    );
+    check(
+      `${retire} n est plus un fournisseur`,
+      !essai.ok && essai.code === '23503',
+      essai.code ?? 'accepte',
+    );
+  }
 
   // LE CLIENT ENCAISSE AUSSI SES PROPRES VENTES, et « mobile money » ne
   // disait pas lequel. Un exploitant qui rapproche ses comptes veut savoir

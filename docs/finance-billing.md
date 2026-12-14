@@ -200,8 +200,10 @@ désactivé en base et `year` est refusé au checkout.
 * **Prix hors taxe** ; la TVA est celle de Paddle.
 * Stripe, PayPal et Orange Money sont retirés (confirmation du 11 décembre
   2026) : fonctions, adaptateurs et secrets en premier temps, lignes
-  désactivées dans `payment_providers` (historiques conservés). Les lignes
-  elles-mêmes tombent dans un second temps ; voir l'ADR-054.
+  désactivées dans `payment_providers` (historiques conservés). Second temps,
+  le 12 décembre 2026 : les trois lignes sont supprimées
+  (`20261212150000_retrait_stripe_paypal_orange_money_etape_2.sql`), aucun
+  historique ne les citant ; voir l'ADR-054.
 
 ### L'offre a deux prix, parce qu'elle a deux publics
 

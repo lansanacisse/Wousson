@@ -24,8 +24,12 @@ async function tenter(client, sql, params = []) {
   }
 }
 
+// Un fournisseur d'essai en francs guineens, pose dans la transaction : le
+// rail est neutre, et Paddle ne debite que l'euro.
+const RAIL = 'rail_essai';
+
 /// L'intention, telle que le responsable la demande.
-const ouvrir = (client, fournisseur = 'orange_money', plan = 'standard') =>
+const ouvrir = (client, fournisseur = RAIL, plan = 'standard') =>
   tenter(
     client,
     'select public.start_subscription_checkout($1, $2) as r',
@@ -81,22 +85,31 @@ export async function run(client) {
   group('Un fournisseur non propose ne recoit aucune intention');
   // ===================================================================
 
-  // L'ETAT DE PRODUCTION, VERIFIE AVANT D'ETRE CONTOURNE. Tant que le
-  // paiement en ligne est suspendu, aucune reference ne part vers un
-  // fournisseur dont les fonctions ne sont pas deployees.
-  const suspendu = await asUser(client, ids.aManager, () => ouvrir(client));
-  check(
-    'le serveur refuse un fournisseur retire de l offre',
-    !suspendu.ok && /Moyen de paiement indisponible/.test(suspendu.message),
-    suspendu.ok ? 'intention ouverte' : suspendu.message,
+  await client.query(
+    `insert into public.payment_providers
+       (code, label, kind, currencies, hosted_checkout,
+        is_client_selectable, is_active)
+     values ($1, 'Rail d essai', 'mobile_money',
+             array['GNF']::public.currency_code[], true, false, false)`,
+    [RAIL],
   );
 
-  // La suite verifie le rail lui-meme : on le rouvre, dans la transaction
-  // annulee, comme le fera le jour de la relance.
+  // Aucune reference ne part vers un fournisseur hors de l'offre, ni vers
+  // un fournisseur retire (ADR-054).
+  for (const absent of [RAIL, 'orange_money']) {
+    const suspendu = await asUser(client, ids.aManager, () => ouvrir(client, absent));
+    check(
+      `le serveur refuse ${absent}, hors de l offre`,
+      !suspendu.ok && /Moyen de paiement indisponible/.test(suspendu.message),
+      suspendu.ok ? 'intention ouverte' : suspendu.message,
+    );
+  }
+
   await client.query(
     `update public.payment_providers
      set is_client_selectable = true, is_active = true
-     where code in ('orange_money', 'paypal', 'stripe')`,
+     where code = $1`,
+    [RAIL],
   );
 
   const intention = await asUser(client, ids.aManager, () => ouvrir(client));
@@ -199,26 +212,26 @@ export async function run(client) {
   group('Un fournisseur qui ne regle pas la devise du plan est refuse');
   // ===================================================================
 
-  // L'OFFRE A DEUX PRIX, PARCE QU'ELLE A DEUX PUBLICS : 150 000 GNF chez
-  // Orange Money, 22 EUR HT chez PayPal et Stripe, le proprietaire d'une
-  // ferme guineenne vit souvent en Europe. La devise n'est jamais recue de
+  // L'OFFRE A DEUX PRIX, PARCE QU'ELLE A DEUX PUBLICS : 150 000 GNF de
+  // reference, 22 EUR HT par carte, le proprietaire d'une ferme guineenne
+  // vit souvent en Europe. La devise n'est jamais recue de
   // l'appelant : elle se deduit de ce que le fournisseur debite.
-  const paypalOuvert = await asUser(client, ids.aManager, () =>
-    ouvrir(client, 'paypal'),
+  const carteOuverte = await asUser(client, ids.aManager, () =>
+    ouvrir(client, 'paddle'),
   );
-  check('PayPal ouvre un reglement', paypalOuvert.ok, paypalOuvert.message ?? '');
+  check('la carte ouvre un reglement', carteOuverte.ok, carteOuverte.message ?? '');
   expectEqual(
     'la devise est deduite, jamais recue',
-    paypalOuvert.value.r.currency.trim(),
+    carteOuverte.value.r.currency.trim(),
     'EUR',
   );
   expectEqual(
     'et le prix est celui de sa devise',
-    Number(paypalOuvert.value.r.amount),
+    Number(carteOuverte.value.r.amount),
     22,
   );
 
-  const referencePaypal = paypalOuvert.value.r.reference;
+  const referenceCarte = carteOuverte.value.r.reference;
 
   // SANS TARIF DANS SA DEVISE, LE REFUS TOMBE A LA CREATION DE
   // L'INTENTION, avec un message qui le dit, et non a la page du
@@ -231,18 +244,18 @@ export async function run(client) {
      where currency = 'EUR'`,
   );
 
-  const paypalSansTarif = await asUser(client, ids.aManager, () =>
-    ouvrir(client, 'paypal', 'standard'),
+  const carteSansTarif = await asUser(client, ids.aManager, () =>
+    ouvrir(client, 'paddle', 'standard'),
   );
   check(
     'un fournisseur sans tarif dans sa devise est refuse',
-    !paypalSansTarif.ok && paypalSansTarif.code === '22023',
-    paypalSansTarif.code ?? 'accepte',
+    !carteSansTarif.ok && carteSansTarif.code === '22023',
+    carteSansTarif.code ?? 'accepte',
   );
   check(
     'et le message dit lequel',
-    (paypalSansTarif.message ?? '').includes('PayPal'),
-    paypalSansTarif.message ?? '',
+    (carteSansTarif.message ?? '').includes('Carte bancaire'),
+    carteSansTarif.message ?? '',
   );
 
   await client.query('rollback to savepoint sans_euro');
@@ -253,8 +266,8 @@ export async function run(client) {
   // ===================================================================
 
   const regle = await regler(client, [
-    'orange_money',
-    'evt-orange-1',
+    RAIL,
+    'evt-rail-1',
     reference,
     'txn-1',
     150000,
@@ -273,8 +286,8 @@ export async function run(client) {
   // IDEMPOTENCE. Le meme evenement rejoue ne prolonge rien, et ne leve pas
   // d'erreur : un webhook qui echoue est rejoue indefiniment.
   const rejeu = await regler(client, [
-    'orange_money',
-    'evt-orange-1',
+    RAIL,
+    'evt-rail-1',
     reference,
     'txn-1',
     150000,
@@ -293,8 +306,8 @@ export async function run(client) {
   // UN AUTRE EVENEMENT SUR LE MEME PAIEMENT NON PLUS. Un fournisseur qui
   // emet deux types pour un seul encaissement ne doit pas donner deux mois.
   const autreEvenement = await regler(client, [
-    'orange_money',
-    'evt-orange-2',
+    RAIL,
+    'evt-rail-2',
     reference,
     'txn-1',
     150000,
@@ -311,8 +324,8 @@ export async function run(client) {
   // ===================================================================
 
   const inconnue = await regler(client, [
-    'orange_money',
-    'evt-orange-9',
+    RAIL,
+    'evt-rail-9',
     'WSN-ZZZZZZ',
     'txn-9',
     150000,
@@ -336,8 +349,8 @@ export async function run(client) {
   const avantPartiel = await abonnement(client);
 
   const insuffisant = await regler(client, [
-    'orange_money',
-    'evt-orange-3',
+    RAIL,
+    'evt-rail-3',
     refPartielle,
     'txn-3',
     50000,
@@ -358,15 +371,15 @@ export async function run(client) {
 
   const { rows: trace } = await client.query(
     `select event_type from public.subscription_events
-     where provider_event_id = 'evt-orange-3'`,
+     where provider_event_id = 'evt-rail-3'`,
   );
   expectEqual('mais l argent arrive laisse une trace', trace[0]?.event_type, 'payment_failed');
 
   // LA DEVISE AUSSI EST VERIFIEE. Cinquante mille francs guineens et
   // cinquante mille euros ne sont pas le meme paiement.
   const mauvaiseDevise = await regler(client, [
-    'orange_money',
-    'evt-orange-4',
+    RAIL,
+    'evt-rail-4',
     refPartielle,
     'txn-4',
     150000,
@@ -383,8 +396,8 @@ export async function run(client) {
   // transaction aboutie.
   const genereux = await asUser(client, ids.aManager, () => ouvrir(client));
   const genereuse = await regler(client, [
-    'orange_money',
-    'evt-orange-5',
+    RAIL,
+    'evt-rail-5',
     genereux.value.r.reference,
     'txn-5',
     200000,
@@ -400,8 +413,8 @@ export async function run(client) {
   const avance = await asUser(client, ids.aManager, () => ouvrir(client));
 
   await regler(client, [
-    'orange_money',
-    'evt-orange-6',
+    RAIL,
+    'evt-rail-6',
     avance.value.r.reference,
     'txn-6',
     150000,
@@ -431,7 +444,7 @@ export async function run(client) {
 
   const rembourse = await client.query(
     `select public.refund_subscription_payment(
-              'orange_money', 'evt-orange-7', $1, $2, '{}'::jsonb) as r`,
+              '${RAIL}', 'evt-rail-7', $1, $2, '{}'::jsonb) as r`,
     [dernier[0].reference, dernier[0].amount],
   );
   expectEqual('le remboursement est consigne', rembourse.rows[0].r.applied, true);
@@ -452,11 +465,11 @@ export async function run(client) {
   // corps. Un client authentifie n'atteint jamais la premiere ligne.
   for (const appel of [
     `select public.settle_subscription_payment(
-              'orange_money', 'x', 'WSN-AAAAAA', null, 1, 'GNF', '{}'::jsonb)`,
+              '${RAIL}', 'x', 'WSN-AAAAAA', null, 1, 'GNF', '{}'::jsonb)`,
     `select public.fail_subscription_payment(
-              'orange_money', 'x', 'WSN-AAAAAA', 'failed', null, '{}'::jsonb)`,
+              '${RAIL}', 'x', 'WSN-AAAAAA', 'failed', null, '{}'::jsonb)`,
     `select public.refund_subscription_payment(
-              'orange_money', 'x', 'WSN-AAAAAA', 1, '{}'::jsonb)`,
+              '${RAIL}', 'x', 'WSN-AAAAAA', 1, '{}'::jsonb)`,
     `select public.attach_provider_checkout('WSN-AAAAAA', 'x', 'https://x')`,
     'select public.expire_stale_checkouts()',
   ]) {
@@ -547,8 +560,8 @@ export async function run(client) {
   // leve resilierait un abonnement qui vient d'etre paye.
   const apresCoup = await asUser(client, ids.aManager, () => ouvrir(client));
   await regler(client, [
-    'orange_money',
-    'evt-orange-8',
+    RAIL,
+    'evt-rail-8',
     apresCoup.value.r.reference,
     'txn-8',
     150000,
@@ -565,21 +578,20 @@ export async function run(client) {
   group('Approuve n est pas encaisse');
   // ===================================================================
 
-  // LA SEQUENCE QUE PAYPAL IMPOSE, ET QU AUCUN AUTRE N IMPOSAIT : l ordre
-  // approuve arrive d abord, la capture ensuite. Deux evenements pour un
-  // seul paiement.
+  // UN PAIEMENT EN DEUX TEMPS : l ordre approuve arrive d abord, la capture
+  // ensuite. Deux evenements pour un seul paiement.
   //
   // Le premier ne doit rien prolonger, un acheteur qui approuve puis
   // abandonne obtiendrait un mois gratuit, et le second doit prolonger
   // MALGRE le premier : c est la que se joue le passage par `processing`,
-  // un statut que le rail ne traversait pas avant PayPal.
+  // un statut que le rail ne traversait pas au depart.
   const enDeuxTemps = await asUser(client, ids.aManager, () => ouvrir(client));
   const refDeuxTemps = enDeuxTemps.value.r.reference;
   const avantApprobation = await abonnement(client);
 
   const approuve = await client.query(
     `select public.fail_subscription_payment(
-              'orange_money', 'evt-approuve-1', $1, 'processing',
+              '${RAIL}', 'evt-approuve-1', $1, 'processing',
               'ordre approuve', '{}'::jsonb) as r`,
     [refDeuxTemps],
   );
@@ -593,7 +605,7 @@ export async function run(client) {
   );
 
   const capture = await regler(client, [
-    'orange_money',
+    RAIL,
     'evt-capture-1',
     refDeuxTemps,
     'txn-capture-1',
@@ -627,7 +639,7 @@ export async function run(client) {
     `update public.subscription_payments
      set expires_at = now() - interval '1 hour'
      where reference = $1`,
-    [referencePaypal],
+    [referenceCarte],
   );
 
   const perimees = await client.query(
@@ -640,11 +652,11 @@ export async function run(client) {
   );
 
   const apresPeremption = await asUser(client, ids.aManager, () =>
-    ouvrir(client, 'paypal'),
+    ouvrir(client, 'paddle'),
   );
   check(
     'et une nouvelle reference peut etre tiree',
-    apresPeremption.ok && apresPeremption.value.r.reference !== referencePaypal,
+    apresPeremption.ok && apresPeremption.value.r.reference !== referenceCarte,
     apresPeremption.value?.r?.reference ?? apresPeremption.message ?? '',
   );
 }

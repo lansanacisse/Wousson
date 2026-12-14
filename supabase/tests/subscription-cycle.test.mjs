@@ -1,4 +1,5 @@
-// Stripe pilote le cycle, la base decide de l'acces (ADR-038).
+// Le fournisseur pilote le cycle, la base decide de l'acces (ADR-038,
+// ADR-054). Les fonctions sont neutres : Paddle sert de fournisseur.
 //
 // Ce qui est verifie : seule une facture payee avance la periode, un
 // renouvellement s'applique une fois, l'etat recopie ne touche jamais la
@@ -14,14 +15,14 @@ const DENIED = '42501';
 const INVALID = '22023';
 
 async function tenter(client, sql, params = []) {
-  await client.query('savepoint essai_stripe');
+  await client.query('savepoint essai_cycle');
   try {
     const result = await client.query(sql, params);
-    await client.query('release savepoint essai_stripe');
+    await client.query('release savepoint essai_cycle');
     return { ok: true, value: result.rows[0]?.r };
   } catch (error) {
-    await client.query('rollback to savepoint essai_stripe');
-    await client.query('release savepoint essai_stripe');
+    await client.query('rollback to savepoint essai_cycle');
+    await client.query('release savepoint essai_cycle');
     return { ok: false, code: error.code, message: error.message };
   }
 }
@@ -30,7 +31,7 @@ const ouvrir = (client) =>
   asUser(client, ids.bManager, () =>
     tenter(
       client,
-      `select public.start_subscription_checkout('standard', 'stripe') as r`,
+      `select public.start_subscription_checkout('standard', 'paddle') as r`,
     ),
   );
 
@@ -38,8 +39,8 @@ const regler = (client, evenement, reference, facture, fin, abonnement) =>
   tenter(
     client,
     `select public.settle_subscription_payment(
-              'stripe', $1, $2, $3, 24, 'EUR',
-              '{"invoice_url": "https://pay.stripe.test/facture"}'::jsonb,
+              'paddle', $1, $2, $3, 24, 'EUR',
+              '{"invoice_url": "https://facture.test/1"}'::jsonb,
               $4, $5) as r`,
     [evenement, reference, facture, fin, abonnement],
   );
@@ -48,7 +49,7 @@ const renouveler = (client, evenement, abonnement, facture, fin) =>
   tenter(
     client,
     `select public.record_provider_renewal(
-              'stripe', $1, $2, $3, 24, 'EUR', $4, '{}'::jsonb) as r`,
+              'paddle', $1, $2, $3, 24, 'EUR', $4, '{}'::jsonb) as r`,
     [evenement, abonnement, facture, fin],
   );
 
@@ -56,7 +57,7 @@ const synchroniser = (client, evenement, statut, options = {}) =>
   tenter(
     client,
     `select public.sync_provider_subscription(
-              'stripe', $1, $2, $3, $4, $5, $6, $7, null, '{}'::jsonb) as r`,
+              'paddle', $1, $2, $3, $4, $5, $6, $7, null, '{}'::jsonb) as r`,
     [
       evenement,
       options.abonnement ?? 'sub_test_1',
@@ -89,13 +90,8 @@ const verrouillee = async (client) => {
 const dans = (jours) => new Date(Date.now() + jours * 86_400_000);
 
 export async function run(client) {
-  await client.query('savepoint suite_stripe');
+  await client.query('savepoint suite_cycle');
 
-  await client.query(
-    `update public.payment_providers
-     set is_client_selectable = true, is_active = true
-     where code = 'stripe'`,
-  );
   await client.query(
     'delete from public.subscription_payments where organization_id = $1',
     [ids.orgB],
@@ -110,18 +106,13 @@ export async function run(client) {
   );
 
   // ===================================================================
-  group('Stripe : le prix suit la devise de l organisation');
+  group('Cycle : le prix suit la devise de l organisation');
   // ===================================================================
 
   const enEuros = await ouvrir(client);
   check('le responsable ouvre une intention', enEuros.ok, enEuros.message ?? '');
   expectEqual('en euros', enEuros.value?.currency?.trim(), 'EUR');
   expectEqual('a 22 EUR hors taxe', Number(enEuros.value?.amount), 22);
-  check(
-    'l intention meurt avant la session Checkout',
-    new Date(enEuros.value?.expires_at) <= dans(1 / 24 * 23.05),
-    `${enEuros.value?.expires_at}`,
-  );
 
   await client.query(
     `update public.organizations set default_currency = 'GNF' where id = $1`,
@@ -149,7 +140,7 @@ export async function run(client) {
   const reference = enEuros.value?.reference;
 
   // ===================================================================
-  group('Stripe : la synchronisation ne cree jamais d abonnement');
+  group('Cycle : la synchronisation ne cree jamais d abonnement');
   // ===================================================================
 
   const sansLigne = await synchroniser(client, 'evt_t_0', 'active', { reference });
@@ -161,7 +152,7 @@ export async function run(client) {
   check('et la base reste vide', (await etat(client)) === null);
 
   // ===================================================================
-  group('Stripe : l essai reste a Wousson, le premier paiement le remplace');
+  group('Cycle : l essai reste a Wousson, le premier paiement le remplace');
   // ===================================================================
 
   const finEssai = dans(10);
@@ -228,18 +219,18 @@ export async function run(client) {
   expectEqual('client enregistre', (await etat(client))?.provider_customer_id, 'cus_test_1');
 
   // ===================================================================
-  group('Stripe : un seul abonnement a la fois');
+  group('Cycle : un seul abonnement a la fois');
   // ===================================================================
 
   const second = await ouvrir(client);
   check(
-    'un second Checkout est refuse',
+    'un second paiement est refuse',
     !second.ok && second.code === INVALID && /déjà en cours/.test(second.message),
     second.message ?? 'accepte',
   );
 
   // ===================================================================
-  group('Stripe : un renouvellement s applique une fois');
+  group('Cycle : un renouvellement s applique une fois');
   // ===================================================================
 
   const finPayee = dans(60);
@@ -257,7 +248,7 @@ export async function run(client) {
   const { rows: facture } = await client.query(
     `select payment_type, status, metadata ->> 'invoice_url' as url
        from public.subscription_payments
-      where provider = 'stripe' and provider_payment_id = 'in_test_1'`,
+      where provider = 'paddle' and provider_payment_id = 'in_test_1'`,
   );
   expectEqual('une ligne de renouvellement', facture[0]?.payment_type, 'subscription_renewal');
   expectEqual('reglee', facture[0]?.status, 'succeeded');
@@ -270,7 +261,7 @@ export async function run(client) {
 
   const { rows: compte } = await client.query(
     `select count(*)::int as n from public.subscription_payments
-      where provider = 'stripe' and provider_payment_id = 'in_test_1'`,
+      where provider = 'paddle' and provider_payment_id = 'in_test_1'`,
   );
   expectEqual('une seule ligne pour la facture', compte[0].n, 1);
   expectEqual(
@@ -291,7 +282,7 @@ export async function run(client) {
   expectEqual('un abonnement inconnu ne cree rien', inconnu.value?.reason, 'unknown_subscription');
 
   // ===================================================================
-  group('Stripe : sept jours de grace apres un impaye');
+  group('Cycle : sept jours de grace apres un impaye');
   // ===================================================================
 
   const impaye = await synchroniser(client, 'evt_p_1', 'past_due');
@@ -343,7 +334,7 @@ export async function run(client) {
   );
 
   // ===================================================================
-  group('Stripe : resilier passe par le portail');
+  group('Cycle : resilier passe par le portail');
   // ===================================================================
 
   const enBase = await asUser(client, ids.bManager, () =>
@@ -358,7 +349,7 @@ export async function run(client) {
   const portail = await asUser(client, ids.bManager, () =>
     tenter(client, 'select public.billing_portal_target() as r'),
   );
-  expectEqual('le portail vise le client Stripe', portail.value?.customer_id, 'cus_test_1');
+  expectEqual('le portail vise le client du fournisseur', portail.value?.customer_id, 'cus_test_1');
 
   const voisin = await asUser(client, ids.aManager, () =>
     tenter(client, 'select public.billing_portal_target($1) as r', [ids.orgB]),
@@ -377,11 +368,11 @@ export async function run(client) {
   check('la saisie est suspendue', await verrouillee(client));
 
   // ===================================================================
-  group('Stripe : se reabonner apres une resiliation');
+  group('Cycle : se reabonner apres une resiliation');
   // ===================================================================
 
   const nouvelle = await ouvrir(client);
-  check('un nouveau Checkout est permis', nouvelle.ok, nouvelle.message ?? '');
+  check('un nouveau paiement est permis', nouvelle.ok, nouvelle.message ?? '');
 
   const reabonne = await regler(
     client, 'evt_n_1', nouvelle.value?.reference, 'in_test_9', dans(30), 'sub_test_2',
@@ -398,7 +389,7 @@ export async function run(client) {
       where reference = $1`,
     [nouvelle.value?.reference],
   );
-  expectEqual('la facture est consultable', lienFacture[0]?.url, 'https://pay.stripe.test/facture');
+  expectEqual('la facture est consultable', lienFacture[0]?.url, 'https://facture.test/1');
 
   const perime = await synchroniser(client, 'evt_v_1', 'cancelled', {
     reference,
@@ -412,58 +403,58 @@ export async function run(client) {
   expectEqual('toujours actif', (await etat(client))?.status, 'active');
 
   // ===================================================================
-  group('Stripe : un remboursement retrouve sa facture');
+  group('Cycle : un remboursement retrouve sa facture');
   // ===================================================================
 
   const rembourse = await tenter(
     client,
     `select public.refund_subscription_payment(
-              'stripe', 'evt_rf_1', null, 24, '{}'::jsonb, 'in_test_9') as r`,
+              'paddle', 'evt_rf_1', null, 24, '{}'::jsonb, 'in_test_9') as r`,
   );
   check('rembourse sans reference', rembourse.value?.applied === true, rembourse.value?.reason ?? rembourse.message ?? '');
 
   // ===================================================================
-  group('Stripe : un paiement en cours n est pas un echec');
+  group('Cycle : un paiement en cours n est pas un echec');
   // ===================================================================
 
   await client.query(
     `insert into public.subscription_payments
        (organization_id, plan_id, provider, reference, amount, currency,
         billing_interval, expires_at)
-     select $1, p.id, 'stripe', 'WSN-PPPPPP', 22, 'EUR', 'month',
+     select $1, p.id, 'paddle', 'WSN-PPPPPP', 22, 'EUR', 'month',
             now() + interval '1 hour'
        from public.plans p where p.code = 'standard'`,
     [ids.orgB],
   );
   await client.query(
     `select public.fail_subscription_payment(
-              'stripe', 'evt_pr_1', 'WSN-PPPPPP', 'processing', 'differe', '{}'::jsonb)`,
+              'paddle', 'evt_pr_1', 'WSN-PPPPPP', 'processing', 'differe', '{}'::jsonb)`,
   );
   const { rows: enCours } = await client.query(
     `select event_type from public.subscription_events
-      where provider = 'stripe' and provider_event_id = 'evt_pr_1'`,
+      where provider = 'paddle' and provider_event_id = 'evt_pr_1'`,
   );
   expectEqual('journalise comme en cours', enCours[0]?.event_type, 'payment_processing');
 
   // ===================================================================
-  group('Stripe : les fonctions du webhook restent au serveur');
+  group('Cycle : les fonctions du webhook restent au serveur');
   // ===================================================================
 
   for (const [nom, sql] of [
     ['record_provider_renewal',
-     `select public.record_provider_renewal('stripe', 'evt_z', 'sub_test_2',
+     `select public.record_provider_renewal('paddle', 'evt_z', 'sub_test_2',
         'in_z', 1, 'EUR', now() + interval '1 year', '{}'::jsonb) as r`],
     ['sync_provider_subscription',
-     `select public.sync_provider_subscription('stripe', 'evt_z', 'sub_test_2',
+     `select public.sync_provider_subscription('paddle', 'evt_z', 'sub_test_2',
         'active') as r`],
     ['settle_subscription_payment',
-     `select public.settle_subscription_payment('stripe', 'evt_z', 'WSN-PPPPPP',
+     `select public.settle_subscription_payment('paddle', 'evt_z', 'WSN-PPPPPP',
         null, 22, 'EUR', '{}'::jsonb, now() + interval '1 year', null) as r`],
   ]) {
     const appel = await asUser(client, ids.bManager, () => tenter(client, sql));
     expectEqual(`${nom} est refusee a un client`, appel.code, DENIED);
   }
 
-  await client.query('rollback to savepoint suite_stripe');
-  await client.query('release savepoint suite_stripe');
+  await client.query('rollback to savepoint suite_cycle');
+  await client.query('release savepoint suite_cycle');
 }
