@@ -313,6 +313,76 @@ export async function run(client) {
   check('début passé : la période a commencé', e2?.current_period_start.getTime() <= Date.now() + 1000);
 
   // ===================================================================
+  group('Rembourser un ancien règlement ne coupe pas un client à jour');
+  // ===================================================================
+
+  // Deux règlements : le mois passé (A) et le mois en cours (B). Les
+  // périodes sont celles que le journal a notées.
+  await client.query('savepoint remboursements');
+  const poserDeuxMois = async (debutA, finA, debutB, finB) => {
+    await client.query('delete from public.subscription_events where organization_id = $1', [ids.orgB]);
+    await client.query('delete from public.subscription_payments where organization_id = $1', [ids.orgB]);
+    for (const [ref, debut, fin] of [['WSN-RMBAAA', debutA, finA], ['WSN-RMBBBB', debutB, finB]]) {
+      const { rows } = await client.query(
+        `insert into public.subscription_payments
+           (organization_id, plan_id, provider, reference, amount, currency,
+            billing_interval, status, settled_at, expires_at)
+         select $1, pl.id, 'paddle', $2, 26.4, 'EUR', 'month', 'succeeded', $3, $3
+           from public.plans pl where pl.code = 'standard' returning id`,
+        [ids.orgB, ref, debut],
+      );
+      await client.query(
+        `insert into public.subscription_events
+           (organization_id, event_type, provider, provider_event_id, payment_id, payload)
+         values ($1, 'renewed', 'paddle', $2, $3,
+                 jsonb_build_object('period_start', $4::timestamptz, 'period_end', $5::timestamptz))`,
+        [ids.orgB, `evt_${ref}`, rows[0].id, debut, fin],
+      );
+    }
+    await client.query(
+      `update public.subscriptions
+          set status = 'active', current_period_start = $2, current_period_end = $3,
+              provider = 'paddle', provider_subscription_id = 'sub_rmb'
+        where organization_id = $1`,
+      [ids.orgB, debutB, finB],
+    );
+  };
+  const rembourser = (evenement, reference) =>
+    tenter(
+      client,
+      `select public.refund_subscription_payment('paddle', $1, $2, 26.4, '{}'::jsonb) as r`,
+      [evenement, reference],
+    );
+
+  const finEnCours = dans(20);
+  await poserDeuxMois(dans(-40), dans(-10), dans(-10), finEnCours);
+  const ancien = await rembourser('evt_rmb_1', 'WSN-RMBAAA');
+  check('le remboursement du mois passé est consigné', ancien.value?.full_refund === true, ancien.message ?? '');
+  expectEqual(
+    'et la période en cours ne bouge pas',
+    (await etat(client))?.current_period_end?.getTime(),
+    finEnCours.getTime(),
+  );
+  check('le client à jour garde la saisie', !(await verrouillee(client)));
+  expectEqual('le règlement du mois passé est marqué remboursé', (await paiement(client, 'WSN-RMBAAA'))?.status, 'refunded');
+
+  // Rembourser ensuite le mois en cours, dernier restant, arrête l'accès.
+  await rembourser('evt_rmb_2', 'WSN-RMBBBB');
+  check(
+    'rembourser le mois en cours ramène la période à maintenant',
+    (await etat(client)).current_period_end.getTime() <= Date.now() + 1000,
+  );
+
+  // Payé en avance : deux périodes à venir, une seule remboursée.
+  await poserDeuxMois(dans(-10), dans(20), dans(20), dans(50));
+  await rembourser('evt_rmb_3', 'WSN-RMBBBB');
+  const joursRestants = ((await etat(client)).current_period_end.getTime() - Date.now()) / 86_400_000;
+  check('rembourser le mois d’avance ne retire que lui', joursRestants > 19.9 && joursRestants < 20.1, `${joursRestants.toFixed(2)} jours`);
+
+  await client.query('rollback to savepoint remboursements');
+  await client.query('release savepoint remboursements');
+
+  // ===================================================================
   group('Paddle : un essai échu verrouille, piloté ou non');
   // ===================================================================
 
