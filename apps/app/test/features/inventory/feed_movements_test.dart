@@ -138,6 +138,51 @@ void main() {
     expect(repository.requestedItemIds, isEmpty);
   });
 
+  test('une sortie annulée, son annulation et une correction ne comptent '
+      'pas', () async {
+    InventoryMovement linked(String id, {String? reverses, String? corrects}) =>
+        InventoryMovement(
+          id: id,
+          organizationId: orgId,
+          farmId: farmId,
+          itemId: 'feed-1',
+          type: InventoryMovementType.adjustmentOut,
+          quantity: 5,
+          occurredOn: DateTime.utc(2026, 8, 30),
+          operationId: 'op-$id',
+          reversesMovementId: reverses,
+          correctsMovementId: corrects,
+        );
+
+    final repository = FakeInventoryRepository(
+      stockLines: <StockLine>[ponte],
+      movementsList: <InventoryMovement>[
+        movement('m1', 'feed-1', InventoryMovementType.consumption),
+        // La ration d'une collecte effacee depuis.
+        movement(
+          'm2',
+          'feed-1',
+          InventoryMovementType.consumption,
+        ).withStatus(MovementStatus.cancelled),
+        // Une sortie corrigee a bien eu lieu : elle compte une fois.
+        movement(
+          'm3',
+          'feed-1',
+          InventoryMovementType.consumption,
+        ).withStatus(MovementStatus.corrected),
+        linked('m4', corrects: 'm3'),
+        // Un achat annule : le stock baisse, rien n'est sorti.
+        linked('m5', reverses: 'achat'),
+      ],
+    );
+
+    final rows = await containerWith(
+      repository,
+    ).read(feedExitsProvider((farmId: farmId, since: null, type: null)).future);
+
+    expect(rows.map((m) => m.id), <String>['m1', 'm3']);
+  });
+
   test('les sorties récentes couvrent sept jours, aujourd’hui compris', () {
     expect(recentExitsSince(DateTime(2026, 10, 13, 18)), DateTime(2026, 10, 7));
   });

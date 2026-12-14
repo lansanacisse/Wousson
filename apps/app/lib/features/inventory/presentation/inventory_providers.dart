@@ -62,6 +62,10 @@ const int feedExitsLimit = 500;
 /// partent au serveur, avant la limite : filtrer apres coup laisserait du
 /// materiel ou des receptions occuper toute la liste.
 ///
+/// NI LES SORTIES ANNULEES, ni les ecritures qui annulent ou corrigent un
+/// autre mouvement : effacer une collecte rend sa ration, et la sortie
+/// n'a plus eu lieu. Un achat annule sort du stock sans etre une sortie.
+///
 /// Les receptions n'y figurent pas : l'historique repond a « qu'est-ce
 /// qui est sorti », pas a « qu'est-il arrive au magasin ».
 ///
@@ -75,7 +79,7 @@ final feedExitsProvider =
     ) async {
       final stock = await ref.watch(stockProvider(query.farmId).future);
 
-      return ref
+      final movements = await ref
           .watch(inventoryRepositoryProvider)
           .movements(
             query.farmId,
@@ -90,6 +94,14 @@ final feedExitsProvider =
             since: query.since,
             limit: feedExitsLimit,
           );
+      return movements
+          .where(
+            (m) =>
+                m.status != MovementStatus.cancelled &&
+                !m.isReversal &&
+                !m.isCorrection,
+          )
+          .toList(growable: false);
     });
 
 /// L'unite dans laquelle se lit une somme d'aliment de la ferme.
