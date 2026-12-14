@@ -2150,6 +2150,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.';
 
   @override
+  String get invEditRation => 'Modifier la ration';
+
+  @override
+  String invRationIn(String unit) {
+    return 'Ration en $unit';
+  }
+
+  @override
+  String get invRationEditHelper =>
+      'Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.';
+
+  @override
+  String get invRationInvalid =>
+      'Indiquez une ration supérieure à zéro, ou laissez vide.';
+
+  @override
+  String get invRemoveRation => 'Retirer la ration';
+
+  @override
+  String get invRationFailedAction => 'La ration n’a pas pu être enregistrée.';
+
+  @override
+  String get invRationSaved => 'Ration enregistrée.';
+
+  @override
+  String get invRationRemoved => 'Ration retirée.';
+
+  @override
   String get invCreate => 'Créer l’article';
 
   @override

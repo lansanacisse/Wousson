@@ -3835,6 +3835,54 @@ abstract class AppLocalizations {
   /// **'En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.'**
   String get invRationHelper;
 
+  /// No description provided for @invEditRation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la ration'**
+  String get invEditRation;
+
+  /// No description provided for @invRationIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration en {unit}'**
+  String invRationIn(String unit);
+
+  /// No description provided for @invRationEditHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.'**
+  String get invRationEditHelper;
+
+  /// No description provided for @invRationInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez une ration supérieure à zéro, ou laissez vide.'**
+  String get invRationInvalid;
+
+  /// No description provided for @invRemoveRation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la ration'**
+  String get invRemoveRation;
+
+  /// No description provided for @invRationFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ration n’a pas pu être enregistrée.'**
+  String get invRationFailedAction;
+
+  /// No description provided for @invRationSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration enregistrée.'**
+  String get invRationSaved;
+
+  /// No description provided for @invRationRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration retirée.'**
+  String get invRationRemoved;
+
   /// No description provided for @invCreate.
   ///
   /// In fr, this message translates to:

@@ -2130,6 +2130,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'In the stock unit. For example 0.12 kg for a laying hen, 0.045 kg for a chick. It is what gives the number of days left.';
 
   @override
+  String get invEditRation => 'Edit ration';
+
+  @override
+  String invRationIn(String unit) {
+    return 'Ration in $unit';
+  }
+
+  @override
+  String get invRationEditHelper =>
+      'Per bird per day. For example 0.12 kg for a laying hen. It applies to the next collections: exits already recorded do not change. Leave empty to stop the deduction.';
+
+  @override
+  String get invRationInvalid =>
+      'Enter a ration above zero, or leave it empty.';
+
+  @override
+  String get invRemoveRation => 'Remove ration';
+
+  @override
+  String get invRationFailedAction => 'The ration could not be saved.';
+
+  @override
+  String get invRationSaved => 'Ration saved.';
+
+  @override
+  String get invRationRemoved => 'Ration removed.';
+
+  @override
   String get invCreate => 'Create the item';
 
   @override

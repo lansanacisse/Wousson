@@ -34,6 +34,7 @@ void main() {
     InventoryCategory category = InventoryCategory.feed,
     String unit = 'kg',
     double? threshold,
+    double? ration,
   }) => InventoryItem(
     id: id,
     organizationId: 'org',
@@ -42,6 +43,7 @@ void main() {
     category: category,
     unit: unit,
     reorderThreshold: threshold,
+    dailyRationPerHen: ration,
   );
 
   StockLine line(InventoryItem i, double? quantity) => StockLine(
@@ -754,6 +756,94 @@ void main() {
     });
   });
 
+  group('La ration se règle depuis la fiche', () {
+    final ponte = item('i-4', 'Ponte', ration: 0.045);
+
+    Future<FakeInventoryRepository> open(
+      WidgetTester tester,
+      InventoryItem chosen,
+    ) async {
+      final repository = await pumpAt(
+        tester,
+        const Size(1400, 900),
+        stock: <StockLine>[line(ponte, 100), line(son, 50), line(eau, 10)],
+      );
+      await tester.tap(find.text(chosen.name).first);
+      await tester.pumpAndSettle();
+      return repository;
+    }
+
+    Future<void> edit(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Modifier la ration'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modifier la ration'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('modifier la ration l’enregistre et la montre entière', (
+      tester,
+    ) async {
+      final repository = await open(tester, ponte);
+      // Trois décimales : arrondie à 0,05, la ration affichée serait fausse.
+      expect(find.text('0,045 kg'), findsOneWidget);
+
+      await edit(tester);
+      await tester.enterText(find.widgetWithText(TextField, '0,045'), '0,12');
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.rations, <(String, double?)>[('i-4', 0.12)]);
+      expect(find.text('Ration enregistrée.'), findsOneWidget);
+      expect(find.text('0,12 kg'), findsOneWidget);
+    });
+
+    testWidgets('un aliment créé sans ration en reçoit une', (tester) async {
+      final repository = await open(tester, son);
+      await edit(tester);
+
+      expect(find.text('Retirer la ration'), findsNothing);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(TextField),
+        ),
+        '0,1',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.rations, <(String, double?)>[('i-1', 0.1)]);
+    });
+
+    testWidgets('une ration nulle est refusée avant l’envoi', (tester) async {
+      final repository = await open(tester, ponte);
+      await edit(tester);
+      await tester.enterText(find.widgetWithText(TextField, '0,045'), '0');
+      await tester.pump();
+
+      expect(
+        find.text('Indiquez une ration supérieure à zéro, ou laissez vide.'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Enregistrer'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(repository.rations, isEmpty);
+    });
+
+    testWidgets('un article qui n’est pas un aliment n’a pas de ration', (
+      tester,
+    ) async {
+      await open(tester, eau);
+      expect(find.text('Modifier la ration'), findsNothing);
+    });
+  });
+
   testWidgets('le responsable lit les stocks sans pouvoir les ecrire', (
     tester,
   ) async {
@@ -802,6 +892,9 @@ class FakeInventoryRepository implements InventoryRepository {
   /// Les seuils demandes, dans l'ordre : (article, seuil).
   final List<(String, double?)> thresholds = <(String, double?)>[];
 
+  /// Les rations demandees, dans l'ordre : (article, ration).
+  final List<(String, double?)> rations = <(String, double?)>[];
+
   /// Vrai : l'ecriture du seuil echoue comme sur un reseau coupe.
   bool offline = false;
 
@@ -812,6 +905,20 @@ class FakeInventoryRepository implements InventoryRepository {
   ) async {
     if (offline) throw Exception('SocketException: Failed host lookup');
     thresholds.add((itemId, threshold));
+    return _replace(itemId, (item) => (threshold, item.dailyRationPerHen));
+  }
+
+  @override
+  Future<InventoryItem> updateDailyRation(String itemId, double? ration) async {
+    rations.add((itemId, ration));
+    return _replace(itemId, (item) => (item.reorderThreshold, ration));
+  }
+
+  /// Rejoue l'article avec un autre couple (seuil, ration).
+  InventoryItem _replace(
+    String itemId,
+    (double?, double?) Function(InventoryItem) settings,
+  ) {
     stockLines = <StockLine>[
       for (final line in stockLines)
         if (line.item.id != itemId)
@@ -825,7 +932,8 @@ class FakeInventoryRepository implements InventoryRepository {
               name: line.item.name,
               category: line.item.category,
               unit: line.item.unit,
-              reorderThreshold: threshold,
+              reorderThreshold: settings(line.item).$1,
+              dailyRationPerHen: settings(line.item).$2,
             ),
             level: line.level,
           ),

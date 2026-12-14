@@ -1250,6 +1250,21 @@
     }
   },
   "invRationHelper": "En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.",
+  "invEditRation": "Modifier la ration",
+  "invRationIn": "Ration en {unit}",
+  "@invRationIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invRationEditHelper": "Par bête et par jour. Par exemple 0,12 kg pour une pondeuse. Elle vaut pour les prochaines collectes : les sorties déjà enregistrées ne changent pas. Laissez vide pour ne plus rien déduire.",
+  "invRationInvalid": "Indiquez une ration supérieure à zéro, ou laissez vide.",
+  "invRemoveRation": "Retirer la ration",
+  "invRationFailedAction": "La ration n’a pas pu être enregistrée.",
+  "invRationSaved": "Ration enregistrée.",
+  "invRationRemoved": "Ration retirée.",
   "invCreate": "Créer l’article",
   "invReverseTooltip": "Annuler ce mouvement",
   "finStatusDraft": "Brouillon",

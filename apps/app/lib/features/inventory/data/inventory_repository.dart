@@ -303,9 +303,6 @@ class InventoryRepository {
 
   /// Fixe, modifie ou retire ([threshold] nul) le seuil d'alerte d'un
   /// article. `inventory_items_update` exige le bloc `inventory`.
-  ///
-  /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
-  /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.
   Future<InventoryItem> updateReorderThreshold(
     String itemId,
     double? threshold,
@@ -313,9 +310,32 @@ class InventoryRepository {
     if (threshold != null && threshold < 0) {
       throw ArgumentError.value(threshold, 'threshold', 'jamais négatif');
     }
+    return _updateItem(itemId, <String, Object?>{
+      'reorder_threshold': threshold,
+    });
+  }
+
+  /// Fixe, modifie ou retire ([ration] nulle) la ration par bete et par
+  /// jour. Elle vaut pour les prochaines collectes : les sorties deja
+  /// ecrites gardent leur quantite.
+  Future<InventoryItem> updateDailyRation(String itemId, double? ration) async {
+    if (ration != null && ration <= 0) {
+      throw ArgumentError.value(ration, 'ration', 'toujours positive');
+    }
+    return _updateItem(itemId, <String, Object?>{
+      'daily_ration_per_hen': ration,
+    });
+  }
+
+  /// `.single()` : une ligne que RLS ne laisse pas modifier n'est pas
+  /// mise a jour, et zero ligne devient une erreur au lieu d'un succes muet.
+  Future<InventoryItem> _updateItem(
+    String itemId,
+    Map<String, Object?> values,
+  ) async {
     final updated = await _client
         .from('inventory_items')
-        .update(<String, Object?>{'reorder_threshold': threshold})
+        .update(values)
         .eq('id', itemId)
         .select()
         .single();

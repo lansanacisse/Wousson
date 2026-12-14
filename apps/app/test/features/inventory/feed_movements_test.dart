@@ -343,4 +343,8 @@ class FakeInventoryRepository implements InventoryRepository {
     String itemId,
     double? threshold,
   ) => throw UnimplementedError();
+
+  @override
+  Future<InventoryItem> updateDailyRation(String itemId, double? ration) =>
+      throw UnimplementedError();
 }

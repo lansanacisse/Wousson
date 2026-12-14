@@ -14,11 +14,11 @@ import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/inventory.dart';
 import 'feed_exit_sheet.dart';
 import 'inventory_providers.dart';
+import 'item_settings_sheet.dart';
 import 'movement_sheet.dart';
 import 'stock_format.dart';
 import 'stock_history.dart';
 import 'stock_pagination.dart';
-import 'threshold_sheet.dart';
 
 /// Le panneau de droite de la page Stocks.
 ///
@@ -112,11 +112,12 @@ class _ItemDetail extends ConsumerWidget {
   final InventoryItem item;
   final VoidCallback onClear;
 
-  Future<void> _editThreshold(BuildContext context) async {
-    final message = await showThresholdSheet(
+  Future<void> _edit(BuildContext context, ItemSetting setting) async {
+    final message = await showItemSettingSheet(
       context,
       farmId: farmId,
       item: item,
+      setting: setting,
     );
     if (message == null || !context.mounted) return;
     ScaffoldMessenger.of(
@@ -133,7 +134,7 @@ class _ItemDetail extends ConsumerWidget {
     final canWrite = access.can(Permissions.inventoryCreate);
     // `inventory_items_update` : la meme permission que la correction d'un
     // mouvement, le bloc `inventory`.
-    final canEditThreshold = access.can(Permissions.inventoryUpdate);
+    final canEdit = access.can(Permissions.inventoryUpdate);
     // L'effectif de la categorie nourrie, pas le total.
     final population = ref.watch(farmPopulationProvider(farmId)).value;
     final fed = item.livestockCategory;
@@ -152,6 +153,8 @@ class _ItemDetail extends ConsumerWidget {
     final autonomy = line?.autonomyInDays(present);
     final unit = stockUnitLabel(item.unit, l);
     final threshold = item.reorderThreshold;
+    final ration = item.dailyRationPerHen;
+    final isFeed = item.category == InventoryCategory.feed;
 
     // L'instant de la derniere ecriture : `inventory_levels` ne porte
     // qu'une date nue.
@@ -251,8 +254,8 @@ class _ItemDetail extends ConsumerWidget {
                       : formatStockAmount(threshold),
                   unit: threshold == null ? '' : unit,
                   tone: WoussonColors.neutralInk,
-                  onTap: canEditThreshold
-                      ? () => _editThreshold(context)
+                  onTap: canEdit
+                      ? () => _edit(context, ItemSetting.threshold)
                       : null,
                 ),
               ),
@@ -291,15 +294,34 @@ class _ItemDetail extends ConsumerWidget {
               ? l.invNone
               : '${formatStockAmount(threshold)} $unit',
         ),
-        if (canEditThreshold)
+        if (canEdit)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              onPressed: () => _editThreshold(context),
+              onPressed: () => _edit(context, ItemSetting.threshold),
               icon: const Icon(Icons.edit_outlined, size: 18),
               label: Text(l.invEditThreshold),
             ),
           ),
+        // La ration fait sortir l'aliment a chaque collecte (ADR-047). Elle
+        // ne se declarait qu'a la creation de l'article.
+        if (isFeed) ...<Widget>[
+          _InfoRow(
+            label: rationLabel(item, l),
+            value: ration == null
+                ? l.invNoneFem
+                : '${editableNumber(ration)} $unit',
+          ),
+          if (canEdit)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => _edit(context, ItemSetting.ration),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(l.invEditRation),
+              ),
+            ),
+        ],
         _InfoRow(
           label: l.invLastUpdate,
           value: last == null ? l.invNoneFem : formatStockDateTime(last),
