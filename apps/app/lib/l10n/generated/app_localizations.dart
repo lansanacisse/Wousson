@@ -2213,7 +2213,7 @@ abstract class AppLocalizations {
   /// No description provided for @prodMoveHint.
   ///
   /// In fr, this message translates to:
-  /// **'La collecte change de jour. La ration d’aliment sortie avec elle la suit.'**
+  /// **'La collecte change de jour. La ration d’aliment se recalcule pour le nouveau jour.'**
   String get prodMoveHint;
 
   /// No description provided for @prodCorrectionFailedAction.

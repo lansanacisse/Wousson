@@ -1213,7 +1213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodMoveHint =>
-      'The collection moves to another day. The feed ration taken out with it follows.';
+      'The collection moves to another day. Its feed ration is recalculated for the new day.';
 
   @override
   String get prodCorrectionFailedAction => 'The correction could not be saved.';

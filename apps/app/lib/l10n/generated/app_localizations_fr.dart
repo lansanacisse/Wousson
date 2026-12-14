@@ -1227,7 +1227,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prodMoveHint =>
-      'La collecte change de jour. La ration d’aliment sortie avec elle la suit.';
+      'La collecte change de jour. La ration d’aliment se recalcule pour le nouveau jour.';
 
   @override
   String get prodCorrectionFailedAction =>
