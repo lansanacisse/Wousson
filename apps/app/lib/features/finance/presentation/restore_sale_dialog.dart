@@ -62,11 +62,12 @@ class _RestoreSaleDialogState extends ConsumerState<_RestoreSaleDialog> {
           children: <Widget>[
             Text(l.finRestoreSaleExplanation),
             if (_needsContact) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              Text(l.finRestoreSaleNeedsContact),
               const SizedBox(height: WoussonSpacing.lg),
               ContactField(
                 role: ContactRole.customer,
                 label: l.finCustomer,
-                helper: l.ctcCreditNeedsContact,
                 selected: _contact,
                 nameController: _nameController,
                 onSelected: (contact) => setState(() => _contact = contact),

@@ -4945,6 +4945,12 @@ abstract class AppLocalizations {
   /// **'Elle revient dans le chiffre d’affaires, sans ses encaissements annulés : elle sera due en entier. Ressaisissez ensuite l’argent déjà reçu.'**
   String get finRestoreSaleExplanation;
 
+  /// No description provided for @finRestoreSaleNeedsContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une vente due nomme son client : tapez son nom, puis choisissez ou créez sa fiche.'**
+  String get finRestoreSaleNeedsContact;
+
   /// No description provided for @finSaleRestoredWithoutPayments.
   ///
   /// In fr, this message translates to:

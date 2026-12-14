@@ -73,6 +73,7 @@ void main() {
   testWidgets('sans fiche, Rétablir attend le choix du client', (tester) async {
     await open(tester, sale());
     expect(restoreButton(tester).onPressed, isNull);
+    expect(find.textContaining('choisissez ou créez sa fiche'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'awa');
     await tester.pumpAndSettle();

@@ -173,6 +173,10 @@ class WoussonTextField extends StatelessWidget {
         hintText: hint,
         errorText: errorText,
         helperText: hasSuccess ? successText : helper,
+        // Une ligne par defaut : sur telephone, la fin de la consigne se
+        // perdait.
+        helperMaxLines: 4,
+        errorMaxLines: 4,
         helperStyle: hasSuccess
             ? const TextStyle(color: WoussonColors.positive)
             : null,

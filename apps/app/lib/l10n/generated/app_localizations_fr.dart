@@ -2788,6 +2788,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle revient dans le chiffre d’affaires, sans ses encaissements annulés : elle sera due en entier. Ressaisissez ensuite l’argent déjà reçu.';
 
   @override
+  String get finRestoreSaleNeedsContact =>
+      'Une vente due nomme son client : tapez son nom, puis choisissez ou créez sa fiche.';
+
+  @override
   String get finSaleRestoredWithoutPayments =>
       'Vente rétablie. Ses encaissements annulés ne reviennent pas : ressaisissez l’argent déjà reçu.';
 
