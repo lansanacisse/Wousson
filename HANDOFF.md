@@ -3,7 +3,7 @@
 État au 14 décembre 2026. Rien n’est fusionné, rien n’est déployé, aucune
 migration n’est appliquée en production.
 
-## Ce qui est fait (14 commits, sur la branche)
+## Ce qui est fait (14 commits de recette)
 
 | Commit | Changement |
 | --- | --- |
@@ -40,8 +40,8 @@ client. C’est voulu (ADR-049, ADR-059).
 
 ## Migrations en attente
 
-**Elles ne sont pas dans cette branche.** Les fichiers, l’adaptation de
-l’application et les tests existent sur le poste de travail, non commités.
+**Elles sont dans cette branche, avec l’application adaptée et leurs tests.
+Aucune n’est appliquée.**
 
 | | Fichier | Objet | Tickets |
 | --- | --- | --- | --- |
@@ -63,15 +63,14 @@ Elles vont avec la version de l’application qui scinde `finance.read` en
 ## Reste à faire
 
 1. Écrire l’ADR-064 (amende l’ADR-027, « La lecture ne change pas ») **avant
-   de commiter** la migration correspondante, avec sa ligne dans `CLAUDE.md`.
+   de fusionner**, avec sa ligne dans `CLAUDE.md`.
 2. Mettre à jour l’ADR-039 (troisième exception), l’ADR-054 et l’ADR-061
    (remboursement), `docs/roles-access.md`, et le nombre de migrations dans
    `CLAUDE.md`.
 3. Retirer de `security/pentest/known.json` les entrées #57 à #63, #65 à #67
    et #71 à #76, puis rejouer le pentest local.
 4. Jouer `npm run test:mutations` sur la base locale.
-5. Commiter, une migration par commit avec ses tests.
-6. Avec accord : `supabase db push`, puis déploiement de `billing-portal`,
+5. Avec accord : `supabase db push`, puis déploiement de `billing-portal`,
    puis PR et fusion. Jamais de `db push` pendant la CI « Base de données ».
 
 Hors de ce lot, toujours ouverts : #64, #68 à #70, #77.
@@ -98,7 +97,3 @@ npm run test:functions
 
 Ne pas lancer `test:pending` contre la production : il verrouillerait ses
 tables. Le harnais le refuse ; ne pas passer outre.
-
-Dans cette branche telle qu’elle est poussée, `npm test` échoue sur
-`prix-publies.test.mjs` (2 vérifications) depuis `72fdda2` : le test lisait
-l’ancienne forme du prix. La correction attend avec les migrations.
