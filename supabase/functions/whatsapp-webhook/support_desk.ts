@@ -19,6 +19,7 @@ import {
   type SupportStatus,
 } from '../_shared/whatsapp/support.ts';
 import { supportTexts } from '../_shared/whatsapp/support-texts.fr.ts';
+import type { Locale } from '../_shared/whatsapp/texts.ts';
 
 const TEAM_EMAIL = 'contact@wousson.com';
 const BODY_MAX = 4096;
@@ -57,6 +58,7 @@ export async function handleSupport(
   userId: string | null,
   row: SupportRow | null,
   send: Send,
+  locale: Locale,
 ): Promise<void> {
   const who = maskPhone(message.phone);
   const now = new Date();
@@ -99,6 +101,8 @@ export async function handleSupport(
       enabled: Deno.env.get('SUPPORT_BOT_ENABLED') !== 'false',
       member: Boolean(userId),
     },
+    undefined,
+    locale,
   );
 
   await insertMessage(admin, {
@@ -129,6 +133,7 @@ export async function handleSupport(
     statut: turn.status,
     escalade: turn.escalate,
     réponse: turn.reply ? 'oui' : 'silence',
+    langue_reponse: locale,
   });
 
   if (turn.reply) {
@@ -144,7 +149,7 @@ export async function handleSupport(
     }
   }
 
-  if (turn.escalate) await notifyTeam(admin, conversation.id, who, Boolean(userId));
+  if (turn.escalate) await notifyTeam(admin, conversation.id, who, Boolean(userId), locale);
 }
 
 async function createConversation(admin: SupabaseClient, phone: string): Promise<SupportRow> {
@@ -173,7 +178,13 @@ async function sha256Hex(value: string): Promise<string> {
 }
 
 /** Courriel à l’équipe. Un échec se journalise : l’escalade reste visible dans l’application. */
-async function notifyTeam(admin: SupabaseClient, conversationId: string, who: string, linked: boolean): Promise<void> {
+async function notifyTeam(
+  admin: SupabaseClient,
+  conversationId: string,
+  who: string,
+  linked: boolean,
+  locale: Locale,
+): Promise<void> {
   const apiKey = Deno.env.get('BREVO_API_KEY');
   if (!apiKey) {
     console.warn('whatsapp-webhook : BREVO_API_KEY absente, escalade sans courriel', { de: who });
@@ -198,7 +209,7 @@ async function notifyTeam(admin: SupabaseClient, conversationId: string, who: st
         sender: { email: Deno.env.get('SUPPORT_EMAIL_FROM') || 'noreply@wousson.com', name: 'Wousson' },
         to: [{ email: TEAM_EMAIL }],
         subject: supportTexts.escalationSubject(who),
-        textContent: supportTexts.escalationBody(who, linked, lines, `${APP_ORIGIN}/platform/whatsapp/${conversationId}`),
+        textContent: supportTexts.escalationBody(who, linked, lines, `${APP_ORIGIN}/platform/whatsapp/${conversationId}`, locale),
       }),
     });
     if (response.ok) {

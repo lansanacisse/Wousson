@@ -4,10 +4,17 @@
 // ni l'audio, ni le texte, ni la clé : l'erreur ne porte qu'une raison et un
 // statut HTTP.
 
-/** Langue du membre ; absente, Whisper la détecte. */
-export type Language = 'fr' | 'en';
+import { whisperLanguage } from './language.ts';
+import type { Locale } from './texts.ts';
 
-export type Transcriber = (audio: Uint8Array, mime: string, language?: Language) => Promise<string>;
+/**
+ * Le texte tel qu'il a été dit, jamais traduit, et la langue que Whisper y a
+ * détectée (`null` : ni français ni anglais, ou rien de rendu). Aucune
+ * langue n'est imposée : imposer `fr` fait traduire un vocal anglais.
+ */
+export type Transcription = { text: string; language: Locale | null };
+
+export type Transcriber = (audio: Uint8Array, mime: string) => Promise<Transcription>;
 
 export type TranscriptionReason = 'config' | 'timeout' | 'http' | 'network' | 'empty';
 
@@ -52,7 +59,8 @@ export function isTranscribable(mime: string): boolean {
 export type TranscriptionLog = {
   fournisseur: string;
   secours: boolean;
-  langue: Language | 'auto';
+  /** Absente tant que rien n'est transcrit ; `autre` : ni fr ni en. */
+  langue_detectee?: Locale | 'autre';
   issue: 'transcrit' | TranscriptionReason;
   http?: number;
   /** Pourquoi le secours est tenté ou non. */
@@ -103,20 +111,18 @@ export function transcriberFromEnv(options: Options = {}): Transcriber {
   const primary = configured(env('STT_PROVIDER') || 'openai', env('STT_API_KEY'));
   const fallback = configured(env('STT_FALLBACK_PROVIDER'), env('STT_FALLBACK_API_KEY'));
 
-  return async (audio, mime, language) => {
-    const langue = language ?? 'auto';
+  return async (audio, mime) => {
     if (!primary) throw new TranscriptionFailed('config');
     try {
-      const text = await attempt(primary, audio, mime, language, doFetch, timeoutMs);
-      log({ fournisseur: primary.name, secours: false, langue, issue: 'transcrit' });
-      return text;
+      const result = await attempt(primary, audio, mime, doFetch, timeoutMs);
+      log({ fournisseur: primary.name, secours: false, langue_detectee: result.language ?? 'autre', issue: 'transcrit' });
+      return result;
     } catch (error) {
       if (!(error instanceof TranscriptionFailed)) throw error;
       const nature = natureOf(error);
       log({
         fournisseur: primary.name,
         secours: false,
-        langue,
         issue: error.reason,
         ...(error.status ? { http: error.status } : {}),
         nature,
@@ -125,15 +131,14 @@ export function transcriberFromEnv(options: Options = {}): Transcriber {
       if (nature !== 'passagère' || !fallback) throw error;
     }
     try {
-      const text = await attempt(fallback, audio, mime, language, doFetch, timeoutMs);
-      log({ fournisseur: fallback.name, secours: true, langue, issue: 'transcrit' });
-      return text;
+      const result = await attempt(fallback, audio, mime, doFetch, timeoutMs);
+      log({ fournisseur: fallback.name, secours: true, langue_detectee: result.language ?? 'autre', issue: 'transcrit' });
+      return result;
     } catch (error) {
       if (error instanceof TranscriptionFailed) {
         log({
           fournisseur: fallback.name,
           secours: true,
-          langue,
           issue: error.reason,
           ...(error.status ? { http: error.status } : {}),
           nature: natureOf(error),
@@ -148,20 +153,20 @@ async function attempt(
   provider: Configured,
   audio: Uint8Array,
   mime: string,
-  language: Language | undefined,
   doFetch: typeof fetch,
   timeoutMs: number,
-): Promise<string> {
+): Promise<Transcription> {
   const type = baseMime(mime);
   const form = new FormData();
   form.append('file', new Blob([audio], { type }), `vocal.${EXTENSIONS[type] ?? 'ogg'}`);
   form.append('model', provider.model);
-  if (language) form.append('language', language);
-  form.append('response_format', 'json');
+  // `verbose_json` rend aussi la langue détectée.
+  form.append('response_format', 'verbose_json');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let text: string;
+  let language: Locale | null;
   try {
     const response = await doFetch(`${provider.baseUrl}/audio/transcriptions`, {
       method: 'POST',
@@ -174,7 +179,9 @@ async function attempt(
       await response.body?.cancel();
       throw new TranscriptionFailed('http', response.status);
     }
-    text = String(((await response.json()) as { text?: unknown }).text ?? '').trim();
+    const body = (await response.json()) as { text?: unknown; language?: unknown };
+    text = String(body.text ?? '').trim();
+    language = whisperLanguage(body.language);
   } catch (error) {
     if (error instanceof TranscriptionFailed) throw error;
     throw new TranscriptionFailed(controller.signal.aborted ? 'timeout' : 'network');
@@ -182,5 +189,5 @@ async function attempt(
     clearTimeout(timer);
   }
   if (!text) throw new TranscriptionFailed('empty');
-  return text;
+  return { text, language };
 }

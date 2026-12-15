@@ -331,3 +331,77 @@ Deno.test('réponse : OUI et NON', () => {
   for (const non of ['non', 'Non', 'annuler', 'no']) egal(answerOf(non), 'no', non);
   for (const autre of ['240 œufs', 'oui 240', 'peut-être']) egal(answerOf(autre), null, autre);
 });
+
+// ---------------------------------------------------------------------
+// En anglais
+// ---------------------------------------------------------------------
+
+const read = (text: string, farms = UNE) => parsePonte(text, { today: TODAY, farms, locale: 'en' });
+
+Deno.test('anglais : les nombres en lettres', () => {
+  for (const [words, expected] of [
+    ['two hundred and forty', 240],
+    ['two hundred forty', 240],
+    ['ninety nine', 99],
+    ['twenty-five', 25],
+    ['a hundred', 100],
+    ['one thousand two hundred', 1200],
+    ['a dozen', 12],
+    ['two dozen', 24],
+    ['seventeen', 17],
+  ] as const) {
+    egal(numberize(normalizeSpeech(words, 'en').split(' '), 'en'), [expected], words);
+  }
+  egal(numberize(normalizeSpeech('1,200 eggs', 'en').split(' '), 'en'), [1200, 'eggs'], '1,200');
+  egal(numberize(normalizeSpeech('2.5 bags', 'en').split(' '), 'en'), [2.5, 'bags'], '2.5');
+});
+
+Deno.test('anglais : œufs, cassés, alvéoles, morts', () => {
+  egal(chiffres(read('240 eggs, 5 broken')), { eggs: 240, broken: 5, trays: undefined, deaths: undefined }, 'simple');
+  egal(chiffres(read('two hundred and forty eggs and five broken eggs')), { eggs: 240, broken: 5, trays: undefined, deaths: undefined }, 'en lettres');
+  egal(chiffres(read('8 trays and 10 eggs, 3 cracked')), { eggs: 10, broken: 3, trays: 8, deaths: undefined }, 'alvéoles');
+  const morts = read('3 dead chicks');
+  egal([morts.deaths, morts.deathCategory], [3, 'chick'], 'poussins');
+  const poules = read('2 hens died');
+  egal([poules.deaths, poules.deathCategory], [2, 'layer'], 'pondeuses');
+});
+
+Deno.test('anglais : les dates, jamais dans le futur', () => {
+  egal(read('yesterday 240 eggs').date, '2026-12-09', 'hier');
+  egal(read('yesterday 240 eggs').dateLabel, 'hier', 'libellé interne');
+  egal(read('the day before yesterday 240 eggs').date, '2026-12-08', 'avant-hier');
+  egal(read('today 240 eggs').date, TODAY, 'aujourd’hui');
+  egal(read('on the 3rd 240 eggs').date, '2026-12-03', 'le 3');
+  egal(read('December 5 240 eggs').date, '2026-12-05', 'mois puis jour');
+  egal(read('5 December 2026 240 eggs').date, '2026-12-05', 'jour puis mois');
+  egal(read('tomorrow 240 eggs').dateRefused, 'future', 'demain');
+  egal(read('December 25 240 eggs').dateRefused, 'future', 'futur');
+  egal(read('on the 12th 240 eggs').date, '2026-11-12', 'le 12 pas encore arrivé : le mois dernier');
+});
+
+Deno.test('anglais : la ferme, dite avant ou après « farm »', () => {
+  egal(read('240 eggs at Mamou Nord farm', DEUX).farmId, 'f2', 'nom puis farm');
+  egal(read('Kindia 240 eggs', DEUX).farmId, 'f1', 'nom seul');
+  egal(read('Ferme Kindia 240 eggs').farmId, 'f1', 'nom français');
+});
+
+Deno.test('anglais : récapitulatif, confirmation et enregistrement', () => {
+  const parsed = read('yesterday 240 eggs 5 broken 2 dead');
+  const result = toDraft(parsed, { today: TODAY, farms: UNE });
+  if (result.kind !== 'draft') throw new Error(result.kind);
+  const { body, entry } = review(result.draft, { source: 'voice', transcript: 'yesterday 240 eggs 5 broken 2 dead', locale: 'en' });
+  vrai(body.includes('I heard: “yesterday 240 eggs 5 broken 2 dead”'), body);
+  vrai(body.includes('I will record for Ferme Kindia, on 2026-12-09 (yesterday):'), body);
+  vrai(body.includes('Eggs: 240 (8 trays)') && body.includes('Broken: 5') && body.includes('Deaths: 2 layers'), body);
+  vrai(body.includes('Reply YES'), body);
+  vrai(!/[œé]|Répondez/.test(body.replace(/Ferme/g, '')), `aucun mot français : ${body}`);
+  const saved = savedText(entry!, result.draft.dateLabel, 'en');
+  vrai(saved.startsWith('Entry recorded') && saved.includes('8 trays and 0 loose, 240 eggs, including 5 broken'), saved);
+  vrai(notUnderstood('we had a good day', 'en').startsWith('I didn’t understand any figures'), 'pas compris');
+});
+
+Deno.test('réponses : oui et non dans les deux langues', () => {
+  for (const yes of ['yes', 'Yes!', 'yeah', 'ok', 'OUI']) egal(answerOf(yes), 'yes', yes);
+  for (const no of ['no', 'nope', 'cancel', 'non']) egal(answerOf(no), 'no', no);
+  egal(answerOf('240 eggs'), null, 'une saisie n’est pas une réponse');
+});

@@ -240,3 +240,38 @@ Deno.test('aucun tiret long dans les textes', () => {
   ];
   for (const texte of tous) vrai(!texte.includes('—'), `tiret long : ${texte.slice(0, 40)}`);
 });
+
+// ---------------------------------------------------------------------
+// En anglais (ADR-056 : la langue du message gagne)
+// ---------------------------------------------------------------------
+
+const say = (text: string, over: Partial<SupportState> = {}) =>
+  matchSupport({ text, media: false }, etat(over), undefined, 'en');
+
+Deno.test('support anglais : le menu et les sujets, en anglais', () => {
+  const menu = say('hi');
+  egal(menu.topic, 'menu', 'salutation');
+  egal(menu.reply?.startsWith('Hello, I am the Wousson automatic assistant'), true, String(menu.reply));
+  egal(say('how much does it cost').topic, 'pricing', 'prix');
+  egal(say('how much does it cost').reply?.includes('€22 excl. VAT'), true, 'réponse anglaise');
+  egal(say('I want a refund').topic, 'cancel', 'remboursement');
+  egal(say('where is my invoice').topic, 'billing', 'facture');
+  egal(say('how do I link my number').topic, 'link', 'liaison');
+  egal(say('I want to talk to a person').topic, 'human', 'équipe');
+  egal(say('I want to talk to a person').escalate, true, 'escalade');
+  const unknown = say('blue sky');
+  egal(unknown.reply?.startsWith('I didn’t understand your request.'), true, String(unknown.reply));
+  egal(matchSupport({ text: '', media: true }, etat(), undefined, 'en').reply, 'I only read text messages. Type 6 to talk to the team.', 'média');
+});
+
+Deno.test('support anglais : aucune phrase française', () => {
+  for (const text of ['hi', '1', '2', '3', '4', '5', '6', 'blue sky']) {
+    const reply = say(text).reply ?? '';
+    egal(/Tapez|Répondez|Bonjour|équipe/.test(reply), false, `${text} : ${reply}`);
+  }
+});
+
+Deno.test('support : le courriel à l’équipe dit la langue de la personne', () => {
+  egal(t.escalationBody('+224 6•• •• •• 00', false, [], 'https://x', 'en').includes('Langue de la personne : anglais'), true, 'anglais');
+  egal(t.escalationBody('+224 6•• •• •• 00', false, [], 'https://x').includes('Langue de la personne : français'), true, 'français par défaut');
+});
