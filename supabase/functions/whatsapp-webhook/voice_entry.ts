@@ -5,6 +5,7 @@
 import type postgres from 'npm:postgres@3.4.5';
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 
+import { answerQuestion, type FarmFigures } from '../_shared/whatsapp/ask.ts';
 import type { Action } from '../_shared/whatsapp/conversation.ts';
 import { freeEntry, type FreeTurn, type Member, type Pending, type PendingPayload, type WriteResult } from '../_shared/whatsapp/free-entry.ts';
 import { safeError } from '../_shared/whatsapp/logs.ts';
@@ -20,6 +21,8 @@ export type FreeEntryDeps = {
   asMember: AsMember;
   write: (actions: Action[], day: string) => Promise<WriteResult>;
   accessToken: string;
+  /** `whatsapp_figures`, au nom du membre (ADR-065). */
+  figures: (from: string, to: string) => Promise<FarmFigures[]>;
 };
 
 /** L'attente du numéro, expirée comprise : à lire AVANT `purgePending`. */
@@ -96,6 +99,12 @@ export function handleFreeEntry(
       if (error) throw error;
     },
     write: deps.write,
+    ask: (text, locale) =>
+      answerQuestion(text, { today: member.today, farms: member.farms, locale }, {
+        figures: deps.figures,
+        now: () => Date.now(),
+        log: (details) => console.log('whatsapp-webhook : question', { de: who, ...details }),
+      }),
     log: (event, details) => console.log(`whatsapp-webhook : ${event}`, { de: who, ...details }),
   });
 }

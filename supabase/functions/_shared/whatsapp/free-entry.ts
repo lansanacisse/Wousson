@@ -23,6 +23,7 @@ import {
   type ReviewContext,
   type Source,
 } from './parse-ponte.ts';
+import { isQuestion } from './ask.ts';
 import { type Transcription, TranscriptionFailed } from './transcribe.ts';
 import { texts, type Locale } from './texts.ts';
 import { PENDING_TTL_MS, type Download } from './voice.ts';
@@ -86,6 +87,8 @@ export type Ports = {
   deletePending: () => Promise<void>;
   /** Une seule transaction, au nom du membre. */
   write: (actions: Action[], day: string) => Promise<WriteResult>;
+  /** La réponse à une question sur ses chiffres (ADR-065), au nom du membre. */
+  ask: (text: string, locale: Locale) => Promise<string>;
   /** Jamais la transcription ni le numéro. */
   log: (event: string, details?: Record<string, unknown>) => void;
 };
@@ -149,11 +152,17 @@ export async function freeEntry(input: FreeInput, pending: Pending | null, membe
 
   if (input.audio) return await voice(member, ports);
   const L = member.locale;
-  if (input.guidedInProgress) return { handled: false };
 
   const { message } = input;
   const farmChoice = message.choice?.startsWith(FARM_CHOICE) ? message.choice.slice(FARM_CHOICE.length) : null;
   const reply = farmChoice !== null ? 'farm' : answerOf(message.text);
+
+  // Une question passe avant la saisie, même guidée ou en attente de OUI,
+  // qui restent intactes (ADR-065). Tout membre peut demander.
+  if (!message.choice && !(own && reply) && asks(message.text, member)) {
+    return answer(await ports.ask(message.text, L));
+  }
+  if (input.guidedInProgress) return { handled: false };
 
   if (own && reply) {
     if (!live) {
@@ -203,10 +212,16 @@ async function confirm(live: Pending, ports: Ports, locale: Locale): Promise<Fre
   return answer(savedText(entry, draft.dateLabel, locale));
 }
 
+/** Une question, et pas une saisie : « 240 œufs ? » reste une saisie. */
+function asks(text: string, member: Member, locale: Locale = member.locale): boolean {
+  const entry = isEntry(parsePonte(text, { today: member.today, farms: member.farms, locale }));
+  return isQuestion(text, locale, entry);
+}
+
 async function voice(member: Member, ports: Ports): Promise<FreeTurn> {
   // Avant la transcription, la langue est celle du membre : dernière, sinon profil.
+  // Le bloc Collecte se vérifie après : un vocal peut être une question (ADR-065).
   const before = voiceTexts(member.locale);
-  if (!member.gestures.includes('collection')) return answer(texts(member.locale).noRight);
   if (!ports.voiceEnabled) return answer(before.voiceOff);
   if (!(await ports.takeQuota())) {
     ports.log('vocal refusé', { raison: 'quota', langue_reponse: member.locale });
@@ -238,6 +253,13 @@ async function voice(member: Member, ports: Ports): Promise<FreeTurn> {
   // La langue du vocal gagne ; ni français ni anglais : celle du membre.
   const locale = heard.language ?? member.locale;
   const spoken = { ...member, locale };
+  if (asks(heard.text, member, locale)) {
+    ports.log('vocal transcrit', { genre: 'question', langue_detectee: heard.language ?? 'autre', langue_reponse: locale });
+    return { handled: true, replies: [text(await ports.ask(heard.text, locale))], replacesGuided: false, detected: heard.language };
+  }
+  if (!member.gestures.includes('collection')) {
+    return { handled: true, replies: [text(texts(locale).noRight)], replacesGuided: false, detected: heard.language };
+  }
   const parsed = parsePonte(heard.text, { today: member.today, farms: member.farms, locale });
   ports.log('vocal transcrit', {
     champs: parsed.fields,

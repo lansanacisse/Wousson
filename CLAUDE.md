@@ -185,6 +185,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-062](docs/architecture/ADR-062-l-onglet-argent-regroupe-l-argent.md) | L’onglet Argent du responsable regroupe Ventes, Dépenses, Créances et Marges, par une ligne de rubriques sous 1200 px ; il s’ouvre sur les ventes, la période suit d’une rubrique à l’autre. Le Bilan reste dans « Autres fonctionnalités », le gestionnaire ne change pas. Amende l’ADR-032 |
 | [ADR-063](docs/architecture/ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) | Une sortie d’aliment sans prix à sa date prend le prix de la première entrée valorisée qui la suit, même article. Sans achat, elle reste « Non calculé ». Un mois clos n’emprunte qu’à ce qui était enregistré à sa clôture. Amende l’ADR-045 |
 | [ADR-064](docs/architecture/ADR-064-la-lecture-de-l-argent-suit-les-blocs.md) | La lecture de l’argent suit les blocs : ventes et encaissements par le bloc Ventes, dépenses par le bloc Dépenses, marge par les deux. Le responsable lit tout ; collecte, cheptel et stocks restent à tout membre. Amende l’ADR-027 |
+| [ADR-065](docs/architecture/ADR-065-demander-ses-chiffres-par-whatsapp.md) | Le membre demande ses chiffres au robot WhatsApp, en texte ou en vocal : œufs, cassés, mortalité, effectif, taux de ponte, comparaison. Une fonction `security invoker` appelée en son nom, deux dates pour seuls paramètres ; la RLS choisit les fermes. Amende l’ADR-052 |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -192,7 +193,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 123 migrations : 36 tables, 5 vues calculées, 77 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 124 migrations : 36 tables, 5 vues calculées, 77 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 1459 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
