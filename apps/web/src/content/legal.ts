@@ -419,10 +419,11 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Lorsque votre numéro est relié à un compte Wousson, vous ' +
-              'pouvez dicter une saisie par message vocal. Ce message est ' +
-              'transcrit en texte par un sous-traitant de transcription : ' +
-              'OpenAI, avec son service Whisper, ou le cas échéant un ' +
-              'fournisseur offrant un service de transcription compatible. ' +
+              'pouvez dicter une saisie ou poser une question sur vos ' +
+              'chiffres par message vocal. Ce message est transcrit en ' +
+              'texte par un sous-traitant de transcription : Groq, avec le ' +
+              'modèle Whisper. OpenAI, avec son service Whisper, peut ' +
+              'prendre le relais si Groq est momentanément indisponible. ' +
               'Les messages vocaux d’un numéro qui n’est relié à aucun ' +
               'compte ne lui sont pas transmis.',
           },
