@@ -32,6 +32,7 @@ import { audioMessages, phoneHash, type AudioMessage } from '../_shared/whatsapp
 import { asLocale, exchangeLanguage, inboundLanguage } from '../_shared/whatsapp/language.ts';
 import { translateServerMessage } from '../_shared/whatsapp/server-message.ts';
 import type { WriteResult } from '../_shared/whatsapp/free-entry.ts';
+import type { FarmFigures } from '../_shared/whatsapp/ask.ts';
 import { handleSupport, loadSupportConversation, purgeSupport } from './support_desk.ts';
 import { handleFreeEntry, loadPending, purgePending } from './voice_entry.ts';
 
@@ -176,7 +177,13 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
   const ctx = await contextOf(userId, locale);
 
   const free = await handleFreeEntry(
-    { admin, asMember, write: (actions, day) => write(userId, ctx, actions, day), accessToken: ACCESS_TOKEN! },
+    {
+      admin,
+      asMember,
+      write: (actions, day) => write(userId, ctx, actions, day),
+      accessToken: ACCESS_TOKEN!,
+      figures: (from, to) => figuresOf(userId, from, to),
+    },
     message,
     audio,
     state !== null,
@@ -221,6 +228,26 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
   }
 
   await send(message.phone, replies);
+}
+
+/**
+ * Les chiffres d'une période, au nom du membre (ADR-065) : la RLS ne laisse
+ * passer que ses fermes. Seules les dates viennent de la question.
+ */
+async function figuresOf(userId: string, from: string, to: string): Promise<FarmFigures[]> {
+  const rows = await asMember(userId, (tx) => tx`select * from public.whatsapp_figures(${from}::date, ${to}::date)`);
+  return rows.map((r) => ({
+    farmId: String(r.farm_id),
+    farmName: String(r.farm_name),
+    eggs: Number(r.eggs),
+    broken: Number(r.broken),
+    collectionDays: Number(r.collection_days),
+    layerDays: Number(r.layer_days),
+    layerDeaths: Number(r.layer_deaths),
+    layerCullings: Number(r.layer_cullings),
+    layersAtEnd: Number(r.layers_at_end),
+    hasLayers: r.has_layers === true,
+  }));
 }
 
 /** Une transaction au nom du membre : RLS, blocs, fermes s'appliquent. */

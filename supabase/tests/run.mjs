@@ -78,6 +78,7 @@ import { run as runPaddleSettlementTests } from './paddle-reglement.test.mjs';
 import { run as runAccesOffertTests } from './acces-offert.test.mjs';
 import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
 import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
+import { run as runWhatsappFiguresTests } from './whatsapp-chiffres.test.mjs';
 import { run as runNextPurchasePriceTests } from './prix-de-l-achat-suivant.test.mjs';
 import { run as runOutflowFloorTests } from './sortie-sous-zero.test.mjs';
 import { run as runMoneyReadTests } from './lecture-de-l-argent.test.mjs';
@@ -156,6 +157,7 @@ try {
   await runAccesOffertTests(client);
   await runSupportWhatsappTests(client);
   await runWhatsappVoiceTests(client);
+  await runWhatsappFiguresTests(client);
   await runNextPurchasePriceTests(client);
   await runOutflowFloorTests(client);
   await runMoneyReadTests(client);

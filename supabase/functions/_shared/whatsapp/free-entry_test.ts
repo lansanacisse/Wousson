@@ -41,6 +41,7 @@ function banc(options: { voice?: boolean; quota?: boolean; transcript?: string |
     writes: 0,
     ids: 0,
     logs: [] as string[],
+    questions: [] as { text: string; locale: string }[],
   };
   const ports: Ports = {
     now: () => NOW,
@@ -73,6 +74,10 @@ function banc(options: { voice?: boolean; quota?: boolean; transcript?: string |
       return Promise.resolve({ ok: true });
     },
     log: (event, details) => state.logs.push(`${event} ${JSON.stringify(details ?? {})}`),
+    ask: (text, locale) => {
+      state.questions.push({ text, locale });
+      return Promise.resolve(`RÉPONSE ${locale}`);
+    },
   };
   return { state, ports };
 }
@@ -287,12 +292,57 @@ Deno.test('langue : un texte anglais se comprend et se confirme en anglais', asy
   egal(state.pending?.payload.stage, 'confirm', 'en attente');
 });
 
-Deno.test('sans le bloc Collecte : pas d’analyseur, pas de téléchargement', async () => {
+Deno.test('sans le bloc Collecte : pas de saisie, mais les questions passent', async () => {
   const { state, ports } = banc();
   const sans = { ...MEMBRE, gestures: [] };
   egal((await freeEntry(texte('240 œufs'), null, sans, ports)).handled, false, 'texte');
-  vrai(corps(await freeEntry(vocal, null, sans, ports)).includes('Votre rôle'), 'vocal');
-  egal(state.downloads, 0, 'téléchargements');
+  vrai(corps(await freeEntry(vocal, null, sans, ports)).includes('Votre rôle'), 'un vocal de saisie est refusé');
+  egal(state.writes, 0, 'écritures');
+  egal(state.pending, null, 'attente');
+  egal(corps(await freeEntry(texte('combien d’œufs hier ?'), null, sans, ports)), 'RÉPONSE fr', 'question écrite');
+  const parle = banc({ transcript: { text: 'combien de pondeuses ?', language: 'fr' } });
+  egal(corps(await freeEntry(vocal, null, sans, parle.ports)), 'RÉPONSE fr', 'question dictée');
+});
+
+// ---------------------------------------------------------------------
+// Les questions (ADR-065) : elles passent avant la saisie
+// ---------------------------------------------------------------------
+
+Deno.test('question : en texte, en français et en anglais, avant la saisie', async () => {
+  const { state, ports } = banc();
+  egal(corps(await freeEntry(texte('combien d’œufs cette semaine ?'), null, MEMBRE, ports)), 'RÉPONSE fr', 'fr');
+  egal(corps(await freeEntry(texte('how many eggs yesterday?'), null, { ...MEMBRE, locale: 'en' }, ports)), 'RÉPONSE en', 'en');
+  egal(state.pending, null, 'rien en attente');
+  egal(state.writes, 0, 'rien écrit');
+});
+
+Deno.test('question : en vocal, dans la langue détectée', async () => {
+  const anglais = banc({ transcript: { text: 'what was the laying rate last week', language: 'en' } });
+  const turn = await freeEntry(vocal, null, MEMBRE, anglais.ports);
+  egal(corps(turn), 'RÉPONSE en', 'réponse');
+  vrai(turn.handled && turn.detected === 'en', 'la langue détectée est retenue');
+  egal(anglais.state.questions[0].text, 'what was the laying rate last week', 'le texte transcrit part tel quel');
+  vrai(anglais.state.logs.every((l) => !l.includes('laying rate')), 'le texte ne passe pas au journal');
+  const francais = banc({ transcript: { text: 'combien de cassés le mois dernier', language: 'fr' } });
+  egal(corps(await freeEntry(vocal, null, MEMBRE, francais.ports)), 'RÉPONSE fr', 'fr');
+});
+
+Deno.test('question : une saisie avec un point d’interrogation reste une saisie', async () => {
+  const { state, ports } = banc();
+  await freeEntry(texte('240 œufs ?'), null, MEMBRE, ports);
+  egal(state.questions.length, 0, 'pas une question');
+  egal(state.pending?.payload.stage, 'confirm', 'saisie en attente');
+});
+
+Deno.test('question : pendant une saisie guidée ou une attente de OUI, elle répond sans rien défaire', async () => {
+  const { state, ports } = banc();
+  const guidee = await freeEntry({ ...texte('combien de pondeuses ?'), guidedInProgress: true }, null, MEMBRE, ports);
+  vrai(guidee.handled && !guidee.replacesGuided, 'la conversation guidée reste');
+  await freeEntry(texte('240 œufs'), null, MEMBRE, ports);
+  const attente = state.pending;
+  egal(corps(await freeEntry(texte('quel taux de ponte hier ?'), attente, MEMBRE, ports)), 'RÉPONSE fr', 'réponse');
+  egal(state.pending, attente, 'l’attente reste');
+  vrai(corps(await freeEntry(texte('oui'), state.pending, MEMBRE, ports)).startsWith('Saisie enregistrée'), 'OUI enregistre toujours');
 });
 
 Deno.test('plusieurs fermes sans citation : la liste, puis la confirmation', async () => {
