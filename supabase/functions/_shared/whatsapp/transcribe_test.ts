@@ -2,7 +2,7 @@
 //
 //   cd supabase/tests && npm run test:functions
 
-import { transcriberFromEnv, TranscriptionFailed } from './transcribe.ts';
+import { transcriberFromEnv, TranscriptionFailed, type TranscriptionLog } from './transcribe.ts';
 import { audioMessages, downloadVoice, oggOpusSeconds, phoneHash, VOICE_MAX_BYTES, voiceInputEnabled } from './voice.ts';
 
 const MEDIA_URL = 'https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=m1';
@@ -39,7 +39,7 @@ async function echec(promesse: Promise<unknown>): Promise<TranscriptionFailed> {
 Deno.test('transcription : succès chez OpenAI, en français, sans la clé dans le corps', async () => {
   const { appels, doFetch } = simule(() => Response.json({ text: ' 240 œufs, 5 cassés ' }));
   const transcrire = transcriberFromEnv({ env: env({ STT_API_KEY: 'cle-secrete' }), fetch: doFetch });
-  vrai((await transcrire(AUDIO, 'audio/ogg; codecs=opus')) === '240 œufs, 5 cassés', 'texte rendu, sans espaces');
+  vrai((await transcrire(AUDIO, 'audio/ogg; codecs=opus', 'fr')) === '240 œufs, 5 cassés', 'texte rendu, sans espaces');
   vrai(appels.length === 1, 'un appel');
   vrai(appels[0].url === 'https://api.openai.com/v1/audio/transcriptions', appels[0].url);
   const corps = appels[0].init?.body as FormData;
@@ -261,7 +261,7 @@ Deno.test('vocal : délai dépassé, le téléchargement échoue', async () => {
 
 Deno.test('transcription : la requête ne porte ni numéro ni nom, seulement le fichier, le modèle, la langue', async () => {
   const { appels, doFetch } = simule(() => Response.json({ text: 'x' }));
-  await transcriberFromEnv({ env: env({ STT_API_KEY: 'k' }), fetch: doFetch })(AUDIO, 'audio/ogg');
+  await transcriberFromEnv({ env: env({ STT_API_KEY: 'k' }), fetch: doFetch })(AUDIO, 'audio/ogg', 'fr');
   const init = appels[0].init!;
   const corps = init.body as FormData;
   egalListe([...corps.keys()].sort(), ['file', 'language', 'model', 'response_format']);
@@ -277,3 +277,137 @@ Deno.test('transcription : la requête ne porte ni numéro ni nom, seulement le 
 function egalListe(obtenu: string[], attendu: string[]): void {
   vrai(JSON.stringify(obtenu) === JSON.stringify(attendu), `${JSON.stringify(obtenu)} au lieu de ${JSON.stringify(attendu)}`);
 }
+
+// ---------------------------------------------------------------------
+// La langue du membre
+// ---------------------------------------------------------------------
+
+Deno.test('langue : fr et en partent dans le champ language, chez les deux fournisseurs', async () => {
+  for (const fournisseur of ['openai', 'groq']) {
+    for (const langue of ['fr', 'en'] as const) {
+      const { appels, doFetch } = simule(() => Response.json({ text: 'x' }));
+      await transcriberFromEnv({ env: env({ STT_PROVIDER: fournisseur, STT_API_KEY: 'k' }), fetch: doFetch })(AUDIO, 'audio/ogg', langue);
+      vrai((appels[0].init?.body as FormData).get('language') === langue, `${fournisseur} ${langue}`);
+    }
+  }
+});
+
+Deno.test('langue : absente, le champ n est pas envoyé et Whisper détecte', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { appels, doFetch } = simule(() => Response.json({ text: 'x' }));
+  await transcriberFromEnv({ env: env({ STT_PROVIDER: 'groq', STT_API_KEY: 'k' }), fetch: doFetch, log: (e) => journal.push(e) })(AUDIO, 'audio/ogg');
+  vrai(!(appels[0].init?.body as FormData).has('language'), 'pas de champ language');
+  vrai(journal[0].langue === 'auto', JSON.stringify(journal));
+});
+
+// ---------------------------------------------------------------------
+// Le fournisseur de secours
+// ---------------------------------------------------------------------
+
+const AVEC_SECOURS = {
+  STT_PROVIDER: 'groq',
+  STT_API_KEY: 'cle-groq',
+  STT_FALLBACK_PROVIDER: 'openai',
+  STT_FALLBACK_API_KEY: 'cle-openai',
+};
+
+/** Groq répond `statutGroq`, OpenAI réussit. */
+function groqPuisOpenai(statutGroq: number | 'réseau') {
+  return simule(({ url }) => {
+    if (url.startsWith('https://api.groq.com/')) {
+      return statutGroq === 'réseau' ? Promise.reject(new TypeError('network')) : new Response('{}', { status: statutGroq });
+    }
+    return Response.json({ text: 'hier 8 alvéoles' });
+  });
+}
+
+Deno.test('secours : le principal réussit, le secours n est pas appelé', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { appels, doFetch } = simule(() => Response.json({ text: 'hier 8 alvéoles' }));
+  const texte = await transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (e) => journal.push(e) })(AUDIO, 'audio/ogg', 'fr');
+  vrai(texte === 'hier 8 alvéoles', texte);
+  vrai(appels.length === 1 && appels[0].url.startsWith('https://api.groq.com/'), 'groq seul');
+  egalListe(journal.map((e) => `${e.fournisseur}:${e.secours}:${e.issue}:${e.langue}`), ['groq:false:transcrit:fr']);
+});
+
+Deno.test('secours : 429 du principal, puis succès du secours avec sa propre clé', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { appels, doFetch } = groqPuisOpenai(429);
+  const texte = await transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (e) => journal.push(e) })(AUDIO, 'audio/ogg', 'en');
+  vrai(texte === 'hier 8 alvéoles', texte);
+  vrai(appels.length === 2, `${appels.length} appels`);
+  vrai(appels[1].url === 'https://api.openai.com/v1/audio/transcriptions', appels[1].url);
+  vrai((appels[1].init?.headers as Record<string, string>).authorization === 'Bearer cle-openai', 'clé du secours');
+  vrai((appels[1].init?.body as FormData).get('model') === 'whisper-1', 'modèle du secours');
+  vrai((appels[1].init?.body as FormData).get('language') === 'en', 'même langue');
+  egalListe(journal.map((e) => `${e.fournisseur}:${e.secours}:${e.issue}:${e.http ?? '-'}:${e.nature ?? '-'}`), [
+    'groq:false:http:429:passagère',
+    'openai:true:transcrit:-:-',
+  ]);
+});
+
+Deno.test('secours : 5xx, délai et réseau du principal passent aussi au secours', async () => {
+  for (const statut of [500, 503, 'réseau'] as const) {
+    const { appels, doFetch } = groqPuisOpenai(statut);
+    await transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch })(AUDIO, 'audio/ogg', 'fr');
+    vrai(appels.length === 2, `${statut} : ${appels.length} appels`);
+  }
+  const lent = simule(({ url, init }) =>
+    url.startsWith('https://api.groq.com/')
+      ? new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+      : Response.json({ text: 'x' })
+  );
+  await transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: lent.doFetch, timeoutMs: 20 })(AUDIO, 'audio/ogg', 'fr');
+  vrai(lent.appels.length === 2, 'délai');
+});
+
+Deno.test('secours : 401 du principal, aucun appel au secours, clé refusée au journal', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { appels, doFetch } = groqPuisOpenai(401);
+  const e = await echec(transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (x) => journal.push(x) })(AUDIO, 'audio/ogg', 'fr'));
+  vrai(e.reason === 'http' && e.status === 401, `${e.reason} ${e.status}`);
+  vrai(appels.length === 1, 'pas de secours');
+  vrai(journal.length === 1 && journal[0].nature === 'clé refusée' && journal[0].http === 401, JSON.stringify(journal));
+});
+
+Deno.test('secours : 403, 400 et 413 du principal ne passent pas au secours', async () => {
+  for (const [statut, nature] of [[403, 'clé refusée'], [400, 'audio refusé'], [413, 'audio refusé']] as const) {
+    const journal: TranscriptionLog[] = [];
+    const { appels, doFetch } = groqPuisOpenai(statut);
+    await echec(transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (x) => journal.push(x) })(AUDIO, 'audio/ogg', 'fr'));
+    vrai(appels.length === 1, `${statut} : pas de secours`);
+    vrai(journal[0].nature === nature, `${statut} : ${journal[0].nature}`);
+  }
+});
+
+Deno.test('secours : absent ou incomplet, l échec passager du principal remonte tel quel', async () => {
+  const sansSecoursListe: Record<string, string>[] = [
+    { STT_PROVIDER: 'groq', STT_API_KEY: 'k' },
+    { STT_PROVIDER: 'groq', STT_API_KEY: 'k', STT_FALLBACK_PROVIDER: 'openai' },
+    { STT_PROVIDER: 'groq', STT_API_KEY: 'k', STT_FALLBACK_PROVIDER: 'autre', STT_FALLBACK_API_KEY: 'k2' },
+  ];
+  for (const sansSecours of sansSecoursListe) {
+    const journal: TranscriptionLog[] = [];
+    const { appels, doFetch } = groqPuisOpenai(503);
+    const e = await echec(transcriberFromEnv({ env: env(sansSecours), fetch: doFetch, log: (x) => journal.push(x) })(AUDIO, 'audio/ogg', 'fr'));
+    vrai(e.reason === 'http' && e.status === 503, `${e.reason} ${e.status}`);
+    vrai(appels.length === 1, JSON.stringify(sansSecours));
+    vrai(journal[0].secoursConfigure === false, JSON.stringify(journal));
+  }
+});
+
+Deno.test('secours : s il échoue aussi, son échec remonte et se journalise', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { appels, doFetch } = simule(() => new Response('{}', { status: 503 }));
+  const e = await echec(transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (x) => journal.push(x) })(AUDIO, 'audio/ogg', 'fr'));
+  vrai(e.status === 503 && appels.length === 2, `${e.status} ${appels.length}`);
+  egalListe(journal.map((x) => `${x.fournisseur}:${x.secours}:${x.http}`), ['groq:false:503', 'openai:true:503']);
+});
+
+Deno.test('journal : ni clé, ni texte, ni numéro', async () => {
+  const journal: TranscriptionLog[] = [];
+  const { doFetch } = groqPuisOpenai(429);
+  await transcriberFromEnv({ env: env(AVEC_SECOURS), fetch: doFetch, log: (x) => journal.push(x) })(AUDIO, 'audio/ogg', 'fr');
+  const tout = JSON.stringify(journal);
+  vrai(!/cle-groq|cle-openai|alvéoles|224/.test(tout), tout);
+});

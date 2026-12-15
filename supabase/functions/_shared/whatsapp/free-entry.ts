@@ -23,7 +23,7 @@ import {
   type ReviewContext,
   type Source,
 } from './parse-ponte.ts';
-import { TranscriptionFailed } from './transcribe.ts';
+import { type Language, TranscriptionFailed } from './transcribe.ts';
 import { texts, type Locale } from './texts.ts';
 import { PENDING_TTL_MS, type Download } from './voice.ts';
 import { voiceTexts } from './voice-texts.ts';
@@ -73,7 +73,7 @@ export type Ports = {
   voiceEnabled: boolean;
   takeQuota: () => Promise<boolean>;
   download: () => Promise<Download>;
-  transcribe: (audio: Uint8Array, mime: string) => Promise<string>;
+  transcribe: (audio: Uint8Array, mime: string, language?: Language) => Promise<string>;
   /** Collecte existante, moyenne sur 7 jours, effectif : lus au nom du membre. */
   facts: (draft: EntryDraft) => Promise<Facts>;
   /** Remplace l'attente du numéro. */
@@ -219,7 +219,7 @@ async function voice(member: Member, ports: Ports): Promise<FreeTurn> {
 
   let transcript: string;
   try {
-    transcript = await ports.transcribe(audio.bytes, audio.mime);
+    transcript = await ports.transcribe(audio.bytes, audio.mime, member.locale);
   } catch (error) {
     ports.log('transcription impossible', {
       raison: error instanceof TranscriptionFailed ? error.reason : 'inconnue',

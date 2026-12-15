@@ -40,14 +40,30 @@ compris.
 
 ### La transcription, derrière une interface
 
-`transcribe(audio, mime)` rend un texte ou lève `TranscriptionFailed`. Le
-reste du code ne connaît aucun fournisseur.
+`transcribe(audio, mime, langue?)` rend un texte ou lève
+`TranscriptionFailed`. Le reste du code ne connaît aucun fournisseur.
 
-* Par défaut, OpenAI `whisper-1`, langue `fr`, secret `STT_API_KEY`.
-* `STT_PROVIDER=groq` choisit un fournisseur compatible : même API, autre
-  adresse, modèle `whisper-large-v3`. Un autre fournisseur s’ajoute par une
+* `STT_PROVIDER` et `STT_API_KEY` désignent le fournisseur principal :
+  `openai` (`whisper-1`, le défaut du code) ou `groq` (même API, autre
+  adresse, modèle `whisper-large-v3`). **En production, le principal est
+  Groq** depuis le 15 décembre 2026. Un autre fournisseur s’ajoute par une
   ligne. **Le choisir en production demande d’abord de le nommer dans la
   politique de confidentialité.**
+* **Un secours facultatif** : `STT_FALLBACK_PROVIDER` et
+  `STT_FALLBACK_API_KEY`, prévus pour OpenAI. Il n’est tenté qu’une fois, et
+  seulement sur une erreur passagère du principal : 429, 5xx, délai dépassé,
+  réseau coupé. Un audio refusé (400, 413, format, texte vide) le serait
+  aussi ailleurs ; une clé refusée (401, 403) se corrige à la main. Ces cas
+  échouent sans secours, et le journal dit lequel. Sans secours, ou s’il
+  échoue aussi, le membre est invité à écrire, comme avant.
+* **La langue du membre** (`profiles.locale`, celle de l’application) part
+  dans le champ `language`, `fr` ou `en`. Sans langue connue, le champ
+  n’est pas envoyé et Whisper la détecte. Tant que l’analyseur ne comprend
+  que le français (voir Conséquences), un compte en anglais n’atteint pas la
+  transcription : la langue passe déjà, pour le jour où il l’atteindra.
+* Chaque tentative laisse une ligne au journal : fournisseur, secours ou
+  non, langue (`fr`, `en` ou `auto`), issue et statut HTTP. Jamais la clé,
+  le texte transcrit ni le numéro en clair.
 * **20 secondes au plus.** Un échec, un délai dépassé ou un texte vide
   répondent : « Je n’ai pas réussi à écouter votre message. Réessayez ou
   envoyez la saisie par écrit. »
@@ -193,6 +209,9 @@ Fonctions pures (`deno test`) :
 * Les fermes : citée, inconnue, plusieurs sans citation.
 * Les contrôles : collecte existante, cassés supérieurs aux œufs, double de
   la moyenne, mortes au-delà de l’effectif.
+* Le secours : succès du principal sans appel au secours ; 429, 5xx, délai
+  et réseau passent au secours ; 401, 403, 400 et 413 non ; secours absent
+  ou incomplet ; secours en échec. La langue : `fr`, `en`, absente.
 * La transcription avec un fournisseur simulé : succès, statut 500, délai
   dépassé, choix de groq, sans clé.
 
