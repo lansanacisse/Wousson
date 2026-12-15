@@ -144,6 +144,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         InvitationError.alreadyMember => l.invErrAlreadyMember,
         InvitationError.invalidEmail => l.invErrInvalidEmail,
         InvitationError.invalidRequest => failure.message,
+        InvitationError.rateLimited => l.invErrRateLimited,
         InvitationError.emailRateLimited => l.invErrQuota,
         InvitationError.emailNotSent => l.invErrNotSent,
         // LES TROIS CAUSES SE CORRIGENT CHEZ WOUSSON, pas chez le client. Le

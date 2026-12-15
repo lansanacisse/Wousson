@@ -1790,6 +1790,7 @@
   "invErrAlreadyMember": "Cette adresse appartient déjà à un membre. Utilisez-en une autre, ou réactivez le compte existant depuis la liste.",
   "invErrInvalidEmail": "Cette adresse n’est pas valide. Vérifiez la saisie.",
   "invErrQuota": "Le quota de courriels est atteint pour le moment. Réessayez plus tard, ou transmettez le lien à la main.",
+  "invErrRateLimited": "Trop d’invitations en une heure. Réessayez plus tard.",
   "invErrNotSent": "Le courriel n’a pas pu partir. Transmettez le lien à la main.",
   "invErrProvider": "Le service d’envoi a refusé le message. Transmettez le lien à la main, et prévenez Wousson : le SMTP du projet est en cause.",
   "invErrKey": "Le service d’envoi a refusé notre clé. Transmettez le lien à la main, et prévenez Wousson.",

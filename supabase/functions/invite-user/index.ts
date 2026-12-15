@@ -44,6 +44,9 @@ const Code = {
   unauthenticated: 'unauthenticated',
   forbidden: 'forbidden',
   alreadyMember: 'already_member',
+
+  /** Plafond horaire atteint : rien n'est cree, rien n'est envoye. */
+  rateLimited: 'rate_limited',
   emailRateLimited: 'email_rate_limited',
   emailNotSent: 'email_not_sent',
   misconfigured: 'misconfigured',
@@ -326,13 +329,15 @@ Deno.serve(async (request) => {
     auth: { persistSession: false },
   });
 
+  // Chaque invitation envoie un courriel : la version plafonnee de
+  // `create_invitation` refuse au-dela de dix par heure (#64).
   const { data: created, error: createError } = provisioning
     ? await asCaller.rpc('provision_organization', {
       p_name: organizationName,
       p_manager_email: email,
       p_farm_name: payload.farm_name?.trim() || null,
     })
-    : await asCaller.rpc('create_invitation', {
+    : await asCaller.rpc('create_invitation_rate_limited', {
       p_email: email,
       p_role: payload.role,
       p_farm_id: payload.farm_id ?? null,
@@ -354,6 +359,12 @@ Deno.serve(async (request) => {
           Code.forbidden,
           "Vous n'avez pas le droit d'inviter dans cette organisation.",
           403,
+        );
+      case '53400':
+        return fail(
+          Code.rateLimited,
+          "Trop d'invitations en une heure. Reessayez plus tard.",
+          429,
         );
       case '23505':
         return fail(

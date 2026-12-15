@@ -172,6 +172,9 @@ enum InvitationError {
   invalidRequest('invalid_request'),
   alreadyMember('already_member'),
 
+  /// Plafond horaire de la fonction : RIEN n'est cree, rien n'est envoye.
+  rateLimited('rate_limited'),
+
   /// L'invitation existe, le courriel n'est pas parti : quota atteint.
   emailRateLimited('email_rate_limited'),
 
