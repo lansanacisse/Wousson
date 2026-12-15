@@ -99,6 +99,7 @@ export async function run(client) {
     'can_read_expenses',
     'can_read_sales',
     'can_write_expense_attachment',
+    'current_user_farm_ids',
     'feed_outflow_value',
     'has_duty',
     'has_farm_access',
@@ -114,9 +115,24 @@ export async function run(client) {
   ];
 
   expectEqual(
-    'dix-sept fonctions app restent executables, pas une de plus',
+    'dix-huit fonctions app restent executables, pas une de plus',
     ouvertes.rows.map((r) => r.proname).join(','),
     attendues.join(','),
+  );
+
+  // L'ACCES A LA FERME SE LIT UNE FOIS PAR REQUETE. `has_farm_access` est
+  // security definer : dans une policy, elle relance sa requete pour chaque
+  // ligne, et Marges depassait le delai de 8 s sur 25 mouvements de stock.
+  const parLigne = await client.query(`
+    select c.relname || '.' || pol.polname as p
+      from pg_policy pol join pg_class c on c.oid = pol.polrelid
+     where pg_get_expr(pol.polqual, pol.polrelid) like '%has_farm_access(%'
+        or pg_get_expr(pol.polwithcheck, pol.polrelid) like '%has_farm_access(%'
+     order by 1`);
+  expectEqual(
+    'aucune policy ne lit l acces a la ferme ligne par ligne',
+    parLigne.rows.map((r) => r.p).join(','),
+    '',
   );
 
   // AUCUNE ACL PAR DEFAUT NE SUBSISTE. `proacl` nul signifie EXECUTE TO
