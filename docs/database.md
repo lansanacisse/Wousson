@@ -111,6 +111,7 @@ Le produit reste performant avec de grandes fermes, plusieurs années d'historiq
 * Index PostgreSQL sur les colonnes de filtrage réel (`organization_id`, `farm_id`, dates, `entity_id`).
 * Requêtes ciblées, cache lorsque nécessaire.
 * Les agrégations longues passent par des vues matérialisées ou des fonctions PostgreSQL, pas par des boucles côté client.
+* Une policy lit l'accès à la ferme une fois par requête : `farm_id = any ((select app.current_user_farm_ids())::uuid[])`, jamais `app.has_farm_access(farm_id)`. La fonction, `security definer`, se relancerait pour chaque ligne lue ; Marges dépassait le délai de 8 s sur 25 mouvements de stock. `hardening.test.mjs` refuse le retour de l'ancienne forme.
 
 ## Migrations
 
