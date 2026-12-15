@@ -362,10 +362,11 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'When your number is linked to a Wousson account, you can ' +
-              'dictate an entry as a voice message. This message is ' +
-              'transcribed into text by a transcription subprocessor: ' +
-              'OpenAI, with its Whisper service, or where applicable a ' +
-              'provider offering a compatible transcription service. Voice ' +
+              'dictate an entry or ask about your figures as a voice ' +
+              'message. This message is transcribed into text by a ' +
+              'transcription subprocessor: Groq, with the Whisper model. ' +
+              'OpenAI, with its Whisper service, may take over if Groq is ' +
+              'temporarily unavailable. Voice ' +
               'messages from a number that is not linked to any account are ' +
               'not sent to it.',
           },

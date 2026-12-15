@@ -4,42 +4,41 @@
 
 ## En production
 
-Tout ce qui est sur `main` jusqu'à la PR #104 : migrations jusqu'à
-`20261215090000`, fonctions `invite-user` (v26) et `billing-portal` (v19),
-application et site publiés. HSTS et CSP en observation (`Report-Only`) sur
-les deux surfaces. Seuls #68 et #70 restent ouverts.
+Tout ce qui est sur `main` jusqu'à la PR #108 : migrations jusqu'à
+`20261215200000`, `whatsapp-webhook` redéployé le 15/12. Aucune PR ni
+branche ouverte. main et la production sont identiques.
 
-## Branche `fin-recette-15-12`
+Derniers ajouts :
 
-* Le CSV se télécharge sur le Web en `text/csv` (il partait en
-  `application/pdf` par `Printing.sharePdf`).
-* « Enregistrer la correction » ne défile plus avec les champs de
-  « Corriger la collecte ».
+* Le robot WhatsApp répond aux questions sur les chiffres, en texte ou en
+  vocal, en français ou en anglais (ADR-065) : œufs, cassés, mortalité,
+  effectif, taux de ponte, comparaison. Ni argent, ni stocks.
+* La langue du message gagne ; transcription par Groq, secours OpenAI
+  possible mais non configuré (`STT_FALLBACK_*` absents) (ADR-056).
+* Policies évaluées une fois par requête : Marges passe de 8 s à 0,25 s.
 
-## Constats de la recette du 15/12
+## Restent ouverts
 
-* **Marges en timeout : défaut réel**, pas un effet de la CI. Ferme Recette
-  Nord dépasse 8 s même sur un mois (25 mouvements de stock seulement).
-  Cause : `app.has_farm_access(farm_id)` est évaluée ligne par ligne dans 26
-  policies (0,6 ms l'appel, 5 000 appels = 3 s), et les fonctions de coût
-  (`item_unit_cost`, `item_next_unit_cost`, `feed_outflow_value`) relisent
-  les mouvements sous RLS pour chaque sortie. Correctif envisagé, non fait :
-  policies en `farm_id = any ((select app.current_user_farm_ids())::uuid[])`
-  (évalué une fois par requête), ce qui demande `execute` sur
-  `app.current_user_farm_ids()` pour `authenticated` et touche toutes les
-  tables métier. À décider.
-* Coût par alvéole « Non calculé » sur Recette Sud : voulu. 37,8 kg
-  d'aliment pondeuse sont sortis sans prix (ADR-063).
-* Le test du plafond a créé 10 comptes `recette-plafond-*@example.invalid`
-  dans l'authentification de production (`inviteUserByEmail` crée le
-  compte ; révoquer l'invitation ne le supprime pas).
+* **CSP en mode bloquant (#68, #70).** Aucune violation sur les pages
+  parcourues. Restent à essayer, console ouverte : connexion, ajout d'un
+  justificatif photo, fenêtre de paiement Paddle (application et page de
+  paiement du site).
+* **Paddle : activer `adjustment.*`.** Le remboursement d'un ancien
+  paiement ne coupe plus l'accès (migration `20261214090000`).
+* **Tandian Badiar Farm : aucune pondeuse déclarée.** Le taux de ponte et
+  l'effectif restent vides, dans l'application comme sur WhatsApp.
+* **Capture du site `apps/web/src/assets/screens/collecte.webp`** : montre
+  encore le compteur « Sales », retiré par l'ADR-053. À refaire depuis
+  l'application.
+* **Deux clics sans effet sur « Enregistrer »** dans la feuille de collecte,
+  vus une fois en recette, jamais reproduits.
 
-## CSP en mode bloquant (#68, #70)
+## Gros chantiers, mis de côté le 15/12
 
-Aucune violation sur les pages parcourues. Restent à essayer, console
-ouverte, avant de remplacer `Content-Security-Policy` par la politique en
-observation : connexion, ajout d'un justificatif photo, fenêtre de paiement
-Paddle (application et page de paiement du site).
+* WhatsApp lot 2 : saisir les dépenses (achat d'aliment compris) et les
+  ventes d'œufs. ADR d'abord.
+* WhatsApp lecture v2 : l'argent et les stocks. Amendera l'ADR-065.
+* Publication sur les stores : en pause (Web seulement).
 
 ## Commandes de test
 
