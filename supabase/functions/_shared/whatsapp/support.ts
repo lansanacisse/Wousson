@@ -4,7 +4,14 @@
 // l’assistant répond. Aucun accès réseau ni base ici : le webhook lit
 // l’état, appelle ces fonctions, puis écrit et envoie.
 
-import { supportTexts as t } from './support-texts.fr.ts';
+import { supportTextsEn } from './support-texts.en.ts';
+import { supportTexts as supportTextsFr, type SupportTexts } from './support-texts.fr.ts';
+import type { Locale } from './texts.ts';
+
+/** Les phrases de l’assistant dans la langue de l’échange. */
+export function supportTexts(locale: Locale): SupportTexts {
+  return locale === 'en' ? supportTextsEn : supportTextsFr;
+}
 
 /** `WOUSSON ABCD2345` : le code de liaison passe avant tout (ADR-052). */
 export const LINK_CODE = /^\s*WOUSSON\s+([A-Za-z2-9]{8})\s*$/i;
@@ -72,32 +79,37 @@ export function normalizeSupport(text: string): string {
 
 // Chaque mot-clé est un début de mot : « tarif » couvre « tarifs »,
 // « factur » couvre « facture » et « facturation ». L’ordre des sujets est
-// l’ordre de priorité : 6, 4, 1, 5, 2, 3.
+// l’ordre de priorité : 6, 4, 1, 5, 2, 3. Les mots anglais côtoient les
+// français : la langue de la réponse se décide ailleurs.
 type MenuTopic = Exclude<Topic, 'menu' | 'media'>;
 
 const TOPICS: { topic: MenuTopic; digit: string; stems: string[]; phrases?: string[] }[] = [
-  { topic: 'human', digit: '6', stems: ['humain', 'conseill', 'agent', 'equipe'], phrases: ['aide humaine'] },
-  { topic: 'cancel', digit: '4', stems: ['resili', 'annul', 'arret', 'rembours'] },
-  { topic: 'pricing', digit: '1', stems: ['prix', 'tarif', 'abonnement', 'essai', 'gratuit', 'combien'] },
-  { topic: 'billing', digit: '5', stems: ['factur', 'carte', 'paiement', 'paddle'] },
-  { topic: 'link', digit: '2', stems: ['lier', 'liaison', 'code', 'connect', 'associ'] },
-  { topic: 'entry', digit: '3', stems: ['saisi', 'ponte', 'oeuf', 'enregistr'] },
+  {
+    topic: 'human',
+    digit: '6',
+    stems: ['humain', 'conseill', 'agent', 'equipe', 'human', 'person', 'team', 'staff'],
+    phrases: ['aide humaine', 'talk to someone', 'speak to someone'],
+  },
+  { topic: 'cancel', digit: '4', stems: ['resili', 'annul', 'arret', 'rembours', 'cancel', 'refund', 'unsubscrib'] },
+  {
+    topic: 'pricing',
+    digit: '1',
+    stems: ['prix', 'tarif', 'abonnement', 'essai', 'gratuit', 'combien', 'price', 'pricing', 'cost', 'trial', 'subscription'],
+    phrases: ['how much'],
+  },
+  { topic: 'billing', digit: '5', stems: ['factur', 'carte', 'paiement', 'paddle', 'invoice', 'billing', 'receipt', 'card', 'payment'] },
+  { topic: 'link', digit: '2', stems: ['lier', 'liaison', 'code', 'connect', 'associ', 'link', 'pair'] },
+  { topic: 'entry', digit: '3', stems: ['saisi', 'ponte', 'oeuf', 'enregistr', 'record', 'entry', 'egg'] },
 ];
 
-const GREETINGS = new Set(['bonjour', 'bonsoir', 'salut', 'hello', 'menu', 'aide', 'help', '0']);
+const GREETINGS = new Set(['bonjour', 'bonsoir', 'salut', 'hello', 'hi', 'hey', 'menu', 'aide', 'help', '0']);
 const MENU_ONLY = new Set(['0', 'menu']);
-const LEAVE = new Set(['annuler', 'annule', 'stop', 'cancel', 'quitter']);
+const LEAVE = new Set(['annuler', 'annule', 'stop', 'cancel', 'quitter', 'quit', 'exit']);
 
 /** Ce qu’un membre relié écrit pour entrer dans l’assistant. */
 const HELP_REQUEST = new Set(['aide', 'help', 'support']);
 
-const ANSWERS: Record<Exclude<Topic, 'menu' | 'human' | 'media'>, string> = {
-  pricing: t.pricing,
-  link: t.link,
-  entry: t.entry,
-  cancel: t.cancel,
-  billing: t.billing,
-};
+type Answered = Exclude<Topic, 'menu' | 'human' | 'media'>;
 
 function topicOf(normalized: string): MenuTopic | null {
   const byDigit = TOPICS.find((x) => x.digit === normalized);
@@ -119,7 +131,9 @@ export function matchSupport(
   message: SupportMessage,
   state: SupportState,
   fallback: Fallback = noFallback,
+  locale: Locale = 'fr',
 ): SupportTurn {
+  const t = supportTexts(locale);
   const normalized = message.media ? '' : normalizeSupport(message.text);
   const waiting = state.status === 'a_traiter';
 
@@ -146,7 +160,7 @@ export function matchSupport(
 
   const topic = topicOf(normalized);
   if (topic === 'human') return turn(t.human, 'human', 'a_traiter', true);
-  if (topic) return turn(ANSWERS[topic], topic, 'auto');
+  if (topic) return turn(t[topic as Answered], topic, 'auto');
 
   if (normalized.split(' ').some((w) => GREETINGS.has(w))) return turn(t.menu, 'menu', 'auto');
 

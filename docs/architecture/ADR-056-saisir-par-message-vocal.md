@@ -40,14 +40,62 @@ compris.
 
 ### La transcription, derrière une interface
 
-`transcribe(audio, mime)` rend un texte ou lève `TranscriptionFailed`. Le
-reste du code ne connaît aucun fournisseur.
+`transcribe(audio, mime)` rend le texte et la langue détectée, ou lève
+`TranscriptionFailed`. Le reste du code ne connaît aucun fournisseur.
 
-* Par défaut, OpenAI `whisper-1`, langue `fr`, secret `STT_API_KEY`.
-* `STT_PROVIDER=groq` choisit un fournisseur compatible : même API, autre
-  adresse, modèle `whisper-large-v3`. Un autre fournisseur s’ajoute par une
+* `STT_PROVIDER` et `STT_API_KEY` désignent le fournisseur principal :
+  `openai` (`whisper-1`, le défaut du code) ou `groq` (même API, autre
+  adresse, modèle `whisper-large-v3`). **En production, le principal est
+  Groq** depuis le 15 décembre 2026. Un autre fournisseur s’ajoute par une
   ligne. **Le choisir en production demande d’abord de le nommer dans la
   politique de confidentialité.**
+* **Un secours facultatif** : `STT_FALLBACK_PROVIDER` et
+  `STT_FALLBACK_API_KEY`, prévus pour OpenAI. Il n’est tenté qu’une fois, et
+  seulement sur une erreur passagère du principal : 429, 5xx, délai dépassé,
+  réseau coupé. Un audio refusé (400, 413, format, texte vide) le serait
+  aussi ailleurs ; une clé refusée (401, 403) se corrige à la main. Ces cas
+  échouent sans secours, et le journal dit lequel. Sans secours, ou s’il
+  échoue aussi, le membre est invité à écrire, comme avant.
+* **Aucune langue n’est imposée.** Le champ `language` ne part jamais :
+  imposer `fr` faisait traduire en français un vocal dit en anglais.
+  `response_format` vaut `verbose_json`, qui rend la langue détectée. Le
+  texte est gardé tel qu’il a été dit, jamais traduit.
+* Chaque tentative laisse une ligne au journal : fournisseur, secours ou
+  non, `langue_detectee` (`fr`, `en` ou `autre`), issue et statut HTTP.
+  Jamais la clé, le texte transcrit ni le numéro en clair.
+
+### La langue de l’échange : celle du message gagne
+
+Toute l’expérience, de la saisie à la réponse, se fait dans la langue du
+membre, français ou anglais. Pour chaque message :
+
+1. **Un vocal** : la langue que Whisper a détectée.
+2. **Un texte** : la langue que ses mots désignent (`language.ts`). Un mot
+   d’une seule langue suffit, si l’autre n’en compte pas autant.
+3. **Sinon** (message très court, chiffres seuls, « ok », appui sur un
+   bouton, code de liaison, langue détectée ni française ni anglaise) : la
+   dernière langue employée par ce numéro, sinon la langue du profil, sinon
+   le français.
+
+Toute la chaîne suit cette langue : l’analyseur (mots-clés, nombres en
+lettres, dates), le récapitulatif, la demande de confirmation, les boutons
+et menus du parcours guidé, les messages d’erreur, l’invitation à écrire
+quand la transcription échoue, et les réponses du support. Un refus levé
+par PostgreSQL, rédigé en français, est traduit par le même catalogue que
+l’application (`server_messages.dart`, recopié dans
+`server-messages.generated.ts` par `tools/server-messages/generate.mjs`,
+que `npm run test:functions` vérifie) ; un refus inconnu ne passe jamais
+en français à un anglophone, il devient la phrase générique.
+
+Le courriel d’escalade va à l’équipe Wousson : il reste en français, et dit
+la langue de la personne pour que l’équipe lui réponde dans la sienne.
+
+**La dernière langue se retient** dans `whatsapp_languages`, par l’empreinte
+du numéro, membre relié ou inconnu, quand un message en dit une. La langue
+du profil, celle de l’application, n’est jamais modifiée ici.
+
+Le journal porte `langue_detectee` et `langue_reponse`, jamais le texte
+ni le numéro en clair.
 * **20 secondes au plus.** Un échec, un délai dépassé ou un texte vide
   répondent : « Je n’ai pas réussi à écouter votre message. Réessayez ou
   envoyez la saisie par écrit. »
@@ -67,11 +115,15 @@ au-delà de ce que son contrat prévoit.
 ### Un analyseur à règles, pour la voix et le texte
 
 Un seul analyseur (`parse-ponte.ts`), sans modèle de langage : prévisible,
-testable, gratuit. Il normalise (minuscules, sans accents, « œ » en « oe »,
+testable, gratuit. Il lit la langue de l’échange avec son propre lexique,
+français ou anglais. Il normalise (minuscules, sans accents, « œ » en « oe »,
 pluriels tolérés), ignore les mots parasites (bonjour, euh, on a eu,
-ramassé), lit les nombres en chiffres et en lettres (« deux cent
-quarante », « quatre-vingt-dix-neuf », « soixante et onze », « mille deux
-cents », « une douzaine »).
+ramassé ; hello, um, we had, collected), lit les nombres en chiffres et en
+lettres (« deux cent quarante », « quatre-vingt-dix-neuf », « soixante et
+onze », « mille deux cents », « une douzaine » ; « two hundred and forty »,
+« a dozen »), et les dates (« hier », « le 12 décembre » ; « yesterday »,
+« on the 12th », « December 12 »). « 1.200 » est un millier en français,
+« 1,200 » en anglais.
 
 Un nombre se rattache au mot-clé qui le suit (« 240 œufs ») ou qui le
 précède (« cassés : 5 »), dans la même proposition. Un nombre qui ne touche
@@ -156,14 +208,17 @@ La ration du jour suit la collecte comme depuis l’application (ADR-047).
   organisation, ferme (vide tant qu’elle n’est pas choisie), saisie
   comprise, transcription, source (`voice` ou `text`), expiration.
 * `whatsapp_voice_usage` : empreinte et heure, rien d’autre.
+* `whatsapp_languages` : empreinte et dernière langue (`fr` ou `en`),
+  effacée après 180 jours sans message.
 
 L’empreinte SHA-256 du numéro sert de clé, ce n’est pas une anonymisation :
-un numéro connu se retrouve en recalculant son empreinte. Les deux tables
-sont réservées au service et vidées sous 24 heures.
+un numéro connu se retrouve en recalculant son empreinte. Les trois tables
+sont réservées au service ; les attentes et les comptages sont vidés sous
+24 heures.
 
 Aucun droit pour `anon` ni `authenticated`, RLS activée et forcée.
-`whatsapp_purge_pending()` efface les attentes expirées et les comptages de
-plus de 24 heures ; la fonction Edge l’appelle à chaque réception, sans
+`whatsapp_purge_pending()` efface les attentes expirées, les comptages de
+plus de 24 heures et les langues inutilisées depuis 180 jours ; la fonction Edge l’appelle à chaque réception, sans
 `pg_cron`.
 
 ## Conséquences
@@ -176,10 +231,12 @@ plus de 24 heures ; la fonction Edge l’appelle à chaque réception, sans
 * **Un sous-traitant de plus** reçoit des données personnelles (la voix).
   La politique de confidentialité doit le nommer avant que
   `VOICE_INPUT_ENABLED` passe à `true` en production.
-* **Le français seulement** dans cette version : les mots-clés et les nombres
-  en lettres sont français, et la transcription est demandée en `fr`. Un
-  compte en anglais garde la conversation guidée ; l’analyseur anglais
-  demandera son propre travail.
+* **Deux langues**, français et anglais : chacune a son lexique, ses
+  phrases et ses tests. Une troisième langue demande les trois. Un vocal
+  dans une autre langue est transcrit tel quel, puis répondu dans la langue
+  du membre : l’analyseur n’y trouve rien et invite à réessayer.
+* La détection d’un texte est volontairement prudente : un mot partagé
+  (« ok », « menu », « stop ») ne dit rien, et le membre garde sa langue.
 * Les erreurs de transcription sur les nombres (« cent » entendu « sans »)
   ne sont pas rattrapées : c’est le rôle de la confirmation.
 
@@ -193,13 +250,24 @@ Fonctions pures (`deno test`) :
 * Les fermes : citée, inconnue, plusieurs sans citation.
 * Les contrôles : collecte existante, cassés supérieurs aux œufs, double de
   la moyenne, mortes au-delà de l’effectif.
+* Le secours : succès du principal sans appel au secours ; 429, 5xx, délai
+  et réseau passent au secours ; 401, 403, 400 et 413 non ; secours absent
+  ou incomplet ; secours en échec. Aucune langue imposée ; la langue
+  détectée, `fr`, `en` ou autre.
+* La langue de l’échange : vocal anglais avec un profil français (transcrit
+  et répondu en anglais) ; vocal français avec un profil anglais ; texte
+  court ambigu et bouton (la dernière langue) ; transcription en échec (le
+  message dans la dernière langue). L’analyseur, le support et les refus du
+  serveur en anglais.
 * La transcription avec un fournisseur simulé : succès, statut 500, délai
   dépassé, choix de groq, sans clé.
 
 Tests base :
 
-* `whatsapp_pending_entries` et `whatsapp_voice_usage` sont fermées à `anon`
-  et `authenticated`.
+* `whatsapp_pending_entries`, `whatsapp_voice_usage` et
+  `whatsapp_languages` sont fermées à `anon` et `authenticated` ; une
+  langue hors `fr` et `en` est refusée ; la purge efface les langues de
+  plus de 180 jours.
 * Le vingt-et-unième vocal en 24 heures est refusé ; la purge n’efface que
   ce qui a expiré.
 

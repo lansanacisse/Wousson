@@ -344,6 +344,15 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'latest messages are sent to it by email, through our email ' +
               'provider, Brevo.',
           },
+          {
+            kind: 'text',
+            text:
+              'To answer you in your language, the assistant keeps the last ' +
+              'one you used, French or English. It is tied to a fingerprint ' +
+              'of your number, not to the number itself, and deleted after ' +
+              '180 days without a message. It does not change the language ' +
+              'of your account in the app.',
+          },
         ],
       },
       {

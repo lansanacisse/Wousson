@@ -53,7 +53,7 @@ const UPDATED = '2026-08-31';
 /** Date des textes revus pour le paiement par Paddle (ADR-054). */
 export const UPDATED_BILLING = '2026-12-10';
 /** Date de la politique de confidentialité revue pour les vocaux (ADR-056). */
-export const UPDATED_PRIVACY = '2026-12-11';
+export const UPDATED_PRIVACY = '2026-12-15';
 const CONTACT = 'contact@wousson.com';
 /** Téléphone et WhatsApp de l’éditeur, tel qu’il se lit. */
 export const PHONE_DISPLAY = '+33 7 53 03 94 97';
@@ -400,6 +400,15 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'vos derniers messages lui sont transmis par courriel, par ' +
               'l’intermédiaire de notre prestataire d’envoi de courriels, ' +
               'Brevo.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Pour vous répondre dans votre langue, l’assistant retient la ' +
+              'dernière que vous avez employée, français ou anglais. Elle est ' +
+              'rattachée à une empreinte de votre numéro, et non au numéro ' +
+              'lui-même, et effacée après 180 jours sans message. Elle ne ' +
+              'change pas la langue de votre compte dans l’application.',
           },
         ],
       },

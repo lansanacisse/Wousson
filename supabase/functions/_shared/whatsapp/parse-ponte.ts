@@ -6,9 +6,8 @@
 // touche aucun mot-clé est ignoré.
 
 import type { Category } from './conversation.ts';
-import { voiceTexts as t } from './voice-texts.ts';
-
-export { n } from './voice-texts.ts';
+import type { Locale } from './texts.ts';
+import { voiceTexts, type VoiceTexts } from './voice-texts.ts';
 
 export const EGGS_PER_TRAY = 30;
 const MAX = 100_000;
@@ -37,22 +36,35 @@ export type Parsed = {
   fields: Field[];
 };
 
-export type ParseOptions = { today: string; farms: FarmRef[] };
+/** `locale` : la langue de l'échange, français par défaut. */
+export type ParseOptions = { today: string; farms: FarmRef[]; locale?: Locale };
 
 // ---------------------------------------------------------------------
 // Mots
 // ---------------------------------------------------------------------
 
-/** Minuscules, sans accents, « œ » en « oe » ; `|` marque une fin de proposition. */
-export function normalizeSpeech(text: string): string {
-  return text
+/**
+ * Minuscules, sans accents, « œ » en « oe » ; `|` marque une fin de
+ * proposition. En français, « 1.200 » est un millier et « 2,5 » un décimal ;
+ * en anglais, « 1,200 » est un millier et « 2.5 » un décimal, et « 12th »
+ * perd son suffixe.
+ */
+export function normalizeSpeech(text: string, locale: Locale = 'fr'): string {
+  let s = text
     .replace(/[œŒ]/g, 'oe')
     .replace(/[æÆ]/g, 'ae')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2')
-    .replace(/(\d),(\d)/g, '$1§$2')
+    .toLowerCase();
+  if (locale === 'en') {
+    s = s
+      .replace(/(\d),(\d{3})(?!\d)/g, '$1$2')
+      .replace(/(\d)\.(\d)/g, '$1§$2')
+      .replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1');
+  } else {
+    s = s.replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d)/g, '$1§$2');
+  }
+  return s
     .replace(/[,;.!?\n\r]+/g, ' | ')
     .replace(/§/g, '.')
     .replace(/[^a-z0-9.| ]+/g, ' ')
@@ -60,99 +72,40 @@ export function normalizeSpeech(text: string): string {
     .trim();
 }
 
-const UNITS: Record<string, number> = {
-  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
-  dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
-};
-const TENS: Record<string, number> = {
-  vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60,
-  septante: 70, huitante: 80, octante: 80, nonante: 90,
-};
-
 export type Token = string | number;
-
-/**
- * Les nombres en lettres deviennent des nombres : « deux cent quarante »,
- * « quatre vingt dix neuf », « soixante et onze », « mille deux cents »,
- * « une douzaine ». Les chiffres aussi, « 1 200 » compris.
- */
-export function numberize(words: string[]): Token[] {
-  const out: Token[] = [];
-  let active = false;
-  let total = 0;
-  let cur = 0;
-  const flush = () => {
-    if (active) out.push(total + cur);
-    active = false;
-    total = 0;
-    cur = 0;
-  };
-
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    if (/^\d+(\.\d+)?$/.test(w)) {
-      flush();
-      let n = Number(w);
-      // « 1 200 » : un groupe de trois chiffres prolonge le précédent, sauf
-      // après « le », où « le 12 240 œufs » est une date suivie d'un nombre.
-      while (/^\d{1,3}$/.test(w) && /^\d{3}$/.test(words[i + 1] ?? '') && words[i - 1] !== 'le') {
-        n = n * 1000 + Number(words[++i]);
-      }
-      out.push(n);
-      continue;
-    }
-    if (w === 'zero') {
-      flush();
-      out.push(0);
-      continue;
-    }
-    if (w in UNITS) {
-      const v = UNITS[w];
-      if (!(active && cur % 10 === 0 && (cur % 100) + v < 100)) flush();
-      active = true;
-      cur += v;
-      continue;
-    }
-    if (w in TENS) {
-      const v = TENS[w];
-      if (active && v === 20 && cur % 100 === 4) {
-        cur += 76;
-        continue;
-      }
-      if (!(active && cur % 100 === 0)) flush();
-      active = true;
-      cur += v;
-      continue;
-    }
-    if (w === 'cent' || w === 'cents') {
-      if (active && cur >= 100) flush();
-      cur = (cur === 0 ? 1 : cur) * 100;
-      active = true;
-      continue;
-    }
-    if (w === 'mille') {
-      total = (total + cur || 1) * 1000;
-      cur = 0;
-      active = true;
-      continue;
-    }
-    if (w === 'douzaine' || w === 'douzaines') {
-      cur = (cur === 0 ? 1 : cur) * 12;
-      active = true;
-      flush();
-      continue;
-    }
-    if (w === 'et' && active && ['un', 'une', 'onze'].includes(words[i + 1])) continue;
-    flush();
-    out.push(w);
-  }
-  flush();
-  return out;
-}
 
 type Keyword = { field: 'eggs' | 'broken' | 'trays' | 'deaths' | 'feed'; unit?: FeedUnit };
 
-const KEYWORDS: Record<string, Keyword> = {
+/** Les mots d'une langue : nombres, mots-clés, liaisons, dates. */
+type Lexicon = {
+  units: Record<string, number>;
+  tens: Record<string, number>;
+  hundred: Set<string>;
+  thousand: Set<string>;
+  dozen: Set<string>;
+  zero: Set<string>;
+  /** « quatre-vingts » : 4 × 20. */
+  vigesimal: boolean;
+  /** Le mot qui lie deux parties d'un nombre : « et », « and ». */
+  joinWord: string;
+  /** « soixante et onze », « two hundred and forty ». */
+  join: (words: string[], i: number, cur: number) => boolean;
+  /** « a hundred », « a dozen » : un article qui vaut 1. */
+  one: Set<string>;
+  /** Ce qui précède un jour du mois : « le 12 », « on the 12th ». */
+  dateLead: Set<string>;
+  keywords: Record<string, Keyword>;
+  category: Record<string, Category>;
+  farmWords: Set<string>;
+  links: Set<string>;
+  fillers: Set<string>;
+  boundaries: Set<string>;
+  months: string[];
+  /** Les jours nommés : retire les mots, rend la date. */
+  namedDay: (tokens: Token[], i: number, today: string) => { take: number; hit: DateHit } | null;
+};
+
+const FR_KEYWORDS: Record<string, Keyword> = {
   oeuf: { field: 'eggs' },
   ponte: { field: 'eggs' },
   casse: { field: 'broken' },
@@ -178,37 +131,245 @@ const KEYWORDS: Record<string, Keyword> = {
   kilogramme: { field: 'feed', unit: 'kg' },
 };
 
-function keyword(token: Token): Keyword | null {
-  if (typeof token !== 'string') return null;
-  return KEYWORDS[token] ?? (token.length > 3 ? KEYWORDS[token.replace(/[sx]$/, '')] : undefined) ?? null;
-}
-
-const CATEGORY: Record<string, Category> = {
+const FR_CATEGORY: Record<string, Category> = {
   poussin: 'chick', poussins: 'chick',
   pondeuse: 'layer', pondeuses: 'layer', poule: 'layer', poules: 'layer',
 };
 
-const FARM_WORDS = new Set(['ferme', 'fermes', 'batiment', 'batiments', 'poulailler']);
-const LINKS = new Set(['de', 'du', 'la', 'l', 'd', 'des', 'le']);
+const FR_FARM_WORDS = new Set(['ferme', 'fermes', 'batiment', 'batiments', 'poulailler']);
+const FR_LINKS = new Set(['de', 'du', 'la', 'l', 'd', 'des', 'le']);
 
-/** Ce qui peut séparer un nombre de son mot-clé sans rien changer au sens. */
-const FILLERS = new Set([
-  ...LINKS, ...FARM_WORDS, ...Object.keys(CATEGORY),
-  'les', 'en', 'au', 'aux', 'a', 'ai', 'avons', 'avez', 'ont', 'on', 'nous', 'j', 'il', 'y', 'eu', 'ca',
-  'est', 'sont', 'etait', 'fait', 'font', 'dont', 'environ', 'seulement', 'total',
-  'plein', 'pleins', 'pleine', 'pleines', 'bon', 'bons', 'bonne', 'bonnes', 'entier', 'entiers',
-  'pondu', 'pondus', 'ramasse', 'ramasses', 'ramassee', 'ramassees', 'collecte', 'collectes',
-  'recolte', 'recoltes', 'poulet', 'poulets',
-  'bonjour', 'bonsoir', 'salut', 'euh', 'heu', 'hum', 'ben', 'bah', 'alors', 'donc', 'voila', 'ce', 'matin', 'soir',
+const FR: Lexicon = {
+  units: {
+    un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9,
+    dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16,
+  },
+  tens: {
+    vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60,
+    septante: 70, huitante: 80, octante: 80, nonante: 90,
+  },
+  hundred: new Set(['cent', 'cents']),
+  thousand: new Set(['mille']),
+  dozen: new Set(['douzaine', 'douzaines']),
+  zero: new Set(['zero']),
+  vigesimal: true,
+  joinWord: 'et',
+  join: (words, i) => ['un', 'une', 'onze'].includes(words[i + 1]),
+  one: new Set(),
+  dateLead: new Set(['le', 'du']),
+  keywords: FR_KEYWORDS,
+  category: FR_CATEGORY,
+  farmWords: FR_FARM_WORDS,
+  links: FR_LINKS,
+  fillers: new Set([
+    ...FR_LINKS, ...FR_FARM_WORDS, ...Object.keys(FR_CATEGORY),
+    'les', 'en', 'au', 'aux', 'a', 'ai', 'avons', 'avez', 'ont', 'on', 'nous', 'j', 'il', 'y', 'eu', 'ca',
+    'est', 'sont', 'etait', 'fait', 'font', 'dont', 'environ', 'seulement', 'total',
+    'plein', 'pleins', 'pleine', 'pleines', 'bon', 'bons', 'bonne', 'bonnes', 'entier', 'entiers',
+    'pondu', 'pondus', 'ramasse', 'ramasses', 'ramassee', 'ramassees', 'collecte', 'collectes',
+    'recolte', 'recoltes', 'poulet', 'poulets',
+    'bonjour', 'bonsoir', 'salut', 'euh', 'heu', 'hum', 'ben', 'bah', 'alors', 'donc', 'voila', 'ce', 'matin', 'soir',
+  ]),
+  boundaries: new Set(['|', 'et', 'puis', 'plus']),
+  months: [
+    'janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
+    'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre',
+  ],
+  namedDay: (tokens, i, today) => {
+    const w = tokens[i];
+    const next = tokens[i + 1];
+    if (w === 'aujourd' && next === 'hui') return { take: 2, hit: { date: today, dateLabel: 'aujourd’hui' } };
+    if (w === 'aujourdhui') return { take: 1, hit: { date: today, dateLabel: 'aujourd’hui' } };
+    if (w === 'avant' && next === 'hier') return { take: 2, hit: { date: shift(today, -2), dateLabel: 'avant-hier' } };
+    if (w === 'hier') return { take: 1, hit: { date: shift(today, -1), dateLabel: 'hier' } };
+    if (w === 'demain') return { take: 1, hit: { dateRefused: 'future' } };
+    if (w === 'apres' && next === 'demain') return { take: 2, hit: { dateRefused: 'future' } };
+    return null;
+  },
+};
+
+const EN_KEYWORDS: Record<string, Keyword> = {
+  egg: { field: 'eggs' },
+  broken: { field: 'broken' },
+  broke: { field: 'broken' },
+  cracked: { field: 'broken' },
+  crack: { field: 'broken' },
+  tray: { field: 'trays' },
+  crate: { field: 'trays' },
+  flat: { field: 'trays' },
+  dead: { field: 'deaths' },
+  died: { field: 'deaths' },
+  death: { field: 'deaths' },
+  mortality: { field: 'deaths' },
+  mortalitie: { field: 'deaths' },
+  feed: { field: 'feed' },
+  bag: { field: 'feed', unit: 'sac' },
+  sack: { field: 'feed', unit: 'sac' },
+  kg: { field: 'feed', unit: 'kg' },
+  kilo: { field: 'feed', unit: 'kg' },
+  kilogram: { field: 'feed', unit: 'kg' },
+};
+
+const EN_CATEGORY: Record<string, Category> = {
+  chick: 'chick', chicks: 'chick',
+  layer: 'layer', layers: 'layer', hen: 'layer', hens: 'layer',
+};
+
+const EN_FARM_WORDS = new Set(['farm', 'farms', 'house', 'barn', 'coop', 'building']);
+const EN_LINKS = new Set(['of', 'the', 'at', 'in']);
+const EN_NUMBER_WORDS = new Set([
+  'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+  'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety',
 ]);
 
-/** Ce qui sépare deux propositions : la ponctuation, « et », « puis », « plus ». */
-const BOUNDARIES = new Set(['|', 'et', 'puis', 'plus']);
+const EN: Lexicon = {
+  units: {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+    eighteen: 18, nineteen: 19,
+  },
+  tens: { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 },
+  hundred: new Set(['hundred', 'hundreds']),
+  thousand: new Set(['thousand', 'thousands']),
+  dozen: new Set(['dozen', 'dozens']),
+  zero: new Set(['zero', 'nought', 'none']),
+  vigesimal: false,
+  joinWord: 'and',
+  // « two hundred and forty » : « and » ne coupe qu'entre deux nombres.
+  join: (words, i, cur) => cur % 100 === 0 && cur > 0 && EN_NUMBER_WORDS.has(words[i + 1]),
+  one: new Set(['a', 'an']),
+  dateLead: new Set(['on', 'the']),
+  keywords: EN_KEYWORDS,
+  category: EN_CATEGORY,
+  farmWords: EN_FARM_WORDS,
+  links: EN_LINKS,
+  fillers: new Set([
+    ...EN_LINKS, ...EN_FARM_WORDS, ...Object.keys(EN_CATEGORY),
+    'a', 'an', 'we', 'i', 'have', 'had', 'has', 'got', 'get', 'there', 'were', 'was', 'are', 'is', 'it',
+    'about', 'around', 'only', 'total', 'good', 'full', 'whole', 'this', 'morning', 'evening', 'afternoon',
+    'collected', 'collect', 'picked', 'laid', 'gathered', 'birds', 'bird', 'chickens', 'chicken',
+    'hello', 'hi', 'hey', 'um', 'uh', 'so', 'well', 'today', 'my', 'our', 'from', 'for', 'with', 'out',
+  ]),
+  boundaries: new Set(['|', 'and', 'then', 'plus', 'also']),
+  months: [
+    'january', 'february', 'march', 'april', 'may', 'june',
+    'july', 'august', 'september', 'october', 'november', 'december',
+  ],
+  namedDay: (tokens, i, today) => {
+    const w = tokens[i];
+    const at = (k: number) => tokens[i + k];
+    if (w === 'today') return { take: 1, hit: { date: today, dateLabel: 'aujourd’hui' } };
+    if (w === 'day' && at(1) === 'before' && at(2) === 'yesterday') {
+      return { take: 3, hit: { date: shift(today, -2), dateLabel: 'avant-hier' } };
+    }
+    if (w === 'the' && at(1) === 'day' && at(2) === 'before' && at(3) === 'yesterday') {
+      return { take: 4, hit: { date: shift(today, -2), dateLabel: 'avant-hier' } };
+    }
+    if (w === 'yesterday') return { take: 1, hit: { date: shift(today, -1), dateLabel: 'hier' } };
+    if (w === 'tomorrow') return { take: 1, hit: { dateRefused: 'future' } };
+    if (w === 'day' && at(1) === 'after' && at(2) === 'tomorrow') return { take: 3, hit: { dateRefused: 'future' } };
+    return null;
+  },
+};
 
-const MONTHS = [
-  'janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre',
-];
+function lexicon(locale: Locale): Lexicon {
+  return locale === 'en' ? EN : FR;
+}
+
+/**
+ * Les nombres en lettres deviennent des nombres : « deux cent quarante »,
+ * « quatre vingt dix neuf », « soixante et onze », « mille deux cents »,
+ * « une douzaine » ; « two hundred and forty », « a dozen ». Les chiffres
+ * aussi, « 1 200 » compris.
+ */
+export function numberize(words: string[], locale: Locale = 'fr'): Token[] {
+  const lx = lexicon(locale);
+  const out: Token[] = [];
+  let active = false;
+  let total = 0;
+  let cur = 0;
+  const flush = () => {
+    if (active) out.push(total + cur);
+    active = false;
+    total = 0;
+    cur = 0;
+  };
+
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (/^\d+(\.\d+)?$/.test(w)) {
+      flush();
+      let n = Number(w);
+      // « 1 200 » : un groupe de trois chiffres prolonge le précédent, sauf
+      // après « le » ou un mois, où « le 12 240 œufs » et « December 5 240
+      // eggs » sont une date suivie d'un nombre.
+      const afterDate = lx.dateLead.has(words[i - 1]) || lx.months.includes(words[i - 1]);
+      while (/^\d{1,3}$/.test(w) && /^\d{3}$/.test(words[i + 1] ?? '') && !afterDate) {
+        n = n * 1000 + Number(words[++i]);
+      }
+      out.push(n);
+      continue;
+    }
+    if (lx.zero.has(w)) {
+      flush();
+      out.push(0);
+      continue;
+    }
+    if (lx.one.has(w) && (lx.hundred.has(words[i + 1]) || lx.thousand.has(words[i + 1]) || lx.dozen.has(words[i + 1]))) {
+      flush();
+      active = true;
+      cur = 1;
+      continue;
+    }
+    if (w in lx.units) {
+      const v = lx.units[w];
+      if (!(active && cur % 10 === 0 && (cur % 100) + v < 100)) flush();
+      active = true;
+      cur += v;
+      continue;
+    }
+    if (w in lx.tens) {
+      const v = lx.tens[w];
+      if (lx.vigesimal && active && v === 20 && cur % 100 === 4) {
+        cur += 76;
+        continue;
+      }
+      if (!(active && cur % 100 === 0)) flush();
+      active = true;
+      cur += v;
+      continue;
+    }
+    if (lx.hundred.has(w)) {
+      if (active && cur >= 100) flush();
+      cur = (cur === 0 ? 1 : cur) * 100;
+      active = true;
+      continue;
+    }
+    if (lx.thousand.has(w)) {
+      total = (total + cur || 1) * 1000;
+      cur = 0;
+      active = true;
+      continue;
+    }
+    if (lx.dozen.has(w)) {
+      cur = (cur === 0 ? 1 : cur) * 12;
+      active = true;
+      flush();
+      continue;
+    }
+    if (active && w === lx.joinWord && lx.join(words, i, total + cur)) continue;
+    flush();
+    out.push(w);
+  }
+  flush();
+  return out;
+}
+
+function keyword(token: Token, lx: Lexicon): Keyword | null {
+  if (typeof token !== 'string') return null;
+  return lx.keywords[token] ?? (token.length > 3 ? lx.keywords[token.replace(/[sx]$/, '')] : undefined) ?? null;
+}
 
 // ---------------------------------------------------------------------
 // Dates (ADR-015 : jamais dans le futur)
@@ -231,43 +392,69 @@ function dayOf(year: number, month: number, day: number): string | null {
 
 type DateHit = Pick<Parsed, 'date' | 'dateLabel' | 'dateRefused'>;
 
-/** Retire les dates des jetons ; rend la dernière citée. */
-function takeDate(tokens: Token[], today: string): DateHit | null {
-  let hit: DateHit | null = null;
+const isDay = (t: Token | undefined): t is number => typeof t === 'number' && Number.isInteger(t) && t >= 1 && t <= 31;
+const isYear = (t: Token | undefined): t is number => typeof t === 'number' && t >= 2000 && t <= 2100;
+
+/** Un jour et un mois cités : jamais dans le futur, jamais inexistant. */
+function fullDate(day: number, month: number, year: number | null, today: string): DateHit {
+  const [y] = today.split('-').map(Number);
+  const date = dayOf(year ?? y, month, day);
+  return !date ? { dateRefused: 'invalid' } : date > today ? { dateRefused: 'future' } : { date };
+}
+
+/** « le 12 » : ce mois-ci, ou le mois dernier si le 12 n'est pas encore arrivé. */
+function dayOnly(day: number, today: string): DateHit {
   const [y, m, d] = today.split('-').map(Number);
+  const date = day <= d ? dayOf(y, m, day) : dayOf(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1, day);
+  return date ? { date } : { dateRefused: 'invalid' };
+}
+
+/** Retire les dates des jetons ; rend la dernière citée. */
+function takeDate(tokens: Token[], today: string, lx: Lexicon): DateHit | null {
+  let hit: DateHit | null = null;
+  const monthOf = (t: Token | undefined) => (typeof t === 'string' ? lx.months.indexOf(t) : -1);
   for (let i = 0; i < tokens.length; i++) {
-    const w = tokens[i];
-    const next = tokens[i + 1];
     const drop = (n: number) => tokens.splice(i, n, '|');
-    if ((w === 'aujourd' && next === 'hui') || w === 'aujourdhui') {
-      drop(w === 'aujourd' ? 2 : 1);
-      hit = { date: today, dateLabel: 'aujourd’hui' };
-    } else if (w === 'avant' && next === 'hier') {
-      drop(2);
-      hit = { date: shift(today, -2), dateLabel: 'avant-hier' };
-    } else if (w === 'hier') {
-      drop(1);
-      hit = { date: shift(today, -1), dateLabel: 'hier' };
-    } else if (w === 'demain' || (w === 'apres' && next === 'demain')) {
-      drop(w === 'demain' ? 1 : 2);
-      hit = { dateRefused: 'future' };
-    } else if (
-      (w === 'le' || w === 'du') && typeof next === 'number' && Number.isInteger(next) &&
-      next >= 1 && next <= 31 && !keyword(tokens[i + 2] ?? '')
-    ) {
-      const monthAt = typeof tokens[i + 2] === 'string' ? MONTHS.indexOf(tokens[i + 2] as string) : -1;
-      if (monthAt >= 0) {
-        const year = tokens[i + 3];
-        const withYear = typeof year === 'number' && year >= 2000 && year <= 2100;
-        drop(withYear ? 4 : 3);
-        const date = dayOf(withYear ? year : y, monthAt + 1, next);
-        hit = !date ? { dateRefused: 'invalid' } : date > today ? { dateRefused: 'future' } : { date };
-      } else {
-        drop(2);
-        // « le 12 » : ce mois-ci, ou le mois dernier si le 12 n'est pas encore arrivé.
-        const date = next <= d ? dayOf(y, m, next) : dayOf(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1, next);
-        hit = date ? { date } : { dateRefused: 'invalid' };
+    const named = lx.namedDay(tokens, i, today);
+    if (named) {
+      drop(named.take);
+      hit = named.hit;
+      continue;
+    }
+    // « le 12 », « le 12 décembre 2026 », « on the 12th of December ».
+    if (lx.dateLead.has(String(tokens[i]))) {
+      let k = i + 1;
+      while (lx.dateLead.has(String(tokens[k]))) k++;
+      const day = tokens[k];
+      if (isDay(day) && !keyword(tokens[k + 1] ?? '', lx)) {
+        let m = k + 1;
+        if (tokens[m] === 'of' && monthOf(tokens[m + 1]) >= 0) m++;
+        const month = monthOf(tokens[m]);
+        if (month >= 0) {
+          const year = isYear(tokens[m + 1]) ? (tokens[m + 1] as number) : null;
+          drop(m - i + (year ? 2 : 1));
+          hit = fullDate(day, month + 1, year, today);
+        } else {
+          drop(k - i + 1);
+          hit = dayOnly(day, today);
+        }
+        continue;
       }
+    }
+    if (lx !== EN) continue;
+    // « December 12 », « 12 December 2026 » : l'anglais se passe de « le ».
+    const month = monthOf(tokens[i]);
+    if (month >= 0 && isDay(tokens[i + 1]) && !keyword(tokens[i + 2] ?? '', lx)) {
+      const year = isYear(tokens[i + 2]) ? (tokens[i + 2] as number) : null;
+      const day = tokens[i + 1] as number;
+      drop(year ? 3 : 2);
+      hit = fullDate(day, month + 1, year, today);
+    } else if (isDay(tokens[i]) && monthOf(tokens[i + 1]) >= 0) {
+      const year = isYear(tokens[i + 2]) ? (tokens[i + 2] as number) : null;
+      const day = tokens[i] as number;
+      const m = monthOf(tokens[i + 1]);
+      drop(year ? 3 : 2);
+      hit = fullDate(day, m + 1, year, today);
     }
   }
   return hit;
@@ -277,13 +464,19 @@ function takeDate(tokens: Token[], today: string): DateHit | null {
 // Ferme
 // ---------------------------------------------------------------------
 
-function wordsOf(text: string): Token[] {
-  return numberize(normalizeSpeech(text).split(' ').filter(Boolean));
+function wordsOf(text: string, locale: Locale): Token[] {
+  return numberize(normalizeSpeech(text, locale).split(' ').filter(Boolean), locale);
 }
+
+/** Ce qui se retire d'un nom de ferme, quelle que soit la langue : « Ferme Kindia » se dit « Kindia farm ». */
+const NAME_NOISE = new Set([...FR.farmWords, ...FR.links, ...EN.farmWords, ...EN.links]);
 
 type FarmHit = { farm?: FarmRef; unknown?: string };
 
-function takeFarm(tokens: Token[], farms: FarmRef[]): FarmHit | null {
+function takeFarm(tokens: Token[], farms: FarmRef[], locale: Locale): FarmHit | null {
+  const lx = lexicon(locale);
+  const LINKS = lx.links;
+  const FARM_WORDS = lx.farmWords;
   const afterFarmWord = (at: number): boolean => {
     let k = at - 1;
     while (k >= 0 && LINKS.has(String(tokens[k]))) k--;
@@ -293,8 +486,8 @@ function takeFarm(tokens: Token[], farms: FarmRef[]): FarmHit | null {
   let best: { farm: FarmRef; start: number; length: number } | null = null;
   let tie = false;
   for (const farm of farms) {
-    const full = wordsOf(farm.name).map(String);
-    const core = full.filter((w) => !FARM_WORDS.has(w) && !LINKS.has(w));
+    const full = wordsOf(farm.name, locale).map(String);
+    const core = full.filter((w) => !NAME_NOISE.has(w));
     const name = core.length ? core : full;
     if (!name.length) continue;
     // Un nom court ou un numéro (« Ferme A », « Bâtiment 2 ») ne compte
@@ -326,7 +519,7 @@ function takeFarm(tokens: Token[], farms: FarmRef[]): FarmHit | null {
     const name: string[] = [];
     while (
       name.length < 3 && k < tokens.length && typeof tokens[k] === 'string' &&
-      !BOUNDARIES.has(tokens[k] as string) && !FILLERS.has(tokens[k] as string) && !keyword(tokens[k])
+      !lx.boundaries.has(tokens[k] as string) && !lx.fillers.has(tokens[k] as string) && !keyword(tokens[k], lx)
     ) {
       name.push(tokens[k++] as string);
     }
@@ -367,9 +560,11 @@ function pairsOf(items: Item[]): { kw: Keyword; value: number }[] {
 }
 
 export function parsePonte(text: string, options: ParseOptions): Parsed {
-  const tokens = wordsOf(text);
-  const date = takeDate(tokens, options.today);
-  const farm = takeFarm(tokens, options.farms);
+  const locale = options.locale ?? 'fr';
+  const lx = lexicon(locale);
+  const tokens = wordsOf(text, locale);
+  const date = takeDate(tokens, options.today, lx);
+  const farm = takeFarm(tokens, options.farms, locale);
 
   const result: Parsed = { fields: [] };
   const fields = new Set<Field>();
@@ -379,16 +574,18 @@ export function parsePonte(text: string, options: ParseOptions): Parsed {
     const items: Item[] = [];
     let category: Category | undefined;
     for (const w of segment) {
-      if (typeof w === 'string' && CATEGORY[w]) category ??= CATEGORY[w];
+      if (typeof w === 'string' && lx.category[w]) category ??= lx.category[w];
       if (typeof w === 'number') items.push({ num: w });
-      else if (keyword(w)) items.push({ kw: keyword(w)! });
-      else if (!FILLERS.has(w)) items.push({ other: true });
+      else if (keyword(w, lx)) items.push({ kw: keyword(w, lx)! });
+      else if (!lx.fillers.has(w)) items.push({ other: true });
     }
-    // « œufs cassés » : un seul mot-clé, les cassés.
+    // « œufs cassés », « broken eggs » : un seul mot-clé, les cassés.
     for (let j = 0; j + 1 < items.length; j++) {
       const a = items[j];
       const b = items[j + 1];
-      if ('kw' in a && 'kw' in b && a.kw.field === 'eggs' && b.kw.field === 'broken') items.splice(j, 1);
+      if (!('kw' in a && 'kw' in b)) continue;
+      if (a.kw.field === 'eggs' && b.kw.field === 'broken') items.splice(j, 1);
+      else if (locale === 'en' && a.kw.field === 'broken' && b.kw.field === 'eggs') items.splice(j + 1, 1);
     }
     for (const { kw, value } of pairsOf(items)) {
       if (value < 0 || value > MAX) continue;
@@ -406,7 +603,7 @@ export function parsePonte(text: string, options: ParseOptions): Parsed {
     segment = [];
   };
   for (const w of tokens) {
-    if (typeof w === 'string' && BOUNDARIES.has(w)) close();
+    if (typeof w === 'string' && lx.boundaries.has(w)) close();
     else segment.push(w);
   }
   close();
@@ -519,6 +716,8 @@ export type ReviewContext = {
   average7?: number | null;
   /** Effectif présent de la catégorie déclarée morte, s'il est connu. */
   present?: number | null;
+  /** La langue de l'échange, français par défaut. */
+  locale?: Locale;
 };
 
 export type Problem =
@@ -542,7 +741,7 @@ export type Entry = {
  * Les contrôles de cohérence. Ceux qui bloquent retirent la partie de la
  * saisie que PostgreSQL refuserait de toute façon ; les autres préviennent.
  */
-export function check(draft: EntryDraft, ctx: Omit<ReviewContext, 'source' | 'transcript'>): {
+export function check(draft: EntryDraft, ctx: Omit<ReviewContext, 'source' | 'transcript' | 'locale'>): {
   problems: Problem[];
   entry: Entry | null;
 } {
@@ -582,9 +781,11 @@ export function check(draft: EntryDraft, ctx: Omit<ReviewContext, 'source' | 'tr
   return { problems, entry };
 }
 
-export function dateText(date: string, label?: Parsed['dateLabel']): string {
+/** « 10/12/2026 (hier) » ; en anglais, « 2026-12-10 (yesterday) », comme le menu guidé. */
+export function dateText(date: string, label?: Parsed['dateLabel'], locale: Locale = 'fr'): string {
   const [y, m, d] = date.split('-');
-  return label ? `${d}/${m}/${y} (${label})` : `${d}/${m}/${y}`;
+  const day = locale === 'en' ? `${y}-${m}-${d}` : `${d}/${m}/${y}`;
+  return label ? `${day} (${voiceTexts(locale).dateLabel[label]})` : day;
 }
 
 /** La transcription telle qu'on la cite : une ligne, 120 caractères au plus. */
@@ -593,7 +794,7 @@ export function shortTranscript(text: string): string {
   return one.length <= TRANSCRIPT_MAX ? one : `${one.slice(0, TRANSCRIPT_MAX - 1)}…`;
 }
 
-function lines(draft: EntryDraft): string[] {
+function lines(draft: EntryDraft, t: VoiceTexts): string[] {
   const out: string[] = [];
   const { eggs, trays, broken } = draft.heard;
   const c = draft.collection;
@@ -607,7 +808,7 @@ function lines(draft: EntryDraft): string[] {
   return out;
 }
 
-function problemText(p: Problem, draft: EntryDraft): string {
+function problemText(p: Problem, draft: EntryDraft, t: VoiceTexts): string {
   switch (p.kind) {
     case 'existing':
       return t.existing(p.eggs);
@@ -630,12 +831,14 @@ function problemText(p: Problem, draft: EntryDraft): string {
  */
 export function review(draft: EntryDraft, ctx: ReviewContext): { body: string; entry: Entry | null; problems: Problem[] } {
   const { problems, entry } = check(draft, ctx);
+  const locale = ctx.locale ?? 'fr';
+  const t = voiceTexts(locale);
   const parts: string[] = [
     t.heard(ctx.source, shortTranscript(ctx.transcript)),
   ];
   if (draft.farmUnknown) parts.push(t.farmUnknownSingle(draft.farmUnknown));
-  parts.push(`${t.willRecord(draft.farmName, dateText(draft.date, draft.dateLabel))}\n${lines(draft).map((l) => `• ${l}`).join('\n')}`);
-  const notes = problems.map((p) => problemText(p, draft));
+  parts.push(`${t.willRecord(draft.farmName, dateText(draft.date, draft.dateLabel, locale))}\n${lines(draft, t).map((l) => `• ${l}`).join('\n')}`);
+  const notes = problems.map((p) => problemText(p, draft, t));
   if (draft.feedMentioned) notes.push(t.feedNotByVoice);
   if (notes.length) parts.push(notes.join('\n'));
   parts.push(entry ? t.askConfirm(ctx.source) : t.nothingToRecord);
@@ -643,26 +846,31 @@ export function review(draft: EntryDraft, ctx: ReviewContext): { body: string; e
 }
 
 /** Après OUI et l'écriture réussie. */
-export function savedText(entry: Entry, dateLabel?: Parsed['dateLabel']): string {
+export function savedText(entry: Entry, dateLabel?: Parsed['dateLabel'], locale: Locale = 'fr'): string {
+  const t = voiceTexts(locale);
   const out: string[] = [];
   if (entry.collection) {
     const c = entry.collection;
     out.push(t.savedCollection(c.trays, c.units, totalEggs(c), c.broken));
   }
   if (entry.mortality) out.push(t.lineDeaths(entry.mortality.quantity, entry.mortality.category));
-  return `${t.saved}\n${entry.farmName}, ${dateText(entry.date, dateLabel)}\n${out.map((l) => `• ${l}`).join('\n')}`;
+  return `${t.saved}\n${entry.farmName}, ${dateText(entry.date, dateLabel, locale)}\n${out.map((l) => `• ${l}`).join('\n')}`;
 }
 
-export function notUnderstood(transcript: string): string {
-  return t.notUnderstood(shortTranscript(transcript));
+export function notUnderstood(transcript: string, locale: Locale = 'fr'): string {
+  return voiceTexts(locale).notUnderstood(shortTranscript(transcript));
 }
 
 // ---------------------------------------------------------------------
 // Réponse à une confirmation
 // ---------------------------------------------------------------------
 
-const YES = new Set(['oui', 'ok', 'okay', 'd accord', 'daccord', 'valider', 'valide', 'yes', 'oui oui', 'oui merci', 'ok merci']);
-const NO = new Set(['non', 'annuler', 'annule', 'no', 'non merci']);
+// Les deux langues à la fois : « ok » ou « yes » valent pour tout le monde.
+const YES = new Set([
+  'oui', 'ok', 'okay', 'd accord', 'daccord', 'valider', 'valide', 'oui oui', 'oui merci', 'ok merci',
+  'yes', 'yeah', 'yep', 'sure', 'confirm', 'correct', 'yes please', 'ok thanks', 'ok thank you',
+]);
+const NO = new Set(['non', 'annuler', 'annule', 'non merci', 'no', 'nope', 'cancel', 'no thanks', 'no thank you']);
 
 export function answerOf(text: string): 'yes' | 'no' | null {
   const w = normalizeSpeech(text).replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();

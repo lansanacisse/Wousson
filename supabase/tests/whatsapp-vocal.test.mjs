@@ -1,7 +1,7 @@
 // Saisir par message vocal (ADR-056).
 //
-// Les attentes et les comptages de vocaux n'appartiennent qu'à la fonction
-// Edge : aucun droit pour anon ni authenticated, RLS activée et forcée.
+// Les attentes, les comptages de vocaux et la dernière langue d'un numéro
+// n'appartiennent qu'à la fonction Edge : aucun droit pour anon ni authenticated, RLS activée et forcée.
 
 import { asAnon, asUser, check, expectDenied, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
@@ -16,8 +16,10 @@ const QUOTA_HASH = hash('1');
 const OTHER_HASH = hash('2');
 const STALE_HASH = hash('3');
 const PURGE_HASH = hash('4');
+const LANG_OLD = hash('7');
+const LANG_RECENT = hash('8');
 
-const TABLES = ['whatsapp_pending_entries', 'whatsapp_voice_usage'];
+const TABLES = ['whatsapp_languages', 'whatsapp_pending_entries', 'whatsapp_voice_usage'];
 
 /** Comme la fonction Edge avec la clé serveur. */
 async function asService(client, fn) {
@@ -53,7 +55,7 @@ export async function run(client) {
       order by c.relname`,
     [TABLES],
   );
-  expectEqual('les deux tables existent', rls.rows.length, 2);
+  expectEqual('les trois tables existent', rls.rows.length, TABLES.length);
   for (const row of rls.rows) {
     check(`${row.relname} : RLS activée`, row.relrowsecurity === true);
     check(`${row.relname} : RLS forcée`, row.relforcerowsecurity === true);
@@ -78,6 +80,8 @@ export async function run(client) {
     table === 'whatsapp_pending_entries'
       ? `insert into public.${table} (phone_hash, user_id, organization_id, payload, transcript, source, expires_at)
          values ('${QUOTA_HASH}', '${ids.aManager}', '${ids.orgA}', '{}'::jsonb, 'x', 'text', now() + interval '30 minutes')`
+      : table === 'whatsapp_languages'
+      ? `insert into public.${table} (phone_hash, locale) values ('${QUOTA_HASH}', 'en')`
       : `insert into public.${table} (phone_hash) values ('${QUOTA_HASH}')`,
     `update public.${table} set phone_hash = phone_hash`,
     `delete from public.${table}`,
@@ -180,6 +184,17 @@ export async function run(client) {
   );
 
   await asService(client, async () => {
+    await client.query(
+      `insert into public.whatsapp_languages (phone_hash, locale, updated_at)
+       values ($1, 'en', now() - interval '181 days'), ($2, 'en', now() - interval '179 days')`,
+      [LANG_OLD, LANG_RECENT],
+    );
+    const refused = await expectDenied(
+      client,
+      `insert into public.whatsapp_languages (phone_hash, locale) values ('${hash('9')}', 'de')`,
+    );
+    check('une langue hors fr et en est refusée', refused === '23514', refused);
+
     const r = await client.query('select public.whatsapp_purge_pending() as n');
     check('la purge rend le nombre d’attentes effacées', r.rows[0]?.n >= 1, JSON.stringify(r.rows[0]));
 
@@ -190,6 +205,14 @@ export async function run(client) {
     const kept = pending.rows.map((x) => x.id);
     check('l’attente expirée est effacée', !kept.includes(PENDING_EXPIRED));
     check('l’attente en cours reste', kept.includes(PENDING_ALIVE));
+
+    const langs = await client.query(
+      'select phone_hash from public.whatsapp_languages where phone_hash = any($1::text[])',
+      [[LANG_OLD, LANG_RECENT]],
+    );
+    const left = langs.rows.map((x) => x.phone_hash);
+    check('une langue inutilisée 180 jours est effacée', !left.includes(LANG_OLD));
+    check('une langue récente reste', left.includes(LANG_RECENT));
   });
 
   const usage = await client.query(

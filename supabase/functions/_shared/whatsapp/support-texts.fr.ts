@@ -66,9 +66,10 @@ export const supportTexts = {
 
   // Courriel d’escalade à l’équipe.
   escalationSubject: (masked: string) => `WhatsApp : ${masked} demande à parler à l’équipe`,
-  escalationBody: (masked: string, linked: boolean, lines: string[], url: string) =>
+  escalationBody: (masked: string, linked: boolean, lines: string[], url: string, language: 'fr' | 'en' = 'fr') =>
     `${masked} demande à parler à l’équipe sur WhatsApp.\n` +
-    `${linked ? 'Ce numéro est relié à un compte Wousson.' : 'Ce numéro n’est relié à aucun compte.'}\n\n` +
+    `${linked ? 'Ce numéro est relié à un compte Wousson.' : 'Ce numéro n’est relié à aucun compte.'}\n` +
+    `Langue de la personne : ${language === 'en' ? 'anglais, répondez en anglais' : 'français'}.\n\n` +
     'Derniers messages. Ceux de la personne sont écrits par elle et cités sans vérification :\n' +
     `${lines.join('\n')}\n\n` +
     `Répondre depuis l’application : ${url}\n` +

@@ -28,7 +28,9 @@ import { providerError, safeError } from '../_shared/whatsapp/logs.ts';
 import { LINK_CODE, route } from '../_shared/whatsapp/support.ts';
 import { texts, type Locale } from '../_shared/whatsapp/texts.ts';
 import { dateText } from '../_shared/whatsapp/parse-ponte.ts';
-import { audioMessages, type AudioMessage } from '../_shared/whatsapp/voice.ts';
+import { audioMessages, phoneHash, type AudioMessage } from '../_shared/whatsapp/voice.ts';
+import { asLocale, exchangeLanguage, inboundLanguage } from '../_shared/whatsapp/language.ts';
+import { translateServerMessage } from '../_shared/whatsapp/server-message.ts';
 import type { WriteResult } from '../_shared/whatsapp/free-entry.ts';
 import { handleSupport, loadSupportConversation, purgeSupport } from './support_desk.ts';
 import { handleFreeEntry, loadPending, purgePending } from './voice_entry.ts';
@@ -109,12 +111,18 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
   }
 
   const linkCode = message.text.match(LINK_CODE)?.[1];
+  // La langue du texte ; un vocal se décide à la transcription, un bouton ou
+  // un code n'en disent rien.
+  const detected = inboundLanguage(message, Boolean(audio), Boolean(linkCode));
+  const last = await lastLanguage(admin, message.phone);
   console.log('whatsapp-webhook : message', {
     de: who,
     genre: audio ? 'audio' : message.choice ? (message.choice === '__unsupported' ? 'non pris en charge' : 'bouton') : 'texte',
     longueur: message.text.length,
     code: linkCode ? 'détecté' : message.text.trim().toUpperCase().startsWith('WOUSSON') ? 'mal formé' : 'non',
+    langue_detectee: detected ?? (audio ? 'à transcrire' : 'incertaine'),
   });
+  await rememberLanguage(admin, message.phone, detected, last);
   if (linkCode) {
     const { data: userId, error } = await admin.rpc('whatsapp_link', {
       p_phone: message.phone,
@@ -122,7 +130,8 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
     });
     if (error) throw error;
     console.log('whatsapp-webhook : liaison', { de: who, résultat: userId ? 'reliée' : 'code refusé' });
-    const locale = userId ? await localeOf(userId) : 'fr';
+    const locale = exchangeLanguage({ detected: null, last, profile: userId ? await localeOf(userId) : null });
+    console.log('whatsapp-webhook : langue', { de: who, langue_reponse: locale });
     await send(message.phone, [{ kind: 'text', body: userId ? texts(locale).linked : texts(locale).linkFailed }]);
     return;
   }
@@ -138,9 +147,10 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
   await purgePending(admin);
   const support = await loadSupportConversation(admin, message.phone);
   if (!userId) {
-    await handleSupport(admin, message, null, support, send);
+    await handleSupport(admin, message, null, support, send, exchangeLanguage({ detected, last, profile: null }));
     return;
   }
+  const locale = exchangeLanguage({ detected, last, profile: await localeOf(userId) });
 
   const { data: saved } = await admin
     .from('whatsapp_conversations')
@@ -159,11 +169,11 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
     now: new Date(),
   });
   if (destination === 'support') {
-    await handleSupport(admin, message, userId, support, send);
+    await handleSupport(admin, message, userId, support, send, locale);
     return;
   }
 
-  const ctx = await contextOf(userId);
+  const ctx = await contextOf(userId, locale);
 
   const free = await handleFreeEntry(
     { admin, asMember, write: (actions, day) => write(userId, ctx, actions, day), accessToken: ACCESS_TOKEN! },
@@ -181,11 +191,15 @@ async function handle(message: Inbound, audio: AudioMessage | undefined): Promis
     },
   );
   if (free.handled) {
+    // Un vocal dit sa langue : elle devient la dernière du membre.
+    if (free.detected) await rememberLanguage(admin, message.phone, free.detected, detected ?? last);
+    if (!audio) console.log('whatsapp-webhook : langue', { de: who, langue_reponse: locale });
     if (free.replacesGuided && state) await admin.from('whatsapp_conversations').delete().eq('phone', message.phone);
     await send(message.phone, free.replies);
     return;
   }
 
+  console.log('whatsapp-webhook : langue', { de: who, langue_reponse: locale });
   const turn = converse(message, state, ctx);
   const replies = [...turn.replies];
 
@@ -219,6 +233,38 @@ function asMember<T>(userId: string, fn: (tx: postgres.TransactionSql) => Promis
   }) as Promise<T>;
 }
 
+/** La dernière langue que ce numéro a employée, s'il en a employé une. */
+async function lastLanguage(admin: ReturnType<typeof serviceClient>, phone: string): Promise<Locale | null> {
+  const { data, error } = await admin
+    .from('whatsapp_languages')
+    .select('locale')
+    .eq('phone_hash', await phoneHash(phone))
+    .maybeSingle();
+  if (error) {
+    console.error('whatsapp-webhook : dernière langue illisible', safeError(error));
+    return null;
+  }
+  return asLocale(data?.locale);
+}
+
+/**
+ * Retient la langue d'un message qui en dit une. Jamais celle du profil :
+ * l'application garde la sienne. Un échec n'arrête pas la réponse.
+ */
+async function rememberLanguage(
+  admin: ReturnType<typeof serviceClient>,
+  phone: string,
+  detected: Locale | null,
+  last: Locale | null,
+): Promise<void> {
+  if (!detected || detected === last) return;
+  const { error } = await admin.from('whatsapp_languages').upsert(
+    { phone_hash: await phoneHash(phone), locale: detected, updated_at: new Date().toISOString() },
+    { onConflict: 'phone_hash' },
+  );
+  if (error) console.error('whatsapp-webhook : dernière langue non retenue', safeError(error));
+}
+
 async function localeOf(userId: string): Promise<Locale> {
   const rows = await asMember(userId, (tx) =>
     tx`select locale from public.profiles where id = ${userId}`,
@@ -226,15 +272,14 @@ async function localeOf(userId: string): Promise<Locale> {
   return rows[0]?.locale === 'en' ? 'en' : 'fr';
 }
 
-async function contextOf(userId: string): Promise<Context & { organizationId: string; today: string }> {
+/** `locale` : la langue de l'échange, qui n'est pas forcément celle du profil. */
+async function contextOf(userId: string, locale: Locale): Promise<Context & { organizationId: string; today: string }> {
   return asMember(userId, async (tx) => {
     const [member] = await tx`
       select m.organization_id, m.role::text as role, m.duties::text[] as duties,
-             coalesce(p.locale, 'fr') as locale,
              (now() at time zone o.timezone)::date::text as today
       from public.organization_members m
       join public.organizations o on o.id = m.organization_id
-      left join public.profiles p on p.id = m.user_id
       where m.user_id = ${userId} and m.status = 'active'
       limit 1`;
     // `farms_select` ne laisse voir au membre que ses fermes : la RLS fait le
@@ -281,7 +326,7 @@ async function contextOf(userId: string): Promise<Context & { organizationId: st
     return {
       organizationId: member.organization_id,
       today: member.today,
-      locale: member.locale === 'en' ? 'en' : 'fr',
+      locale,
       gestures: gesturesOf(member.role, member.duties),
       farms: farms.map((f) => ({ id: f.id, name: f.name, headcount: { layer: f.layers, chick: f.chicks } })),
       causes: causes.map((c) => c.label as string),
@@ -293,7 +338,7 @@ async function contextOf(userId: string): Promise<Context & { organizationId: st
         available: Number(i.available),
         destination: i.destination,
       })),
-      todayLabel: member.locale === 'en' ? `${y}-${m}-${d}` : `${d}/${m}/${y}`,
+      todayLabel: locale === 'en' ? `${y}-${m}-${d}` : `${d}/${m}/${y}`,
       newId: () => crypto.randomUUID(),
     };
   });
@@ -362,7 +407,7 @@ async function write(userId: string, ctx: MemberContext, actions: Action[], day:
   } catch (error) {
     const e = error as { code?: string; message?: string };
     const collection = actions.find((a) => a.kind === 'collection');
-    const dayLabel = day === ctx.today ? ctx.todayLabel : dateText(day);
+    const dayLabel = day === ctx.today ? ctx.todayLabel : dateText(day, undefined, ctx.locale);
     if (collection && e.code === '23505') {
       return { ok: false, text: t.alreadySaved(collection.farmName, dayLabel), alreadySaved: true };
     }
@@ -370,7 +415,11 @@ async function write(userId: string, ctx: MemberContext, actions: Action[], day:
     // (stock insuffisant, effectif sous zéro, mois clos, abonnement échu) ;
     // celui de PostgreSQL lui-même ne l'est pas. Même règle que l'application
     // (`user_message.dart`).
-    if (e.message && writtenForUser(e.message)) return { ok: false, text: t.refused(e.message) };
+    if (e.message && writtenForUser(e.message)) {
+      // En anglais, un refus que le catalogue ne connaît pas devient la phrase générique.
+      const said = translateServerMessage(e.message, ctx.locale);
+      return { ok: false, text: said ? t.refused(said) : t.failed };
+    }
     if (e.code === '42501') return { ok: false, text: t.refused(t.roleRefused) };
     console.error('whatsapp-webhook : saisie refusée', actions.map((a) => a.kind).join('+'), safeError(error));
     return { ok: false, text: t.failed };

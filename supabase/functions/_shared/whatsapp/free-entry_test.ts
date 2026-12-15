@@ -6,7 +6,8 @@ import type { Action } from './conversation.ts';
 import { FARM_CHOICE, freeEntry, type FreeInput, type FreeTurn, type Member, type Pending, type Ports } from './free-entry.ts';
 import type { Inbound } from './meta.ts';
 import { route } from './support.ts';
-import { TranscriptionFailed } from './transcribe.ts';
+import { detectTextLanguage, exchangeLanguage, inboundLanguage } from './language.ts';
+import { type Transcription, TranscriptionFailed } from './transcribe.ts';
 import { voiceTexts } from './voice-texts.ts';
 
 function egal<T>(obtenu: T, attendu: T, message: string): void {
@@ -31,7 +32,7 @@ const MEMBRE: Member = {
 const DEUX_FERMES: Member = { ...MEMBRE, farms: [{ id: 'f1', name: 'Kindia' }, { id: 'f2', name: 'Mamou' }] };
 
 /** Une base en mémoire : l'attente du numéro, et les lignes écrites par `operation_id`. */
-function banc(options: { voice?: boolean; quota?: boolean; transcript?: string | Error } = {}) {
+function banc(options: { voice?: boolean; quota?: boolean; transcript?: string | Transcription | Error } = {}) {
   const state = {
     pending: null as Pending | null,
     rows: new Map<string, Action>(),
@@ -53,7 +54,8 @@ function banc(options: { voice?: boolean; quota?: boolean; transcript?: string |
     transcribe: () => {
       state.transcriptions++;
       const t = options.transcript ?? '240 œufs 5 cassés';
-      return t instanceof Error ? Promise.reject(t) : Promise.resolve(t);
+      if (t instanceof Error) return Promise.reject(t);
+      return Promise.resolve(typeof t === 'string' ? { text: t, language: 'fr' as const } : t);
     },
     facts: () => Promise.resolve({ existingEggs: null, average7: null, present: 500 }),
     savePending: (p) => {
@@ -100,19 +102,19 @@ Deno.test("le vocal d'un numéro inconnu part au support, sans téléchargement"
 Deno.test('vocal désactivé : une invitation à écrire, rien téléchargé', async () => {
   const { state, ports } = banc({ voice: false });
   const turn = await freeEntry(vocal, null, MEMBRE, ports);
-  egal(corps(turn), voiceTexts.voiceOff, 'réponse');
+  egal(corps(turn), voiceTexts('fr').voiceOff, 'réponse');
   egal(state.downloads, 0, 'téléchargements');
 });
 
 Deno.test('quota dépassé : refusé, rien téléchargé ni transcrit', async () => {
   const { state, ports } = banc({ quota: false });
-  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts.quotaReached, 'réponse');
+  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts('fr').quotaReached, 'réponse');
   egal([state.downloads, state.transcriptions], [0, 0], 'appels');
 });
 
 Deno.test('transcription en échec : le message de l’ADR, rien en attente', async () => {
   const { state, ports } = banc({ transcript: new TranscriptionFailed('timeout') });
-  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts.transcriptionFailed, 'réponse');
+  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts('fr').transcriptionFailed, 'réponse');
   egal(state.pending, null, 'attente');
   vrai(state.logs.every((l) => !l.includes('œufs')), 'la transcription ne passe pas au journal');
 });
@@ -120,7 +122,7 @@ Deno.test('transcription en échec : le message de l’ADR, rien en attente', as
 Deno.test('vocal trop long', async () => {
   const { ports } = banc();
   ports.download = () => Promise.resolve({ kind: 'tooLong' });
-  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts.tooLong, 'réponse');
+  egal(corps(await freeEntry(vocal, null, MEMBRE, ports)), voiceTexts('fr').tooLong, 'réponse');
 });
 
 Deno.test('vocal compris : rien ne s’écrit sans OUI', async () => {
@@ -170,7 +172,7 @@ Deno.test('attente expirée : rien ne s’écrit', async () => {
   const { state, ports } = banc();
   await freeEntry(vocal, null, MEMBRE, ports);
   const expiree = { ...state.pending!, expiresAt: new Date(NOW.getTime() - 1) };
-  egal(corps(await freeEntry(texte('OUI'), expiree, MEMBRE, ports)), voiceTexts.expired, 'réponse');
+  egal(corps(await freeEntry(texte('OUI'), expiree, MEMBRE, ports)), voiceTexts('fr').expired, 'réponse');
   egal(state.writes, 0, 'écritures');
   egal(state.pending, null, 'attente supprimée');
 });
@@ -204,12 +206,85 @@ Deno.test('pendant une conversation guidée, le texte reste à la conversation',
   egal(state.pending, null, 'attente');
 });
 
-Deno.test('un compte en anglais garde la conversation guidée, vocal compris', async () => {
+// ---------------------------------------------------------------------
+// La langue de l'échange : celle du message gagne
+// ---------------------------------------------------------------------
+
+const PROFIL_EN: Member = { ...MEMBRE, locale: 'en' };
+
+Deno.test('langue : vocal anglais, profil français : transcrit en anglais, réponse en anglais', async () => {
+  const { state, ports } = banc({ transcript: { text: 'yesterday 240 eggs, 5 broken, 2 dead layers', language: 'en' } });
+  const turn = await freeEntry(vocal, null, MEMBRE, ports);
+  const body = corps(turn);
+  vrai(body.includes('I heard: “yesterday 240 eggs, 5 broken, 2 dead layers”'), body);
+  vrai(body.includes('Eggs: 240') && body.includes('Broken: 5') && body.includes('Deaths: 2 layers'), body);
+  vrai(body.includes('2026-12-09 (yesterday)'), body);
+  vrai(body.includes('Reply YES'), body);
+  vrai(turn.handled && turn.detected === 'en', 'la langue détectée remonte, pour être retenue');
+  egal(state.pending?.payload.stage, 'confirm', 'en attente de YES');
+  vrai(state.logs.some((l) => l.includes('"langue_detectee":"en"') && l.includes('"langue_reponse":"en"')), state.logs.join('\n'));
+  vrai(state.logs.every((l) => !l.includes('yesterday') && !l.includes('dead layers')), 'le texte ne passe pas au journal');
+
+  // « yes » : écrit, et confirmé en anglais.
+  const saved = corps(await freeEntry(texte('yes'), state.pending, { ...MEMBRE, locale: 'en' }, ports));
+  vrai(saved.startsWith('Entry recorded'), saved);
+  egal(state.writes, 1, 'écritures');
+});
+
+Deno.test('langue : vocal français, profil anglais : réponse en français', async () => {
+  const { ports } = banc({ transcript: { text: 'hier 240 œufs, 5 cassés', language: 'fr' } });
+  const turn = await freeEntry(vocal, null, PROFIL_EN, ports);
+  const body = corps(turn);
+  vrai(body.includes('J’ai entendu') && body.includes('Répondez OUI'), body);
+  vrai(turn.handled && turn.detected === 'fr', 'fr détecté');
+});
+
+Deno.test('langue : un texte court ambigu suit la dernière langue', async () => {
+  for (const ambigu of ['ok', '240', 'OK !', '0']) {
+    egal(detectTextLanguage(ambigu), null, `« ${ambigu} » ne dit rien`);
+    egal(exchangeLanguage({ detected: detectTextLanguage(ambigu), last: 'en', profile: 'fr' }), 'en', `« ${ambigu} »`);
+  }
+  egal(exchangeLanguage({ detected: null, last: null, profile: 'en' }), 'en', 'sans dernière : le profil');
+  egal(exchangeLanguage({ detected: null, last: null, profile: null }), 'fr', 'sans rien : le français');
+  egal(exchangeLanguage({ detected: 'fr', last: 'en', profile: 'en' }), 'fr', 'le message gagne');
+  egal(detectTextLanguage('240 eggs, 5 broken'), 'en', 'texte anglais');
+  egal(detectTextLanguage('240 œufs, 5 cassés'), 'fr', 'texte français');
+
+  // « ok » à une saisie en attente, dernière langue anglaise : réponse en anglais.
+  const { state, ports } = banc({ transcript: { text: '240 eggs', language: 'en' } });
+  await freeEntry(vocal, null, MEMBRE, ports);
+  const locale = exchangeLanguage({ detected: inboundLanguage({ text: 'ok' }, false, false), last: 'en', profile: 'fr' });
+  const saved = corps(await freeEntry(texte('ok'), state.pending, { ...MEMBRE, locale }, ports));
+  vrai(saved.startsWith('Entry recorded'), saved);
+});
+
+Deno.test('langue : un bouton suit la dernière langue', async () => {
+  egal(inboundLanguage({ text: 'Mamou', choice: `${FARM_CHOICE}f2` }, false, false), null, 'un bouton ne dit rien');
+  egal(inboundLanguage({ text: '' }, true, false), null, 'un vocal se décide chez Whisper');
+  egal(inboundLanguage({ text: 'WOUSSON ABCD2345' }, false, true), null, 'un code de liaison non plus');
+
+  const { state, ports } = banc({ transcript: { text: '240 eggs', language: 'en' } });
+  const list = await freeEntry(vocal, null, DEUX_FERMES, ports);
+  vrai(list.handled && list.replies[0].kind === 'list' && list.replies[0].body.includes('Which farm?'), JSON.stringify(list));
+  const locale = exchangeLanguage({ detected: inboundLanguage({ text: 'Mamou', choice: `${FARM_CHOICE}f2` }, false, false), last: 'en', profile: 'fr' });
+  const body = corps(await freeEntry(texte('Mamou', `${FARM_CHOICE}f2`), state.pending, { ...DEUX_FERMES, locale }, ports));
+  vrai(body.includes('I will record for Mamou') && body.includes('Reply YES'), body);
+});
+
+Deno.test('langue : transcription en échec, le message dans la dernière langue', async () => {
+  const { state, ports } = banc({ transcript: new TranscriptionFailed('http', 503) });
+  const locale = exchangeLanguage({ detected: inboundLanguage({ text: '' }, true, false), last: 'en', profile: 'fr' });
+  egal(corps(await freeEntry(vocal, null, { ...MEMBRE, locale }, ports)), voiceTexts('en').transcriptionFailed, 'réponse');
+  vrai(state.logs.some((l) => l.includes('"langue_reponse":"en"')), state.logs.join('\n'));
+});
+
+Deno.test('langue : un texte anglais se comprend et se confirme en anglais', async () => {
   const { state, ports } = banc();
-  const en = { ...MEMBRE, locale: 'en' as const };
-  egal((await freeEntry(vocal, null, en, ports)).handled, false, 'vocal');
-  egal((await freeEntry(texte('240 œufs'), null, en, ports)).handled, false, 'texte');
-  egal(state.downloads, 0, 'téléchargements');
+  const locale = exchangeLanguage({ detected: detectTextLanguage('two hundred and forty eggs, five broken'), last: null, profile: 'fr' });
+  egal(locale, 'en', 'langue');
+  const body = corps(await freeEntry(texte('two hundred and forty eggs, five broken'), null, { ...MEMBRE, locale }, ports));
+  vrai(body.includes('I read:') && body.includes('Eggs: 240') && body.includes('Broken: 5'), body);
+  egal(state.pending?.payload.stage, 'confirm', 'en attente');
 });
 
 Deno.test('sans le bloc Collecte : pas d’analyseur, pas de téléchargement', async () => {
@@ -244,7 +319,7 @@ Deno.test('une nouvelle saisie remplace l’attente', async () => {
 Deno.test('attente vivante et texte quelconque : le rappel, pas le menu', async () => {
   const { state, ports } = banc();
   await freeEntry(texte('240 œufs'), null, MEMBRE, ports);
-  egal(corps(await freeEntry(texte('bonjour'), state.pending, MEMBRE, ports)), voiceTexts.askConfirm('text'), 'rappel');
+  egal(corps(await freeEntry(texte('bonjour'), state.pending, MEMBRE, ports)), voiceTexts('fr').askConfirm('text'), 'rappel');
 });
 
 Deno.test('collecte existante : seule la mortalité reste à confirmer', async () => {
@@ -264,7 +339,7 @@ Deno.test('cassés au-delà des œufs : pas de OUI demandé, rien en attente', a
 
 Deno.test('une date future est refusée', async () => {
   const { state, ports } = banc();
-  egal(corps(await freeEntry(texte('demain 240 œufs'), null, MEMBRE, ports)), voiceTexts.futureDate, 'réponse');
+  egal(corps(await freeEntry(texte('demain 240 œufs'), null, MEMBRE, ports)), voiceTexts('fr').futureDate, 'réponse');
   egal(state.pending, null, 'attente');
 });
 

@@ -70,7 +70,10 @@ export function handleFreeEntry(
       return data === true;
     },
     download: () => downloadVoice(audio!.mediaId, deps.accessToken),
-    transcribe: (bytes, mime) => transcriberFromEnv()(bytes, mime),
+    transcribe: (bytes, mime) =>
+      transcriberFromEnv({
+        log: (entry) => console.log('whatsapp-webhook : transcription', { de: who, ...entry }),
+      })(bytes, mime),
     facts: (draft) => factsOf(deps.asMember, member.userId, draft),
     savePending: async (p) => {
       const { error } = await admin.from('whatsapp_pending_entries').upsert(

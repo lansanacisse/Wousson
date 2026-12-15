@@ -23,7 +23,7 @@ import {
   type ReviewContext,
   type Source,
 } from './parse-ponte.ts';
-import { TranscriptionFailed } from './transcribe.ts';
+import { type Transcription, TranscriptionFailed } from './transcribe.ts';
 import { texts, type Locale } from './texts.ts';
 import { PENDING_TTL_MS, type Download } from './voice.ts';
 import { voiceTexts } from './voice-texts.ts';
@@ -54,6 +54,11 @@ export type Pending = {
 export type Member = {
   userId: string;
   organizationId: string;
+  /**
+   * La langue de l'échange pour ce message : celle du texte, sinon la
+   * dernière du membre, sinon son profil. Un vocal la remplace par celle
+   * que Whisper détecte.
+   */
   locale: Locale;
   gestures: Gesture[];
   farms: FarmRef[];
@@ -73,7 +78,7 @@ export type Ports = {
   voiceEnabled: boolean;
   takeQuota: () => Promise<boolean>;
   download: () => Promise<Download>;
-  transcribe: (audio: Uint8Array, mime: string) => Promise<string>;
+  transcribe: (audio: Uint8Array, mime: string) => Promise<Transcription>;
   /** Collecte existante, moyenne sur 7 jours, effectif : lus au nom du membre. */
   facts: (draft: EntryDraft) => Promise<Facts>;
   /** Remplace l'attente du numéro. */
@@ -100,6 +105,8 @@ export type FreeTurn =
     replies: Outbound[];
     /** Une saisie est en attente : la conversation guidée en cours s'arrête. */
     replacesGuided: boolean;
+    /** La langue que Whisper a détectée dans un vocal ; la réponse la suit. */
+    detected?: Locale | null;
   };
 
 const text = (body: string): Outbound => ({ kind: 'text', body });
@@ -134,10 +141,6 @@ export function entryActions(entry: Entry, ids: OperationIds): Action[] {
  * à la conversation guidée, inchangée.
  */
 export async function freeEntry(input: FreeInput, pending: Pending | null, member: Member, ports: Ports): Promise<FreeTurn> {
-  // L'analyseur ne comprend que le français : un compte en anglais garde
-  // la conversation guidée, vocal compris.
-  if (member.locale !== 'fr') return { handled: false };
-
   const own = pending && pending.userId === member.userId && pending.organizationId === member.organizationId
     ? pending
     : null;
@@ -145,6 +148,7 @@ export async function freeEntry(input: FreeInput, pending: Pending | null, membe
   const live = own && own.expiresAt.getTime() > ports.now().getTime() ? own : null;
 
   if (input.audio) return await voice(member, ports);
+  const L = member.locale;
   if (input.guidedInProgress) return { handled: false };
 
   const { message } = input;
@@ -154,24 +158,24 @@ export async function freeEntry(input: FreeInput, pending: Pending | null, membe
   if (own && reply) {
     if (!live) {
       await ports.deletePending();
-      return answer(voiceTexts.expired);
+      return answer(voiceTexts(L).expired);
     }
     if (reply === 'no') {
       await ports.deletePending();
-      return answer(texts('fr').cancelled);
+      return answer(texts(L).cancelled);
     }
     if (reply === 'farm') {
-      if (live.payload.stage !== 'farm') return answer(voiceTexts.askConfirm(live.source));
+      if (live.payload.stage !== 'farm') return answer(voiceTexts(L).askConfirm(live.source));
       const parsed = live.payload.parsed;
       if (!member.farms.some((f) => f.id === farmChoice)) return answer(farmList(member, live.source, live.transcript, parsed));
       return await propose(parsed, live.source, live.transcript, member, ports, farmChoice!);
     }
     if (live.payload.stage === 'farm') return answer(farmList(member, live.source, live.transcript, live.payload.parsed));
-    return await confirm(live, ports);
+    return await confirm(live, ports, L);
   }
 
   if (!member.gestures.includes('collection')) return { handled: false };
-  const parsed = parsePonte(message.text, { today: member.today, farms: member.farms });
+  const parsed = parsePonte(message.text, { today: member.today, farms: member.farms, locale: L });
   if (isEntry(parsed)) return await propose(parsed, 'text', message.text, member, ports);
 
   // Une attente vivante garde la main : le membre répond OUI ou NON.
@@ -179,14 +183,14 @@ export async function freeEntry(input: FreeInput, pending: Pending | null, membe
     return answer(
       live.payload.stage === 'farm'
         ? farmList(member, live.source, live.transcript, live.payload.parsed)
-        : voiceTexts.askConfirm(live.source),
+        : voiceTexts(L).askConfirm(live.source),
     );
   }
   return { handled: false };
 }
 
-async function confirm(live: Pending, ports: Ports): Promise<FreeTurn> {
-  if (live.payload.stage !== 'confirm') return answer(voiceTexts.askConfirm(live.source));
+async function confirm(live: Pending, ports: Ports, locale: Locale): Promise<FreeTurn> {
+  if (live.payload.stage !== 'confirm') return answer(voiceTexts(locale).askConfirm(live.source));
   const { draft, entry, operationIds } = live.payload;
   const written = await ports.write(entryActions(entry, operationIds), entry.date);
   ports.log('saisie libre', { résultat: written.ok ? 'enregistrée' : 'refusée', source: live.source });
@@ -196,42 +200,54 @@ async function confirm(live: Pending, ports: Ports): Promise<FreeTurn> {
     return answer(written.text);
   }
   await ports.deletePending();
-  return answer(savedText(entry, draft.dateLabel));
+  return answer(savedText(entry, draft.dateLabel, locale));
 }
 
 async function voice(member: Member, ports: Ports): Promise<FreeTurn> {
-  if (!member.gestures.includes('collection')) return answer(texts('fr').noRight);
-  if (!ports.voiceEnabled) return answer(voiceTexts.voiceOff);
+  // Avant la transcription, la langue est celle du membre : dernière, sinon profil.
+  const before = voiceTexts(member.locale);
+  if (!member.gestures.includes('collection')) return answer(texts(member.locale).noRight);
+  if (!ports.voiceEnabled) return answer(before.voiceOff);
   if (!(await ports.takeQuota())) {
-    ports.log('vocal refusé', { raison: 'quota' });
-    return answer(voiceTexts.quotaReached);
+    ports.log('vocal refusé', { raison: 'quota', langue_reponse: member.locale });
+    return answer(before.quotaReached);
   }
 
   let audio: Download;
   try {
     audio = await ports.download();
   } catch {
-    ports.log('vocal non téléchargé');
-    return answer(voiceTexts.transcriptionFailed);
+    ports.log('vocal non téléchargé', { langue_reponse: member.locale });
+    return answer(before.transcriptionFailed);
   }
-  if (audio.kind === 'tooLong') return answer(voiceTexts.tooLong);
-  if (audio.kind === 'unsupported') return answer(voiceTexts.unsupportedAudio);
+  if (audio.kind === 'tooLong') return answer(before.tooLong);
+  if (audio.kind === 'unsupported') return answer(before.unsupportedAudio);
 
-  let transcript: string;
+  let heard: Transcription;
   try {
-    transcript = await ports.transcribe(audio.bytes, audio.mime);
+    heard = await ports.transcribe(audio.bytes, audio.mime);
   } catch (error) {
     ports.log('transcription impossible', {
       raison: error instanceof TranscriptionFailed ? error.reason : 'inconnue',
       ...(error instanceof TranscriptionFailed && error.status ? { http: error.status } : {}),
+      langue_reponse: member.locale,
     });
-    return answer(voiceTexts.transcriptionFailed);
+    return answer(before.transcriptionFailed);
   }
 
-  const parsed = parsePonte(transcript, { today: member.today, farms: member.farms });
-  ports.log('vocal transcrit', { champs: parsed.fields });
-  if (!isEntry(parsed)) return answer(notUnderstood(transcript));
-  return await propose(parsed, 'voice', transcript, member, ports);
+  // La langue du vocal gagne ; ni français ni anglais : celle du membre.
+  const locale = heard.language ?? member.locale;
+  const spoken = { ...member, locale };
+  const parsed = parsePonte(heard.text, { today: member.today, farms: member.farms, locale });
+  ports.log('vocal transcrit', {
+    champs: parsed.fields,
+    langue_detectee: heard.language ?? 'autre',
+    langue_reponse: locale,
+  });
+  const turn = isEntry(parsed)
+    ? await propose(parsed, 'voice', heard.text, spoken, ports)
+    : answer(notUnderstood(heard.text, locale));
+  return turn.handled ? { ...turn, detected: heard.language } : turn;
 }
 
 /** Le brouillon, ses contrôles, la mise en attente et la confirmation. */
@@ -243,6 +259,7 @@ async function propose(
   ports: Ports,
   farmId?: string,
 ): Promise<FreeTurn> {
+  const L = member.locale;
   const result = toDraft(parsed, { today: member.today, farms: member.farms, farmId });
   const stored = transcript.slice(0, TRANSCRIPT_STORED_MAX);
   const base = {
@@ -254,17 +271,17 @@ async function propose(
   };
   switch (result.kind) {
     case 'nothing':
-      return answer(notUnderstood(transcript));
+      return answer(notUnderstood(transcript, L));
     case 'noFarm':
-      return answer(texts('fr').noFarm);
+      return answer(texts(L).noFarm);
     case 'dateRefused':
-      return answer(result.reason === 'future' ? voiceTexts.futureDate : voiceTexts.invalidDate);
+      return answer(result.reason === 'future' ? voiceTexts(L).futureDate : voiceTexts(L).invalidDate);
     case 'chooseFarm':
       await ports.savePending({ ...base, farmId: null, payload: { stage: 'farm', parsed } });
       return answer(farmList(member, source, transcript, parsed), true);
     case 'draft': {
       const facts = await ports.facts(result.draft);
-      const { body, entry } = review(result.draft, { source, transcript, ...facts });
+      const { body, entry } = review(result.draft, { source, transcript, ...facts, locale: L });
       if (!entry) {
         await ports.deletePending();
         return answer(body);
@@ -285,10 +302,11 @@ async function propose(
 }
 
 function farmList(member: Member, source: Source, transcript: string, parsed: Parsed): Outbound {
+  const L = member.locale;
   return {
     kind: 'list',
-    body: `${voiceTexts.heard(source, shortTranscript(transcript))}\n\n${voiceTexts.chooseFarm(parsed.farmUnknown)}`,
-    button: texts('fr').farmsButton,
+    body: `${voiceTexts(L).heard(source, shortTranscript(transcript))}\n\n${voiceTexts(L).chooseFarm(parsed.farmUnknown)}`,
+    button: texts(L).farmsButton,
     rows: member.farms.slice(0, LIST_MAX).map((f) => ({ id: `${FARM_CHOICE}${f.id}`, title: f.name })),
   };
 }
