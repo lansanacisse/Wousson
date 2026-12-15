@@ -139,112 +139,123 @@ class _CorrectCollectionSheetState
         top: WoussonSpacing.lg,
         bottom: MediaQuery.viewInsetsOf(context).bottom + WoussonSpacing.lg,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              context.l10n.prodCorrectTitle(shortDate(date)),
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Text(
-              context.l10n.prodCorrectHint(widget.collection.totalEggs),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.textMuted,
+      // LE BOUTON NE DEFILE PAS, comme dans la feuille de collecte : dans une
+      // fenetre basse, il fallait faire defiler pour le trouver.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    context.l10n.prodCorrectTitle(shortDate(date)),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: WoussonSpacing.xs),
+                  Text(
+                    context.l10n.prodCorrectHint(widget.collection.totalEggs),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: WoussonColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: WoussonSpacing.md),
+
+                  WoussonDateField(
+                    label: context.l10n.prodCollectionDay,
+                    value: _day,
+                    enabled: !_submitting,
+                    onPicked: (day) => setState(() {
+                      _day = day;
+                      _error = null;
+                    }),
+                  ),
+                  if (monthClosed)
+                    WoussonNotification(
+                      title: context.l10n.prodMonthClosedTitle(
+                        formatMonth(_day),
+                      ),
+                      message: context.l10n.prodMonthClosedMessage,
+                    )
+                  else if (taken != null)
+                    WoussonNotification.error(message: _takenMessage(taken))
+                  else if (_moved)
+                    Text(
+                      context.l10n.prodMoveHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: WoussonColors.textMuted,
+                      ),
+                    ),
+                  const SizedBox(height: WoussonSpacing.lg),
+
+                  WoussonCounter(
+                    label: context.l10n.prodTraysOf30,
+                    value: _trays,
+                    enabled: !_submitting,
+                    onChanged: (v) => setState(() => _trays = v),
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
+                  WoussonCounter(
+                    label: context.l10n.prodLooseEggs,
+                    value: _units,
+                    maximum: 29,
+                    enabled: !_submitting,
+                    onChanged: (v) => setState(() => _units = v),
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
+
+                  WoussonCounter(
+                    label: context.l10n.prodBroken,
+                    value: _broken,
+                    size: WoussonCounterSize.compact,
+                    maximum: _total,
+                    enabled: !_submitting,
+                    onChanged: (v) => setState(() => _broken = v),
+                  ),
+
+                  const SizedBox(height: WoussonSpacing.md),
+                  Text(
+                    context.l10n.prodNewTotal(_total),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: WoussonColors.bluePrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
+          if (_error != null) ...<Widget>[
             const SizedBox(height: WoussonSpacing.md),
-
-            WoussonDateField(
-              label: context.l10n.prodCollectionDay,
-              value: _day,
-              enabled: !_submitting,
-              onPicked: (day) => setState(() {
-                _day = day;
-                _error = null;
-              }),
-            ),
-            if (monthClosed)
-              WoussonNotification(
-                title: context.l10n.prodMonthClosedTitle(formatMonth(_day)),
-                message: context.l10n.prodMonthClosedMessage,
-              )
-            else if (taken != null)
-              WoussonNotification.error(message: _takenMessage(taken))
-            else if (_moved)
-              Text(
-                context.l10n.prodMoveHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.textMuted,
-                ),
-              ),
-            const SizedBox(height: WoussonSpacing.lg),
-
-            WoussonCounter(
-              label: context.l10n.prodTraysOf30,
-              value: _trays,
-              enabled: !_submitting,
-              onChanged: (v) => setState(() => _trays = v),
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
-            WoussonCounter(
-              label: context.l10n.prodLooseEggs,
-              value: _units,
-              maximum: 29,
-              enabled: !_submitting,
-              onChanged: (v) => setState(() => _units = v),
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
-
-            WoussonCounter(
-              label: context.l10n.prodBroken,
-              value: _broken,
-              size: WoussonCounterSize.compact,
-              maximum: _total,
-              enabled: !_submitting,
-              onChanged: (v) => setState(() => _broken = v),
-            ),
-
-            const SizedBox(height: WoussonSpacing.md),
-            Text(
-              context.l10n.prodNewTotal(_total),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.bluePrimary,
-              ),
-            ),
-
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.md),
-              WoussonNotification.error(
-                message: _error!,
-                onDismiss: () => setState(() => _error = null),
-              ),
-            ],
-
-            const SizedBox(height: WoussonSpacing.xl),
-            WoussonButton.primary(
-              label: context.l10n.prodSaveCorrection,
-              expanded: true,
-              loading: _submitting,
-              // Inerte tant que rien n'a bouge : reecrire les memes chiffres
-              // n'est pas une correction, et l'ecriture porterait un
-              // horodatage qui laisserait croire a une reprise.
-              onPressed:
-                  _submitting ||
-                      !_changed ||
-                      _total == 0 ||
-                      !_withinBounds ||
-                      monthClosed ||
-                      taken != null ||
-                      (target?.isLoading ?? false)
-                  ? null
-                  : _submit,
+            WoussonNotification.error(
+              message: _error!,
+              onDismiss: () => setState(() => _error = null),
             ),
           ],
-        ),
+
+          const SizedBox(height: WoussonSpacing.xl),
+          WoussonButton.primary(
+            label: context.l10n.prodSaveCorrection,
+            expanded: true,
+            loading: _submitting,
+            // Inerte tant que rien n'a bouge : reecrire les memes chiffres
+            // n'est pas une correction, et l'ecriture porterait un
+            // horodatage qui laisserait croire a une reprise.
+            onPressed:
+                _submitting ||
+                    !_changed ||
+                    _total == 0 ||
+                    !_withinBounds ||
+                    monthClosed ||
+                    taken != null ||
+                    (target?.isLoading ?? false)
+                ? null
+                : _submit,
+          ),
+        ],
       ),
     );
   }

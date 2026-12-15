@@ -32,8 +32,9 @@ void main() {
     WidgetTester tester, {
     EggCollection? other,
     ClosureCalendar calendar = ClosureCalendar.open,
+    Size size = const Size(800, 1400),
   }) async {
-    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final repository = _FakeCollections(other);
@@ -73,6 +74,14 @@ void main() {
 
   VoidCallback? save(WidgetTester tester) =>
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed;
+
+  testWidgets('fenêtre basse : le bouton reste à l’écran', (tester) async {
+    await pump(tester, size: const Size(800, 420));
+
+    final button = find.byType(FilledButton);
+    expect(tester.getRect(button).bottom, lessThanOrEqualTo(420));
+    expect(button.hitTestable(), findsOneWidget);
+  });
 
   testWidgets('changer le jour seul s’enregistre', (tester) async {
     final repository = await pump(tester);
