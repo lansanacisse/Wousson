@@ -378,8 +378,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Chaque membre, vous compris, reçoit des blocs : Collecte et ' +
             'cheptel, Aliment et stocks, Ventes et encaissements, Dépenses.',
-          'Sans aucun bloc, un membre lit tout et ne saisit rien : un ' +
-            'associé, un comptable.',
+          'Sans aucun bloc, un membre lit la collecte, le cheptel et les ' +
+            'stocks, et ne saisit rien. L’argent demande le bloc Ventes ou ' +
+            'le bloc Dépenses.',
           'Gérer les membres, clôturer un mois, l’abonnement et les ' +
             'réglages restent au responsable. Pour les partager, nommez un ' +
             'second responsable.',

@@ -2,17 +2,17 @@ import type { Metadata } from 'next';
 
 import type { IconName } from '@/components/icon';
 import { IconList, PageHeader, Section, SectionHeading } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content } from '@/content';
 import { PUBLISHER } from '@/content/legal';
-import { type Locale, alternates } from '@/i18n/locale';
+import { type Locale } from '@/i18n/locale';
 
 export function aboutMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.about;
-  return {
+  return pageMetadata(locale, '/a-propos', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/a-propos'),
-  };
+  });
 }
 
 /**

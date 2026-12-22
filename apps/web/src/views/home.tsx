@@ -5,20 +5,28 @@ import { type IconName, domainIcon } from '@/components/icon';
 import {
   ActionLink,
   Container,
+  Faq,
   IconList,
   SectionHeading,
 } from '@/components/ui';
-import { content } from '@/content';
+import {
+  JsonLd,
+  organizationNode,
+  softwareNode,
+  websiteNode,
+} from '@/components/json-ld';
+import { pageMetadata } from '@/components/metadata';
+import { content, featurePageOf } from '@/content';
 import { PRICE } from '@/content/site';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { type Locale, localePath } from '@/i18n/locale';
 
 export function homeMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.home;
-  return {
+  return pageMetadata(locale, '/', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/'),
-  };
+    absolute: true,
+  });
 }
 
 /** Une icône par problème puis par résultat, dans l’ordre de `pages.ts`. */
@@ -94,6 +102,9 @@ export function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <>
+      <JsonLd
+        nodes={[organizationNode(), websiteNode(), softwareNode(locale)]}
+      />
       <section className="py-16 sm:py-24">
         <Container>
           <div className="mx-auto max-w-4xl text-center">
@@ -131,7 +142,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             icon: domainIcon(domain.slug),
             title: domain.name,
             body: domain.body,
-            href: `${l('/fonctionnalites')}/#${domain.slug}`,
+            href: l(`/fonctionnalites/${featurePageOf(c, domain.slug).slug}`),
           }))}
         />
       </Split>
@@ -142,6 +153,15 @@ export function HomePage({ locale }: { locale: Locale }) {
           headingLevel="h3"
           items={withIcons(t.results, RESULT_ICONS)}
         />
+      </Split>
+
+      <Split title={t.faqTitle}>
+        <Faq items={t.faq(PRICE.eur[locale], PRICE.trialDays)} />
+        <div className="mt-8">
+          <ActionLink href={l('/tarifs')} variant="secondary">
+            {t.seePricing}
+          </ActionLink>
+        </div>
       </Split>
 
       <section className="pb-16 sm:pb-24">

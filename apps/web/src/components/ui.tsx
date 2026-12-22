@@ -270,6 +270,50 @@ export function Screenshot({
   );
 }
 
+/** Un tableau de texte. Il défile dans son cadre sur un petit écran. */
+export function DataTable({
+  head,
+  rows,
+}: {
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+}) {
+  return (
+    <div
+      className={`mt-6 overflow-x-auto rounded-card border border-blue-light-2 ${FOCUS}`}
+      tabIndex={0}
+      role="region"
+      aria-label={head.join(', ')}
+    >
+      <table className="w-full text-left">
+        <thead className="border-b border-blue-light-2">
+          <tr>
+            {head.map((cell) => (
+              <th key={cell} scope="col" className="px-4 py-3 font-bold">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="text-blue-primary/80">
+          {rows.map((row) => (
+            <tr
+              key={row.join('|')}
+              className="border-b border-blue-light-2 last:border-b-0"
+            >
+              {row.map((cell, index) => (
+                <td key={head[index]} className="px-4 py-3">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** Des questions et leurs réponses. Des `<details>` : rien à charger. */
 export function Faq({
   items,
@@ -406,38 +450,6 @@ export function ActionLink({
     <Link className={`${base} ${styles}`} href={href}>
       {children}
     </Link>
-  );
-}
-
-/** Fil d’Ariane des pages de détail. */
-export function Breadcrumb({
-  label,
-  items,
-}: {
-  /** Le nom du fil, pour un lecteur d’écran, dans la langue de la page. */
-  label: string;
-  items: readonly { href: string; label: string }[];
-}) {
-  return (
-    <nav aria-label={label} className="text-sm text-blue-primary/80">
-      <ol className="flex flex-wrap items-center gap-2">
-        {items.map((item, index) => (
-          <li key={item.href} className="flex items-center gap-2">
-            {index > 0 ? (
-              <span aria-hidden="true" className="text-blue-light">
-                /
-              </span>
-            ) : null}
-            <Link
-              href={item.href}
-              className="link-trace hover:text-blue-primary"
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

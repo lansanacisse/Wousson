@@ -186,6 +186,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-063](docs/architecture/ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) | Une sortie d’aliment sans prix à sa date prend le prix de la première entrée valorisée qui la suit, même article. Sans achat, elle reste « Non calculé ». Un mois clos n’emprunte qu’à ce qui était enregistré à sa clôture. Amende l’ADR-045 |
 | [ADR-064](docs/architecture/ADR-064-la-lecture-de-l-argent-suit-les-blocs.md) | La lecture de l’argent suit les blocs : ventes et encaissements par le bloc Ventes, dépenses par le bloc Dépenses, marge par les deux. Le responsable lit tout ; collecte, cheptel et stocks restent à tout membre. Amende l’ADR-027 |
 | [ADR-065](docs/architecture/ADR-065-demander-ses-chiffres-par-whatsapp.md) | Le membre demande ses chiffres au robot WhatsApp, en texte ou en vocal : œufs, cassés, mortalité, effectif, taux de ponte, comparaison. Une fonction `security invoker` appelée en son nom, deux dates pour seuls paramètres ; la RLS choisit les fermes. Amende l’ADR-052 |
+| [ADR-066](docs/architecture/ADR-066-le-site-repond-aux-recherches.md) | *Proposée.* Six pages de fonctionnalité et des articles sourcés répondent aux recherches des éleveurs. Une formule du métier se publie, le calcul de Wousson non. L’application ne s’indexe pas |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

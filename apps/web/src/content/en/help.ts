@@ -314,7 +314,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'They are missing the block for that action: Collection and flock, ' +
             'Feed and stock, Sales and payments, or Expenses.',
           'The supervisor assigns it from the Users screen. With no block, a ' +
-            'member reads everything and enters nothing.',
+            'member reads collections, flock and stock, without entering ' +
+            'anything or seeing the money.',
         ],
       },
       {

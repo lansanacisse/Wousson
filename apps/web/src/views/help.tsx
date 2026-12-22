@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { Breadcrumb } from '@/components/breadcrumb';
 import { IconMark, helpIcon } from '@/components/icon';
 import {
   ActionLink,
-  Breadcrumb,
   Faq,
   LinkCard,
   PageHeader,
@@ -13,18 +13,18 @@ import {
   SectionHeading,
   Screenshot,
 } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content, findHelpCategory } from '@/content';
 import { GUIDE_RELATED } from '@/content/guide';
 import { helpScreen } from '@/content/screens';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { type Locale, localePath } from '@/i18n/locale';
 
 export function helpMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.help;
-  return {
+  return pageMetadata(locale, '/centre-aide', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/centre-aide'),
-  };
+  });
 }
 
 export function HelpPage({ locale }: { locale: Locale }) {
@@ -94,11 +94,10 @@ export function helpCategoryMetadata(locale: Locale, slug: string): Metadata {
     return { title: c.pages.help.notFound };
   }
 
-  return {
+  return pageMetadata(locale, `/centre-aide/${category.slug}`, {
     title: category.title,
     description: category.summary,
-    alternates: alternates(locale, `/centre-aide/${category.slug}`),
-  };
+  });
 }
 
 export function HelpCategoryPage({

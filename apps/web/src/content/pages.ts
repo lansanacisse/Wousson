@@ -7,6 +7,10 @@
  */
 
 type Titled = { readonly title: string; readonly body: string };
+type Question = {
+  readonly question: string;
+  readonly answer: readonly string[];
+};
 type Meta = { readonly title: string; readonly description: string };
 
 export type PageTexts = {
@@ -49,13 +53,32 @@ export type PageTexts = {
     readonly domains: readonly { slug: string; body: string }[];
     readonly resultsTitle: string;
     readonly results: readonly Titled[];
+    readonly faqTitle: string;
+    /** `price` est déjà écrit dans la langue : « 22 € », « €22 ». */
+    readonly faq: (price: string, trialDays: number) => readonly Question[];
+    readonly seePricing: string;
     readonly ctaTitle: string;
     readonly ctaBody: (trialDays: number) => string;
     readonly ctaWhatsapp: string;
   };
   readonly features: {
     readonly meta: Meta;
+    readonly title: string;
     readonly lead: string;
+    /** Sous les six domaines : la page qui n’appartient à aucun d’eux. */
+    readonly moreTitle: string;
+    readonly moreLead: string;
+    readonly moreLink: string;
+  };
+  /** Le cadre des pages de fonctionnalité ; leur texte est ailleurs. */
+  readonly featurePage: {
+    readonly breadcrumb: string;
+    readonly faqTitle: string;
+    readonly goFurther: string;
+    readonly inBlog: string;
+    readonly alsoSee: string;
+    readonly ctaTitle: string;
+    readonly notFound: string;
   };
   readonly about: {
     readonly meta: Meta;
@@ -112,7 +135,10 @@ export type PageTexts = {
     readonly refundLink: string;
     readonly termsLink: string;
     readonly cta: string;
-    readonly demo: string;
+    readonly seeFeatures: string;
+    readonly faqTitle: string;
+    readonly faq: readonly Question[];
+    readonly helpLink: string;
   };
   readonly guide: {
     readonly meta: Meta;
@@ -147,7 +173,9 @@ export type PageTexts = {
     /** Pour `Intl.DateTimeFormat` : la date à la façon de la langue. */
     readonly dateLocale: string;
     readonly published: (date: string) => string;
-    readonly otherArticles: string;
+    readonly updated: (date: string) => string;
+    readonly sources: string;
+    readonly nextReads: string;
     readonly notFound: string;
   };
   readonly legal: {
@@ -173,7 +201,7 @@ export const PAGES: PageTexts = {
     menu: 'Menu',
     signIn: 'Se connecter',
     tryWousson: 'Essayer Wousson',
-    footerTagline: 'Le logiciel de gestion des fermes avicoles pondeuses.',
+    footerTagline: 'Le logiciel de gestion des élevages de poules pondeuses.',
     footerWhatsapp: 'Nous écrire sur WhatsApp',
     publishedBy: 'édité par',
     breadcrumb: 'Fil d’Ariane',
@@ -181,25 +209,25 @@ export const PAGES: PageTexts = {
     pending: 'À renseigner',
     languageName: 'Français',
     languageSwitch: 'Langue',
-    siteTitle: 'Wousson : gestion de fermes avicoles pondeuses',
+    siteTitle: 'Logiciel de gestion pour élevage de poules pondeuses | Wousson',
     ogLocale: 'fr_FR',
     ctaTry: (days) => `Essayer ${days} jours`,
   },
 
   home: {
     meta: {
-      title: 'Wousson : gestion de fermes avicoles pondeuses',
+      title: 'Logiciel de gestion pour élevage de poules pondeuses | Wousson',
       description:
-        'Wousson est un logiciel en ligne pour gérer un élevage de poules ' +
-        'pondeuses : cheptel, ponte, stocks, dépenses, ventes et marges au ' +
-        'même endroit.',
+        'Logiciel de gestion avicole pour poules pondeuses : cheptel, ' +
+        'collectes d’œufs, stocks, ventes, dépenses et rentabilité de vos ' +
+        'fermes. Essai gratuit 14 jours.',
     },
-    heroTitle: 'Pilotez votre ferme avicole. Maîtrisez enfin vos chiffres.',
+    heroTitle: 'Le logiciel de gestion des élevages de poules pondeuses',
     heroLead:
-      'Wousson est un logiciel en ligne pour gérer votre élevage de poules ' +
-      'pondeuses : la ponte, les stocks, les dépenses et les ventes au même ' +
-      'endroit. Votre équipe saisit sur le terrain, vous voyez ce que ' +
-      'chaque ferme produit et rapporte.',
+      'Pilotez votre ferme avicole et maîtrisez enfin vos chiffres. Votre ' +
+      'équipe note la ponte, le cheptel, l’aliment, les ventes et les ' +
+      'dépenses sur le terrain. Vous voyez ce que chaque ferme produit et ' +
+      'rapporte.',
     seeFeatures: 'Voir les fonctionnalités',
     problemTitle: 'La ferme tourne, ses chiffres beaucoup moins',
     problemLead:
@@ -299,6 +327,40 @@ export const PAGES: PageTexts = {
           'toutes vos fermes sans les appeler une à une.',
       },
     ],
+    faqTitle: 'Avant de commencer',
+    faq: (price, days) => [
+      {
+        question: 'Combien coûte Wousson ?',
+        answer: [
+          `${price} HT par mois, avec toutes les fonctionnalités et autant de fermes et de membres que nécessaire. L’essai dure ${days} jours, sans carte bancaire.`,
+        ],
+      },
+      {
+        question: 'Est-ce fait pour les poulets de chair ?',
+        answer: [
+          'Non. Wousson est fait pour les élevages de poules pondeuses, poussins d’élevage compris. Il ne gère ni l’engraissement, ni le couvoir, ni l’abattage.',
+        ],
+      },
+      {
+        question: 'Faut-il installer quelque chose ?',
+        answer: [
+          'Non. Wousson s’ouvre dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur. L’équipe peut aussi saisir par WhatsApp.',
+        ],
+      },
+      {
+        question: 'Wousson fonctionne-t-il sans connexion ?',
+        answer: [
+          'Il faut du réseau pour enregistrer et pour lire les chiffres. Une journée manquée se rattrape dès que la connexion revient, à sa vraie date.',
+        ],
+      },
+      {
+        question: 'Que deviennent mes données si j’arrête ?',
+        answer: [
+          'Elles restent consultables. Seule la saisie s’arrête, jusqu’au prochain paiement.',
+        ],
+      },
+    ],
+    seePricing: 'Voir le tarif',
     ctaTitle: 'Prêt à voir clair dans vos chiffres ?',
     ctaBody: (trialDays) =>
       `Posez-nous vos questions sur WhatsApp, ou essayez Wousson ` +
@@ -308,15 +370,31 @@ export const PAGES: PageTexts = {
 
   features: {
     meta: {
-      title: 'Fonctionnalités',
+      title: 'Fonctionnalités du logiciel de gestion avicole',
       description:
-        'Cheptel, production d’œufs, aliment et stocks, dépenses et ventes, ' +
-        'créances, pièces, indicateurs et marges : ce que Wousson suit ' +
-        'réellement.',
+        'Cheptel, production d’œufs, stock d’aliment, ventes, dépenses, ' +
+        'factures, coût par alvéole et marges : tout ce que Wousson suit dans ' +
+        'un élevage de pondeuses.',
     },
+    title: 'Les fonctionnalités de Wousson',
+    moreTitle: 'Plusieurs fermes, plusieurs personnes',
+    moreLead:
+      'Ouvrez autant de fermes que nécessaire et donnez à chacun le travail ' +
+      'qui lui revient, sans changer d’abonnement.',
+    moreLink: 'Gérer plusieurs fermes',
     lead:
       'Six domaines, dans l’ordre de la journée d’une ferme : le cheptel ' +
       'd’abord, ce qu’il produit, ce qu’il consomme, puis l’argent.',
+  },
+
+  featurePage: {
+    breadcrumb: 'Fonctionnalités',
+    faqTitle: 'Questions fréquentes',
+    goFurther: 'Pour aller plus loin',
+    inBlog: 'Dans le blog',
+    alsoSee: 'Voir aussi',
+    ctaTitle: 'Essayez avec les chiffres de votre ferme',
+    notFound: 'Page introuvable',
   },
 
   about: {
@@ -410,13 +488,13 @@ export const PAGES: PageTexts = {
 
   pricing: {
     meta: {
-      title: 'Tarifs',
+      title: 'Tarif du logiciel de gestion avicole, 22 € HT par mois',
       description:
-        'Wousson en abonnement mensuel à 22 € HT, ' +
-        'tout compris, avec quatorze jours d’essai gratuit sans carte ' +
-        'bancaire. Paiement sécurisé par Paddle.',
+        'Un seul abonnement mensuel à 22 € HT, toutes fonctionnalités et ' +
+        'toutes vos fermes comprises. 14 jours d’essai gratuit sans carte ' +
+        'bancaire.',
     },
-    title: 'Tarifs',
+    title: 'Un seul tarif, toutes vos fermes comprises',
     lead:
       'Un logiciel en ligne pour gérer votre élevage de poules pondeuses. ' +
       'Un seul abonnement, mensuel, avec toutes les fonctionnalités.',
@@ -456,7 +534,41 @@ export const PAGES: PageTexts = {
     refundLink: 'politique de remboursement',
     termsLink: 'conditions générales',
     cta: 'Commencer l’essai',
-    demo: 'Tester la démo',
+    seeFeatures: 'Voir les fonctionnalités',
+    faqTitle: 'Questions sur l’abonnement',
+    faq: [
+      {
+        question: 'Le prix change-t-il avec le nombre de fermes ou de poules ?',
+        answer: [
+          'Non. Le même abonnement couvre toutes vos fermes, tout votre cheptel et toute votre équipe.',
+        ],
+      },
+      {
+        question: 'Que se passe-t-il à la fin de l’essai ?',
+        answer: [
+          'Rien n’est prélevé, puisqu’aucune carte n’est demandée. Vos données restent consultables et la saisie s’arrête. Elle reprend si vous vous abonnez.',
+        ],
+      },
+      {
+        question: 'Comment résilier ?',
+        answer: [
+          'Depuis l’espace client, à tout moment. La résiliation prend effet à la fin de la période déjà payée.',
+        ],
+      },
+      {
+        question: 'Comment payer ?',
+        answer: [
+          'Par carte bancaire, en ligne. Paddle, revendeur officiel de Wousson, encaisse le paiement et vous envoie la facture.',
+        ],
+      },
+      {
+        question: 'Puis-je tenir ma ferme dans une autre monnaie que l’euro ?',
+        answer: [
+          'Oui : franc guinéen, franc CFA (XOF ou XAF), euro ou dollar. Seul l’abonnement se paie en euros.',
+        ],
+      },
+    ],
+    helpLink: 'Toutes les réponses sur l’abonnement',
   },
 
   guide: {
@@ -467,7 +579,7 @@ export const PAGES: PageTexts = {
         'collecte, suivre les stocks, lire les indicateurs.',
     },
     title: 'Guide d’utilisation',
-    lead: 'Treize parcours, chacun mené du premier écran au résultat.',
+    lead: 'Dix parcours, chacun mené du premier écran au résultat.',
     audiences: {
       manager: {
         label: 'Gestionnaire',
@@ -509,16 +621,18 @@ export const PAGES: PageTexts = {
 
   blog: {
     meta: {
-      title: 'Blog',
+      title: 'Blog : gérer un élevage de poules pondeuses',
       description:
-        'Des articles pour les éleveurs de pondeuses : la collecte, le ' +
-        'cheptel, et ce que rapporte une alvéole.',
+        'Calculer le taux de ponte, la ration, la mortalité et le coût d’une ' +
+        'alvéole : méthodes et exemples pour les éleveurs de pondeuses.',
     },
-    title: 'Blog',
-    lead: 'Des articles courts pour mieux tenir sa ferme de pondeuses.',
+    title: 'Le blog des éleveurs de pondeuses',
+    lead: 'Taux de ponte, aliment, mortalité, coût d’une alvéole : des méthodes à appliquer sur votre ferme, avec ou sans logiciel.',
     dateLocale: 'fr-FR',
     published: (date) => `Publié le ${date}`,
-    otherArticles: 'Tous les articles',
+    updated: (date) => `mis à jour le ${date}`,
+    sources: 'Sources',
+    nextReads: 'À lire ensuite',
     notFound: 'Article introuvable',
   },
 

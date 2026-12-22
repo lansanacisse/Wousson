@@ -19,36 +19,36 @@
 /en/informations-legales     /en/informations-legales/mentions-legales/  301
 /en/informations-legales/    /en/informations-legales/mentions-legales/  301
 
-# Les pages de domaine n existent plus : tout est decrit sur la page
-# Fonctionnalites, un bloc par domaine. Chaque ancienne page mene a son bloc.
-/fonctionnalites/cheptel                   /fonctionnalites/#cheptel          301
-/fonctionnalites/cheptel/                  /fonctionnalites/#cheptel          301
-/en/fonctionnalites/cheptel                /en/fonctionnalites/#cheptel       301
-/en/fonctionnalites/cheptel/               /en/fonctionnalites/#cheptel       301
-/fonctionnalites/production                /fonctionnalites/#production       301
-/fonctionnalites/production/               /fonctionnalites/#production       301
-/en/fonctionnalites/production             /en/fonctionnalites/#production    301
-/en/fonctionnalites/production/            /en/fonctionnalites/#production    301
-/fonctionnalites/aliment-stocks            /fonctionnalites/#aliment-stocks   301
-/fonctionnalites/aliment-stocks/           /fonctionnalites/#aliment-stocks   301
-/en/fonctionnalites/aliment-stocks         /en/fonctionnalites/#aliment-stocks 301
-/en/fonctionnalites/aliment-stocks/        /en/fonctionnalites/#aliment-stocks 301
-/fonctionnalites/depenses-ventes           /fonctionnalites/#depenses-ventes  301
-/fonctionnalites/depenses-ventes/          /fonctionnalites/#depenses-ventes  301
-/en/fonctionnalites/depenses-ventes        /en/fonctionnalites/#depenses-ventes 301
-/en/fonctionnalites/depenses-ventes/       /en/fonctionnalites/#depenses-ventes 301
-/fonctionnalites/creances                  /fonctionnalites/#depenses-ventes         301
-/fonctionnalites/creances/                 /fonctionnalites/#depenses-ventes         301
-/en/fonctionnalites/creances               /en/fonctionnalites/#depenses-ventes      301
-/en/fonctionnalites/creances/              /en/fonctionnalites/#depenses-ventes      301
-/fonctionnalites/pieces                    /fonctionnalites/#pieces           301
-/fonctionnalites/pieces/                   /fonctionnalites/#pieces           301
-/en/fonctionnalites/pieces                 /en/fonctionnalites/#pieces        301
-/en/fonctionnalites/pieces/                /en/fonctionnalites/#pieces        301
-/fonctionnalites/indicateurs               /fonctionnalites/#indicateurs      301
-/fonctionnalites/indicateurs/              /fonctionnalites/#indicateurs      301
-/en/fonctionnalites/indicateurs            /en/fonctionnalites/#indicateurs   301
-/en/fonctionnalites/indicateurs/           /en/fonctionnalites/#indicateurs   301
+# Les anciennes pages de domaine menent a la page de fonctionnalite qui les
+# remplace (ADR-066).
+/fonctionnalites/cheptel                   /fonctionnalites/gestion-cheptel-avicole/ 301
+/fonctionnalites/cheptel/                  /fonctionnalites/gestion-cheptel-avicole/ 301
+/en/fonctionnalites/cheptel                /en/fonctionnalites/gestion-cheptel-avicole/ 301
+/en/fonctionnalites/cheptel/               /en/fonctionnalites/gestion-cheptel-avicole/ 301
+/fonctionnalites/production                /fonctionnalites/suivi-production-oeufs/ 301
+/fonctionnalites/production/               /fonctionnalites/suivi-production-oeufs/ 301
+/en/fonctionnalites/production             /en/fonctionnalites/suivi-production-oeufs/ 301
+/en/fonctionnalites/production/            /en/fonctionnalites/suivi-production-oeufs/ 301
+/fonctionnalites/aliment-stocks            /fonctionnalites/stock-aliment-volaille/ 301
+/fonctionnalites/aliment-stocks/           /fonctionnalites/stock-aliment-volaille/ 301
+/en/fonctionnalites/aliment-stocks         /en/fonctionnalites/stock-aliment-volaille/ 301
+/en/fonctionnalites/aliment-stocks/        /en/fonctionnalites/stock-aliment-volaille/ 301
+/fonctionnalites/depenses-ventes           /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/depenses-ventes/          /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/depenses-ventes        /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/depenses-ventes/       /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/creances                  /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/creances/                 /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/creances               /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/creances/              /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/pieces                    /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/pieces/                   /fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/pieces                 /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/en/fonctionnalites/pieces/                /en/fonctionnalites/ventes-depenses-ferme-avicole/ 301
+/fonctionnalites/indicateurs               /fonctionnalites/cout-production-rentabilite/ 301
+/fonctionnalites/indicateurs/              /fonctionnalites/cout-production-rentabilite/ 301
+/en/fonctionnalites/indicateurs            /en/fonctionnalites/cout-production-rentabilite/ 301
+/en/fonctionnalites/indicateurs/           /en/fonctionnalites/cout-production-rentabilite/ 301
 
 # Parcours retires du guide : Bien demarrer, Se reperer.
 /guide/bien-demarrer                       /guide/                            301

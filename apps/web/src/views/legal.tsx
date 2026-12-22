@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { PageHeader, PagerNav, Pending, Section } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content, findLegalDocument } from '@/content';
 import type { LegalBlock } from '@/content/legal';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { type Locale, localePath } from '@/i18n/locale';
 
 export function legalDocumentParams(locale: Locale) {
   return content(locale).legalDocuments.map((doc) => ({ document: doc.slug }));
@@ -18,11 +19,10 @@ export function legalDocumentMetadata(locale: Locale, slug: string): Metadata {
     return { title: c.pages.legal.notFound };
   }
 
-  return {
+  return pageMetadata(locale, `/informations-legales/${doc.slug}`, {
     title: doc.title,
     description: doc.intro,
-    alternates: alternates(locale, `/informations-legales/${doc.slug}`),
-  };
+  });
 }
 
 /** Une date ISO dans la langue de la page, sans dépendance. */
