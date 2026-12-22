@@ -1,7 +1,7 @@
 # Suivi des tickets : GitHub
 
 Les tickets et les specs de ce dépôt vivent dans les issues GitHub de
-`tandian7/Wousson`. Toutes les opérations passent par le CLI `gh`.
+`lansanacisse/Wousson`. Toutes les opérations passent par le CLI `gh`.
 
 ## Conventions
 

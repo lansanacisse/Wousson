@@ -266,7 +266,7 @@ Toute dépendance supplémentaire se demande avant d'être ajoutée. Les graphiq
 
 ### Suivi des tickets
 
-Les tickets vivent dans les issues GitHub de `tandian7/Wousson`, via le CLI
+Les tickets vivent dans les issues GitHub de `lansanacisse/Wousson`, via le CLI
 `gh`. Voir `docs/agents/issue-tracker.md`.
 
 ### Labels de triage
