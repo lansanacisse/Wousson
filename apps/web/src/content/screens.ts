@@ -2,6 +2,7 @@ import type { StaticImageData } from 'next/image';
 
 import cheptel from '@/assets/screens/cheptel.webp';
 import collecte from '@/assets/screens/collecte.webp';
+import saisie from '@/assets/screens/saisie-collecte.webp';
 import type { Locale } from '@/i18n/locale';
 
 /**
@@ -24,6 +25,19 @@ const SCREENS = {
         'collection being entered in trays, single eggs and broken eggs.',
     },
   },
+  // Recadrée avant les compteurs du bas : l’un d’eux a quitté l’application
+  // (ADR-053).
+  saisie: {
+    src: saisie,
+    alt: {
+      fr:
+        'La saisie d’une collecte : le jour, les alvéoles de 30 œufs, les ' +
+        'œufs à l’unité et le total.',
+      en:
+        'Entering a collection: the day, trays of 30 eggs, single eggs and ' +
+        'the total.',
+    },
+  },
   cheptel: {
     src: cheptel,
     alt: {
@@ -37,7 +51,7 @@ const SCREENS = {
   },
 } as const;
 
-type ScreenKey = keyof typeof SCREENS;
+export type ScreenKey = keyof typeof SCREENS;
 
 /** La capture de chaque parcours du guide qui en a une. */
 const GUIDE_SCREENS: Readonly<Record<string, ScreenKey>> = {
@@ -66,6 +80,12 @@ function screen(
     ? { src: SCREENS[key].src, alt: SCREENS[key].alt[locale] }
     : undefined;
 }
+
+/** Une capture par sa clé, pour les pages de fonctionnalité. */
+export const screenOf = (key: ScreenKey, locale: Locale): Screenshot => ({
+  src: SCREENS[key].src,
+  alt: SCREENS[key].alt[locale],
+});
 
 export const guideScreen = (slug: string, locale: Locale) =>
   screen(GUIDE_SCREENS, slug, locale);

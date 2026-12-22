@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 
 import { ActionLink, PageHeader, IconList, Section } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content } from '@/content';
 import { PUBLISHER, WHATSAPP_DISPLAY } from '@/content/legal';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { type Locale, localePath } from '@/i18n/locale';
 
 export function contactMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.contact;
-  return {
+  return pageMetadata(locale, '/contact', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/contact'),
-  };
+  });
 }
 
 /**

@@ -11,7 +11,7 @@ import { PUBLISHER } from './legal';
 export const SITE_NAME = 'Wousson';
 
 export const SITE_DESCRIPTION =
-  'Logiciel de gestion de fermes avicoles pondeuses.';
+  'Logiciel de gestion pour élevage de poules pondeuses.';
 
 /**
  * Où vit le site public.
@@ -31,6 +31,18 @@ export const SITE_URL =
  */
 export const APP_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.wousson.com';
+
+/**
+ * L’adresse canonique d’un chemin.
+ *
+ * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l’applique aux
+ * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site ou une
+ * donnée structurée annonce `/guide`, le serveur redirige, et le robot
+ * atterrit sur une adresse que le document ne nommait pas.
+ */
+export function canonicalUrl(path: string): string {
+  return new URL(path.endsWith('/') ? path : `${path}/`, SITE_URL).toString();
+}
 
 export type NavLink = {
   readonly href: string;
@@ -104,10 +116,6 @@ export const SIGNUP_URL = `${APP_URL}/sign-up`;
 
 export const TRIAL_URL = SIGNUP_URL;
 
-// TODO(PRODUCTION): remplacer par l’adresse de la démo, une fois en place.
-// D’ici là, le bouton mène à l’application.
-export const DEMO_URL = APP_URL;
-
 /** Une conversation WhatsApp avec l’éditeur, ouverte sur [message]. */
 export function whatsappUrl(message: string): string {
   return (
@@ -129,6 +137,8 @@ export const WHATSAPP_URL = whatsappUrl(
 export const PRICE = {
   /** HT, tenus égaux à `plan_prices` et au catalogue Paddle (ADR-054). */
   eur: { fr: '22 €', en: '€22' },
+  /** Le même montant, pour les données structurées. */
+  amount: 22,
   trialDays: 14,
 } as const;
 

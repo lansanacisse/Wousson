@@ -347,7 +347,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'Il lui manque le bloc du geste : Collecte et cheptel, Aliment et ' +
             'stocks, Ventes et encaissements, ou Dépenses.',
           'Le responsable l’attribue depuis l’écran Utilisateurs. Sans ' +
-            'aucun bloc, un membre lit tout et ne saisit rien.',
+            'aucun bloc, un membre lit la collecte, le cheptel et les stocks, ' +
+            'sans rien saisir ni voir l’argent.',
         ],
       },
       {

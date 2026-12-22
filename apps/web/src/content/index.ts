@@ -14,12 +14,15 @@ import type { Locale } from '@/i18n/locale';
 import type { BlogArticle } from './blog';
 import * as frBlog from './blog';
 import * as enBlog from './en/blog';
+import * as enFeaturePages from './en/feature-pages';
 import * as enFeatures from './en/features';
 import * as enGuide from './en/guide';
 import * as enHelp from './en/help';
 import * as enLegal from './en/legal';
 import * as enPages from './en/pages';
 import * as enSite from './en/site';
+import * as frFeaturePages from './feature-pages';
+import type { FeaturePage } from './feature-pages';
 import * as frFeatures from './features';
 import type { FeatureGroup } from './features';
 import * as frGuide from './guide';
@@ -40,6 +43,7 @@ export type SiteContent = {
   readonly trialUrl: string;
   readonly whatsappUrl: string;
   readonly featureGroups: readonly FeatureGroup[];
+  readonly featurePages: readonly FeaturePage[];
   readonly guideJourneys: readonly GuideJourney[];
   readonly helpCategories: readonly HelpCategory[];
   readonly legalDocuments: readonly LegalDocument[];
@@ -55,6 +59,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     trialUrl: frSite.TRIAL_URL,
     whatsappUrl: frSite.WHATSAPP_URL,
     featureGroups: frFeatures.FEATURE_GROUPS,
+    featurePages: frFeaturePages.FEATURE_PAGES,
     guideJourneys: frGuide.GUIDE_JOURNEYS,
     helpCategories: frHelp.HELP_CATEGORIES,
     legalDocuments: frLegal.LEGAL_DOCUMENTS,
@@ -68,6 +73,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     trialUrl: enSite.TRIAL_URL,
     whatsappUrl: enSite.WHATSAPP_URL,
     featureGroups: enFeatures.FEATURE_GROUPS,
+    featurePages: enFeaturePages.FEATURE_PAGES,
     guideJourneys: enGuide.GUIDE_JOURNEYS,
     helpCategories: enHelp.HELP_CATEGORIES,
     legalDocuments: enLegal.LEGAL_DOCUMENTS,
@@ -86,6 +92,21 @@ export function languageNames(): Readonly<Record<Locale, string>> {
     fr: CONTENT.fr.pages.chrome.languageName,
     en: CONTENT.en.pages.chrome.languageName,
   };
+}
+
+export function findFeaturePage(c: SiteContent, slug: string) {
+  return c.featurePages.find((page) => page.slug === slug);
+}
+
+/** La page de fonctionnalité qui détaille un domaine. */
+export function featurePageOf(c: SiteContent, domain: string): FeaturePage {
+  const page = c.featurePages.find((item) =>
+    frFeaturePages.FEATURE_PAGE_LINKS[item.slug]?.domains.includes(domain),
+  );
+  if (!page) {
+    throw new Error(`Aucune page de fonctionnalité pour « ${domain} ».`);
+  }
+  return page;
 }
 
 export function findGuideJourney(c: SiteContent, slug: string) {
@@ -129,6 +150,15 @@ function checkParity(): void {
     en.featureGroups.map((g) => g.slug),
   );
   same(
+    'pages de fonctionnalité',
+    fr.featurePages.map(
+      (p) => `${p.slug}:${p.solution.length}:${p.faq.length}`,
+    ),
+    en.featurePages.map(
+      (p) => `${p.slug}:${p.solution.length}:${p.faq.length}`,
+    ),
+  );
+  same(
     'parcours',
     fr.guideJourneys.map((j) => `${j.slug}:${j.audience}`),
     en.guideJourneys.map((j) => `${j.slug}:${j.audience}`),
@@ -146,8 +176,12 @@ function checkParity(): void {
   );
   same(
     'articles du blog',
-    fr.blogArticles.map((a) => `${a.slug}:${a.published}`),
-    en.blogArticles.map((a) => `${a.slug}:${a.published}`),
+    fr.blogArticles.map(
+      (a) => `${a.slug}:${a.published}:${a.updated}:${a.sections.length}`,
+    ),
+    en.blogArticles.map(
+      (a) => `${a.slug}:${a.published}:${a.updated}:${a.sections.length}`,
+    ),
   );
   same(
     'documents',
@@ -163,6 +197,30 @@ function checkParity(): void {
     }
     if (related.help && !findHelpCategory(fr, related.help)) {
       errors.push(`GUIDE_RELATED : rubrique inconnue ${related.help}`);
+    }
+  }
+
+  // Les prolongements d’une page de fonctionnalité, et la page de chaque
+  // article : un slug renommé d’un seul côté s’arrête ici.
+  for (const page of fr.featurePages) {
+    const links = frFeaturePages.FEATURE_PAGE_LINKS[page.slug];
+    if (!links) {
+      errors.push(`FEATURE_PAGE_LINKS : rien pour ${page.slug}`);
+      continue;
+    }
+    for (const slug of links.guides) {
+      if (!findGuideJourney(fr, slug)) errors.push(`parcours inconnu ${slug}`);
+    }
+    for (const slug of links.articles) {
+      if (!findBlogArticle(fr, slug)) errors.push(`article inconnu ${slug}`);
+    }
+    for (const slug of links.pages) {
+      if (!findFeaturePage(fr, slug)) errors.push(`page inconnue ${slug}`);
+    }
+  }
+  for (const article of [...fr.blogArticles, ...en.blogArticles]) {
+    if (!findFeaturePage(fr, article.feature)) {
+      errors.push(`${article.slug} : page inconnue ${article.feature}`);
     }
   }
 

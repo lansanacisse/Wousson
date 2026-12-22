@@ -1,25 +1,12 @@
 import type { MetadataRoute } from 'next';
 
 import { content } from '@/content';
-import { SITE_URL } from '@/content/site';
+import { canonicalUrl } from '@/content/site';
 import { LOCALES, localePath } from '@/i18n/locale';
 
 // Sans serveur, ce fichier est produit une fois a la construction.
 // Next l’exige explicitement en export statique.
 export const dynamic = 'force-static';
-
-/**
- * L’adresse canonique d’un chemin.
- *
- * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l’applique aux
- * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site
- * annonce `/guide`, le serveur répond 308, et le robot atterrit sur une
- * adresse que le document ne nommait pas.
- */
-function canonicalUrl(path: string): string {
-  const withSlash = path.endsWith('/') ? path : `${path}/`;
-  return new URL(withSlash, SITE_URL).toString();
-}
 
 /**
  * Plan du site.
@@ -31,19 +18,23 @@ function canonicalUrl(path: string): string {
  * `/informations-legales` y figure depuis que l’éditeur est identifié.
  * Elle porte une priorité basse : on la cherche, on ne tombe pas dessus.
  *
+ * `lastModified` ne figure que là où une vraie date existe. Mise à la date
+ * de construction partout, elle disait à chaque publication que tout avait
+ * changé, et un moteur cesse alors de la croire.
+ *
  * CHAQUE PAGE EXISTE DANS LES DEUX LANGUES (ADR-022), et chaque entrée
  * annonce son équivalent. Les slugs étant communs, le contenu français
  * suffit à lister les chemins ; `content/index.ts` garantit que l’anglais
  * a les mêmes.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const fr = content('fr');
 
   const paths: {
     path: string;
     priority: number;
     changeFrequency: 'monthly' | 'yearly';
+    lastModified?: string;
   }[] = [
     { path: '/', priority: 1, changeFrequency: 'monthly' },
     { path: '/fonctionnalites', priority: 0.9, changeFrequency: 'monthly' },
@@ -57,6 +48,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/informations-legales/${doc.slug}`,
       priority: 0.2,
       changeFrequency: 'yearly' as const,
+      lastModified: doc.updated,
+    })),
+    ...fr.featurePages.map((page) => ({
+      path: `/fonctionnalites/${page.slug}`,
+      priority: 0.8,
+      changeFrequency: 'monthly' as const,
     })),
     ...fr.helpCategories.map((category) => ({
       path: `/centre-aide/${category.slug}`,
@@ -67,6 +64,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/blog/${article.slug}`,
       priority: 0.6,
       changeFrequency: 'yearly' as const,
+      lastModified: article.updated ?? article.published,
     })),
     ...fr.guideJourneys.map((journey) => ({
       path: `/guide/${journey.slug}`,
@@ -75,19 +73,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return paths.flatMap(({ path, priority, changeFrequency }) =>
+  return paths.flatMap(({ path, priority, changeFrequency, lastModified }) =>
     LOCALES.map((locale) => ({
       url: canonicalUrl(localePath(locale, path)),
-      lastModified: now,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency,
       priority,
       alternates: {
-        languages: Object.fromEntries(
-          LOCALES.map((other) => [
-            other,
-            canonicalUrl(localePath(other, path)),
-          ]),
-        ),
+        languages: {
+          ...Object.fromEntries(
+            LOCALES.map((other) => [
+              other,
+              canonicalUrl(localePath(other, path)),
+            ]),
+          ),
+          'x-default': canonicalUrl(localePath('fr', path)),
+        },
       },
     })),
   );

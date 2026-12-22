@@ -17,23 +17,24 @@ export const PAGES: PageTexts = {
     pending: 'To be provided',
     languageName: 'English',
     languageSwitch: 'Language',
-    siteTitle: 'Wousson: management software for laying hen farms',
+    siteTitle: 'Layer Farm Management Software for Egg Producers | Wousson',
     ogLocale: 'en_GB',
     ctaTry: (days) => `Try it for ${days} days`,
   },
 
   home: {
     meta: {
-      title: 'Wousson: management software for laying hen farms',
+      title: 'Layer Farm Management Software for Egg Producers | Wousson',
       description:
-        'Wousson is online software to manage a laying hen farm: flock, ' +
-        'laying, stock, expenses, sales and margins in one place.',
+        'Poultry farm management software for layers: flock, egg production, ' +
+        'feed stock, sales, expenses and profit on every farm. 14-day free ' +
+        'trial, no card.',
     },
-    heroTitle: 'Run your poultry farm. Master your numbers at last.',
+    heroTitle: 'Layer farm management software for egg producers',
     heroLead:
-      'Wousson is online software to manage your laying hen farm: laying, ' +
-      'stock, expenses and sales in one place. Your team records in the ' +
-      'field, you see what each farm produces and earns.',
+      'Run your poultry farm and know your numbers at last. Your team ' +
+      'records eggs, birds, feed, sales and expenses on the farm. You see ' +
+      'what each farm produces and earns.',
     seeFeatures: 'See the features',
     problemTitle: 'The farm runs, its numbers far less so',
     problemLead:
@@ -126,6 +127,40 @@ export const PAGES: PageTexts = {
           'farms without calling them one by one.',
       },
     ],
+    faqTitle: 'Before you start',
+    faq: (price, days) => [
+      {
+        question: 'How much does Wousson cost?',
+        answer: [
+          `${price} a month excluding VAT, with every feature and as many farms and members as you need. The trial lasts ${days} days, with no card.`,
+        ],
+      },
+      {
+        question: 'Is it for broiler farms?',
+        answer: [
+          'No. Wousson is made for layer farms, including the chicks being reared. It does not handle fattening, hatcheries or slaughter.',
+        ],
+      },
+      {
+        question: 'Is there anything to install?',
+        answer: [
+          'No. Wousson opens in the browser of a phone, a tablet or a computer. Your team can also record by WhatsApp.',
+        ],
+      },
+      {
+        question: 'Does Wousson work offline?',
+        answer: [
+          'You need a network to save and to read your figures. A missed day can be added as soon as the connection is back, under its real date.',
+        ],
+      },
+      {
+        question: 'What happens to my data if I stop?',
+        answer: [
+          'You can still read it. Only data entry stops, until the next payment.',
+        ],
+      },
+    ],
+    seePricing: 'See the price',
     ctaTitle: 'Ready to see your numbers clearly?',
     ctaBody: (trialDays) =>
       `Ask us your questions on WhatsApp, or try Wousson for ${trialDays} ` +
@@ -135,15 +170,31 @@ export const PAGES: PageTexts = {
 
   features: {
     meta: {
-      title: 'Features',
+      title: 'Layer Farm Software Features',
       description:
-        'Flock, egg production, feed and stock, expenses and sales, ' +
-        'receivables, documents, indicators and margins: what Wousson ' +
-        'actually tracks.',
+        'Flock, egg production, feed stock, sales, expenses, invoices, cost ' +
+        'per tray and margins: everything Wousson tracks on a laying hen ' +
+        'farm.',
     },
+    title: 'What Wousson does',
+    moreTitle: 'Several farms, several people',
+    moreLead:
+      'Open as many farms as you need and give each person their own work, ' +
+      'on the same subscription.',
+    moreLink: 'Run several farms',
     lead:
       'Six areas, in the order of a farm’s day: the flock first, what it ' +
       'produces, what it eats, then the money.',
+  },
+
+  featurePage: {
+    breadcrumb: 'Features',
+    faqTitle: 'Common questions',
+    goFurther: 'Go further',
+    inBlog: 'On the blog',
+    alsoSee: 'See also',
+    ctaTitle: 'Try it with your own farm’s figures',
+    notFound: 'Page not found',
   },
 
   about: {
@@ -198,7 +249,7 @@ export const PAGES: PageTexts = {
 
   contact: {
     meta: {
-      title: 'Contact',
+      title: 'Contact Us',
       description:
         'A question before you start, a blocker, a payment: write to the ' +
         'Wousson team on WhatsApp or by email.',
@@ -235,13 +286,12 @@ export const PAGES: PageTexts = {
 
   pricing: {
     meta: {
-      title: 'Pricing',
+      title: 'Poultry Farm Software Pricing, €22 a Month',
       description:
-        'Wousson monthly subscription at €22 excl. VAT, ' +
-        'everything included, with a fourteen-day free trial and no card. ' +
-        'Payment secured by Paddle.',
+        'One monthly plan at €22 excl. VAT, with every feature and all your ' +
+        'farms included. 14-day free trial, no card required.',
     },
-    title: 'Pricing',
+    title: 'One price, all your farms included',
     lead:
       'Online software to manage your laying hen farm. One monthly ' +
       'subscription, with every feature.',
@@ -279,7 +329,41 @@ export const PAGES: PageTexts = {
     refundLink: 'refund policy',
     termsLink: 'terms and conditions',
     cta: 'Start the trial',
-    demo: 'Try the demo',
+    seeFeatures: 'See the features',
+    faqTitle: 'Questions about the subscription',
+    faq: [
+      {
+        question: 'Does the price depend on the number of farms or birds?',
+        answer: [
+          'No. The same subscription covers all your farms, all your birds and your whole team.',
+        ],
+      },
+      {
+        question: 'What happens when the trial ends?',
+        answer: [
+          'Nothing is charged, since no card is asked for. Your data stays readable and data entry stops. It starts again if you subscribe.',
+        ],
+      },
+      {
+        question: 'How do I cancel?',
+        answer: [
+          'From the customer area, at any time. Cancellation takes effect at the end of the period already paid for.',
+        ],
+      },
+      {
+        question: 'How do I pay?',
+        answer: [
+          'By bank card, online. Paddle, the official reseller of Wousson, takes the payment and sends you the invoice.',
+        ],
+      },
+      {
+        question: 'Can I run my farm in a currency other than the euro?',
+        answer: [
+          'Yes: Guinean franc, CFA franc (XOF or XAF), euro or US dollar. Only the subscription is paid in euros.',
+        ],
+      },
+    ],
+    helpLink: 'All answers about the subscription',
   },
 
   guide: {
@@ -291,8 +375,7 @@ export const PAGES: PageTexts = {
     },
     title: 'User guide',
     lead:
-      'Thirteen walkthroughs, each taken from the first screen to the ' +
-      'result.',
+      'Ten walkthroughs, each taken from the first screen to the ' + 'result.',
     audiences: {
       manager: {
         label: 'Farm manager',
@@ -332,16 +415,18 @@ export const PAGES: PageTexts = {
 
   blog: {
     meta: {
-      title: 'Blog',
+      title: 'Blog: Running a Layer Farm',
       description:
-        'Articles for laying hen farmers: the collection, the flock, and ' +
-        'what a tray earns you.',
+        'How to work out hen-day production, feed needs, mortality and cost ' +
+        'per tray: methods and examples for layer farmers.',
     },
-    title: 'Blog',
-    lead: 'Short articles to help you run your laying hen farm.',
+    title: 'The blog for layer farmers',
+    lead: 'Laying rate, feed, mortality, cost per tray: methods you can use on your farm, with or without software.',
     dateLocale: 'en-GB',
     published: (date) => `Published on ${date}`,
-    otherArticles: 'All articles',
+    updated: (date) => `updated on ${date}`,
+    sources: 'Sources',
+    nextReads: 'Read next',
     notFound: 'Article not found',
   },
 

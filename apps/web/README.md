@@ -9,8 +9,9 @@ vers l'application. Marketing et documentation ici, métier dans `apps/app`.
 | Chemin                             | Rôle                                                               |
 | ---------------------------------- | ------------------------------------------------------------------ |
 | `/`                                | Le titre et l'alvéole animée, le problème, six domaines, les gains |
-| `/fonctionnalites`                 | Les six domaines, une icône, un titre et une phrase chacun         |
-| `/tarifs`                          | L'abonnement, l'essai, le règlement, le lien vers la démo          |
+| `/fonctionnalites`                 | Les six domaines, chacun avec le lien vers sa page                 |
+| `/fonctionnalites/[page]`          | Six pages, une par recherche d’éleveur (ADR-066)                   |
+| `/tarifs`                          | L'abonnement, l'essai, le règlement, les questions                 |
 | `/a-propos`                        | Qui fait Wousson, ses engagements                                  |
 | `/contact`                         | WhatsApp, courriel, centre d'aide                                  |
 | `/blog` (+ `[article]`)            | Articles pour les éleveurs                                         |
@@ -25,6 +26,10 @@ Les six domaines sont `cheptel`, `production`, `aliment-stocks`,
 `depenses-ventes` (créances comprises), `pieces` et `indicateurs`. L'ancre de
 chacun, sur la page Fonctionnalités, porte son slug.
 
+Toute page passe par `components/metadata.ts` (titre, canonique, `hreflang`,
+carte de partage). Les données structurées vivent dans
+`components/json-ld.tsx` et ne répètent que ce que la page affiche.
+
 Les pages retirées ou fusionnées (`/ressources`, les anciennes pages de
 domaine, les parcours et rubriques absorbés) sont redirigées par
 `public/_redirects`.
@@ -33,22 +38,24 @@ domaine, les parcours et rubriques absorbés) sont redirigées par
 
 `src/content/` porte tout le texte, en français et en anglais (`en/`) :
 
-| Fichier       | Contenu                                                                     |
-| ------------- | --------------------------------------------------------------------------- |
-| `site.ts`     | URL, menu du haut, pied de page (dérivé du menu), liens ouverts par Flutter |
-| `pages.ts`    | Les textes des pages et de leur cadre                                       |
-| `features.ts` | Les domaines, seulement ce qui est en service                               |
-| `guide.ts`    | Parcours et étapes du guide                                                 |
-| `help.ts`     | Rubriques et articles du centre d'aide                                      |
-| `blog.ts`     | Les articles du blog                                                        |
-| `legal.ts`    | Documents légaux ; un fait non fourni vaut `null`                           |
-| `screens.ts`  | Les captures de l'application et la page qui montre chacune                 |
+| Fichier            | Contenu                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `site.ts`          | URL, menu du haut, pied de page (dérivé du menu), liens ouverts par Flutter |
+| `pages.ts`         | Les textes des pages et de leur cadre                                       |
+| `features.ts`      | Les domaines, seulement ce qui est en service                               |
+| `feature-pages.ts` | Les pages de fonctionnalité et leurs prolongements                          |
+| `guide.ts`         | Parcours et étapes du guide                                                 |
+| `help.ts`          | Rubriques et articles du centre d'aide                                      |
+| `blog.ts`          | Les articles du blog                                                        |
+| `legal.ts`         | Documents légaux ; un fait non fourni vaut `null`                           |
+| `screens.ts`       | Les captures de l'application et la page qui montre chacune                 |
 
 `content/index.ts` refuse de construire le site si les deux langues divergent
 (domaines, parcours, rubriques, articles).
 
-**Seul ce qui est en service figure sur le site.** **Aucune règle de calcul
-n'y est publiée** : le site dit ce que Wousson calcule, jamais comment. **Une
+**Seul ce qui est en service figure sur le site.** **Aucune règle de calcul de
+Wousson n'y est publiée** : le site dit ce qu'il calcule, jamais comment. Un
+article peut donner une formule du métier, avec sa source (ADR-066). **Une
 capture ne montre ni lieu, ni devise, ni chiffre incohérent.**
 
 ## Présentation

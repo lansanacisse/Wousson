@@ -322,8 +322,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Each member, you included, gets blocks: Collection and flock, ' +
             'Feed and stock, Sales and payments, Expenses.',
-          'With no block, a member reads everything and enters nothing: a ' +
-            'partner, an accountant.',
+          'With no block, a member reads collections, flock and stock, and ' +
+            'enters nothing. Money requires the Sales or the Expenses ' +
+            'block.',
           'Managing members, closing a month, the subscription and the ' +
             'settings stay with the supervisor. To share them, appoint a ' +
             'second supervisor.',

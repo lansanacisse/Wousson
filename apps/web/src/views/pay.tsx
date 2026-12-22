@@ -2,17 +2,19 @@ import type { Metadata } from 'next';
 
 import { PayCheckout } from '@/components/pay-checkout';
 import { PageHeader, Section } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content } from '@/content';
 import { APP_URL } from '@/content/site';
-import { type Locale, alternates } from '@/i18n/locale';
+import { type Locale } from '@/i18n/locale';
 
 /** Page de service : ni indexée, ni dans le plan du site. */
 export function payMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.pay;
   return {
-    title: t.meta.title,
-    description: t.meta.description,
-    alternates: alternates(locale, '/pay'),
+    ...pageMetadata(locale, '/pay', {
+      title: t.meta.title,
+      description: t.meta.description,
+    }),
     robots: { index: false, follow: false },
   };
 }

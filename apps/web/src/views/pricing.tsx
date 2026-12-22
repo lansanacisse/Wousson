@@ -5,22 +5,25 @@ import { Icon } from '@/components/icon';
 import {
   ActionLink,
   Card,
+  Faq,
   PageHeader,
   IconList,
   Section,
+  SectionHeading,
 } from '@/components/ui';
+import { JsonLd, organizationNode, softwareNode } from '@/components/json-ld';
+import { pageMetadata } from '@/components/metadata';
 import { content } from '@/content';
 import { REFUND_PATH } from '@/content/legal';
-import { DEMO_URL, PRICE } from '@/content/site';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { PRICE } from '@/content/site';
+import { type Locale, localePath } from '@/i18n/locale';
 
 export function pricingMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.pricing;
-  return {
+  return pageMetadata(locale, '/tarifs', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/tarifs'),
-  };
+  });
 }
 
 const LINK =
@@ -40,6 +43,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
 
   return (
     <>
+      <JsonLd nodes={[organizationNode(), softwareNode(locale)]} />
       <PageHeader title={t.title} lead={t.lead} />
 
       <Section>
@@ -84,8 +88,8 @@ export function PricingPage({ locale }: { locale: Locale }) {
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ActionLink href={DEMO_URL} variant="secondary" external>
-                {t.demo}
+              <ActionLink href={l('/fonctionnalites')} variant="secondary">
+                {t.seeFeatures}
               </ActionLink>
             </div>
           </Card>
@@ -117,6 +121,19 @@ export function PricingPage({ locale }: { locale: Locale }) {
           </Link>
           .
         </p>
+      </Section>
+
+      <Section divided>
+        <SectionHeading title={t.faqTitle} />
+        <div className="mt-10">
+          <Faq items={t.faq} />
+        </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ActionLink href={c.trialUrl}>{t.cta}</ActionLink>
+          <ActionLink href={l('/centre-aide/abonnement')} variant="secondary">
+            {t.helpLink}
+          </ActionLink>
+        </div>
       </Section>
     </>
   );

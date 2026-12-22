@@ -72,6 +72,7 @@ depart le jour ou la question se rouvre.
 | [ADR-061](ADR-061-payer-pendant-l-essai-ne-fait-rien-perdre.md) | Payer pendant l'essai ne fait rien perdre : l'abonnement commence à la fin de l'essai | accepte |
 | [ADR-062](ADR-062-l-onglet-argent-regroupe-l-argent.md) | L’onglet Argent regroupe ventes, dépenses, créances et marges | accepte |
 | [ADR-063](ADR-063-l-aliment-sans-prix-prend-le-prix-de-son-achat.md) | L’aliment sorti sans prix prend le prix de l’achat qui suit | accepte |
+| [ADR-066](ADR-066-le-site-repond-aux-recherches.md) | Le site répond aux recherches des éleveurs | propose |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

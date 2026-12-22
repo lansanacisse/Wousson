@@ -39,7 +39,12 @@
 # et PDF essayes sans violation, elle remplace la ligne
 # `Content-Security-Policy` (#68).
 
+# L APPLICATION NE S INDEXE PAS (ADR-066) : c est le site public qui se
+# trouve sur Google. Ne pas la bloquer aussi par robots.txt, l en-tete ne
+# serait alors jamais lu.
+
 /*
+  X-Robots-Tag: noindex
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY

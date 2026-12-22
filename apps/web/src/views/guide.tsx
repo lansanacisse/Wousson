@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { Breadcrumb } from '@/components/breadcrumb';
 import { IconMark, guideIcon } from '@/components/icon';
 import {
-  Breadcrumb,
   LinkCard,
   PageHeader,
   PagerNav,
@@ -11,6 +11,7 @@ import {
   SectionHeading,
   Screenshot,
 } from '@/components/ui';
+import { pageMetadata } from '@/components/metadata';
 import { content, findGuideJourney, findHelpCategory } from '@/content';
 import {
   GUIDE_RELATED,
@@ -18,7 +19,7 @@ import {
   type GuideJourney,
 } from '@/content/guide';
 import { guideScreen } from '@/content/screens';
-import { type Locale, alternates, localePath } from '@/i18n/locale';
+import { type Locale, localePath } from '@/i18n/locale';
 
 /** Le gestionnaire d’abord, puis le responsable : l’ordre des sections. */
 const AUDIENCE_ORDER: readonly GuideAudience[] = ['manager', 'lead'];
@@ -38,11 +39,10 @@ function readingNeighbours(
 
 export function guideMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.guide;
-  return {
+  return pageMetadata(locale, '/guide', {
     title: t.meta.title,
     description: t.meta.description,
-    alternates: alternates(locale, '/guide'),
-  };
+  });
 }
 
 export function GuidePage({ locale }: { locale: Locale }) {
@@ -101,11 +101,10 @@ export function guideJourneyMetadata(locale: Locale, slug: string): Metadata {
     return { title: c.pages.guide.notFound };
   }
 
-  return {
+  return pageMetadata(locale, `/guide/${journey.slug}`, {
     title: journey.title,
     description: journey.summary,
-    alternates: alternates(locale, `/guide/${journey.slug}`),
-  };
+  });
 }
 
 export function GuideJourneyPage({

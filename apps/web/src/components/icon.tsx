@@ -123,9 +123,14 @@ const GUIDE_ICONS: Readonly<Record<string, IconName>> = {
 
 /** L’icône de chaque article du blog : le sujet dont il parle. */
 const BLOG_ICONS: Readonly<Record<string, IconName>> = {
+  'calculer-le-taux-de-ponte': 'trendingUp',
+  'consommation-aliment-pondeuses': 'grain',
+  'suivre-la-mortalite-des-pondeuses': 'pets',
+  'indicateurs-ferme-pondeuses': 'visibility',
+  'passer-du-cahier-au-logiciel': 'touchApp',
   'tenir-la-collecte-au-quotidien': 'egg',
   'poussins-et-pondeuses': 'pets',
-  'ce-que-rapporte-une-alveole': 'trendingUp',
+  'ce-que-rapporte-une-alveole': 'payments',
 };
 
 function pick(

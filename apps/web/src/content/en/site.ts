@@ -13,7 +13,8 @@ import {
  * path of a French page is always its translation (ADR-022).
  */
 
-export const SITE_DESCRIPTION = 'Management software for laying hen farms.';
+export const SITE_DESCRIPTION =
+  'Layer farm management software for egg producers.';
 
 export const MAIN_NAV: readonly NavLink[] = [
   {
