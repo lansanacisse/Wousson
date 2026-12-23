@@ -3,7 +3,7 @@
  *
  * LES PAGES LISENT ICI, JAMAIS UN FICHIER DE LANGUE DIRECTEMENT. Le
  * français est le modèle ; l’anglais (`en/`) porte les mêmes types, et
- * `checkParity` fait échouer la construction si un domaine, un parcours,
+ * `checkParity` fait échouer la construction si un domaine,
  * une rubrique ou un document existe dans une langue et pas dans l’autre
  * (ADR-022). Une page anglaise manquante ne se remarquerait pas autrement :
  * le sélecteur de langue mènerait à une 404.
@@ -16,7 +16,6 @@ import * as frBlog from './blog';
 import * as enBlog from './en/blog';
 import * as enFeaturePages from './en/feature-pages';
 import * as enFeatures from './en/features';
-import * as enGuide from './en/guide';
 import * as enHelp from './en/help';
 import * as enLegal from './en/legal';
 import * as enPages from './en/pages';
@@ -25,8 +24,6 @@ import * as frFeaturePages from './feature-pages';
 import type { FeaturePage } from './feature-pages';
 import * as frFeatures from './features';
 import type { FeatureGroup } from './features';
-import * as frGuide from './guide';
-import type { GuideJourney } from './guide';
 import * as frHelp from './help';
 import type { HelpCategory } from './help';
 import * as frLegal from './legal';
@@ -44,7 +41,6 @@ export type SiteContent = {
   readonly whatsappUrl: string;
   readonly featureGroups: readonly FeatureGroup[];
   readonly featurePages: readonly FeaturePage[];
-  readonly guideJourneys: readonly GuideJourney[];
   readonly helpCategories: readonly HelpCategory[];
   readonly legalDocuments: readonly LegalDocument[];
   readonly blogArticles: readonly BlogArticle[];
@@ -60,7 +56,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     whatsappUrl: frSite.WHATSAPP_URL,
     featureGroups: frFeatures.FEATURE_GROUPS,
     featurePages: frFeaturePages.FEATURE_PAGES,
-    guideJourneys: frGuide.GUIDE_JOURNEYS,
     helpCategories: frHelp.HELP_CATEGORIES,
     legalDocuments: frLegal.LEGAL_DOCUMENTS,
     blogArticles: frBlog.BLOG_ARTICLES,
@@ -74,7 +69,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     whatsappUrl: enSite.WHATSAPP_URL,
     featureGroups: enFeatures.FEATURE_GROUPS,
     featurePages: enFeaturePages.FEATURE_PAGES,
-    guideJourneys: enGuide.GUIDE_JOURNEYS,
     helpCategories: enHelp.HELP_CATEGORIES,
     legalDocuments: enLegal.LEGAL_DOCUMENTS,
     blogArticles: enBlog.BLOG_ARTICLES,
@@ -107,10 +101,6 @@ export function featurePageOf(c: SiteContent, domain: string): FeaturePage {
     throw new Error(`Aucune page de fonctionnalité pour « ${domain} ».`);
   }
   return page;
-}
-
-export function findGuideJourney(c: SiteContent, slug: string) {
-  return c.guideJourneys.find((journey) => journey.slug === slug);
 }
 
 export function findHelpCategory(c: SiteContent, slug: string) {
@@ -159,19 +149,16 @@ function checkParity(): void {
     ),
   );
   same(
-    'parcours',
-    fr.guideJourneys.map((j) => `${j.slug}:${j.audience}`),
-    en.guideJourneys.map((j) => `${j.slug}:${j.audience}`),
-  );
-  same(
     'rubriques',
     fr.helpCategories.flatMap((c) => [
       c.slug,
       ...c.articles.map((a) => a.slug),
+      ...(c.howTo ?? []).map((h) => `${h.slug}:${h.steps.length}`),
     ]),
     en.helpCategories.flatMap((c) => [
       c.slug,
       ...c.articles.map((a) => a.slug),
+      ...(c.howTo ?? []).map((h) => `${h.slug}:${h.steps.length}`),
     ]),
   );
   same(
@@ -189,17 +176,6 @@ function checkParity(): void {
     en.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
   );
 
-  // Un lien du guide vers une rubrique ou un domaine renommé mènerait à
-  // une 404 sans que rien ne casse à la compilation.
-  for (const [slug, related] of Object.entries(frGuide.GUIDE_RELATED)) {
-    if (!findGuideJourney(fr, slug)) {
-      errors.push(`GUIDE_RELATED : parcours inconnu ${slug}`);
-    }
-    if (related.help && !findHelpCategory(fr, related.help)) {
-      errors.push(`GUIDE_RELATED : rubrique inconnue ${related.help}`);
-    }
-  }
-
   // Les prolongements d’une page de fonctionnalité, et la page de chaque
   // article : un slug renommé d’un seul côté s’arrête ici.
   for (const page of fr.featurePages) {
@@ -208,8 +184,8 @@ function checkParity(): void {
       errors.push(`FEATURE_PAGE_LINKS : rien pour ${page.slug}`);
       continue;
     }
-    for (const slug of links.guides) {
-      if (!findGuideJourney(fr, slug)) errors.push(`parcours inconnu ${slug}`);
+    for (const slug of links.help) {
+      if (!findHelpCategory(fr, slug)) errors.push(`rubrique inconnue ${slug}`);
     }
     for (const slug of links.articles) {
       if (!findBlogArticle(fr, slug)) errors.push(`article inconnu ${slug}`);

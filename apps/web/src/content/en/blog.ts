@@ -25,6 +25,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
     summary:
       'The daily formula, the monthly one, a worked example, and the mistakes that throw your laying rate off.',
     published: '2026-12-22',
+    updated: '2026-12-23',
     feature: 'suivi-production-oeufs',
     sections: [
       {
@@ -72,6 +73,29 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
             ['13 to 18 months', '75% or more'],
             ['18 to 24 months', '65% or more'],
             ['Older', '55% or more'],
+          ],
+        },
+      },
+      {
+        title: 'A record sheet to copy',
+        body: [
+          'A correct rate needs a well-kept record: one line per day, one page per month and per farm. Hens present is the column most often left out, and without it there is no rate.',
+        ],
+        table: {
+          head: [
+            'Date',
+            'Trays',
+            'Extra eggs',
+            'Total',
+            'Broken',
+            'Dead',
+            'Hens present',
+            'Note',
+          ],
+          rows: [
+            ['1', '27', '5', '815', '2', '0', '950', ''],
+            ['2', '27', '0', '810', '1', '2', '948', 'Very hot'],
+            ['3', '26', '20', '800', '4', '0', '948', 'New feed'],
           ],
         },
       },
@@ -169,6 +193,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
     summary:
       'How to work out the mortality rate, what level is normal, and what to write down for each loss.',
     published: '2026-12-22',
+    updated: '2026-12-23',
     feature: 'gestion-cheptel-avicole',
     sections: [
       {
@@ -198,10 +223,6 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         body: [
           'Chick losses are often concentrated in the first few days. Mixed with the layers, they hide a problem among the adults, or suggest one that is not there. Keep two counts.',
         ],
-        link: {
-          href: '/blog/poussins-et-pondeuses',
-          label: 'Why chicks and laying hens are counted apart',
-        },
       },
       {
         title: 'When to act',
@@ -218,256 +239,6 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
       },
     ],
     sources: [AVIFORUM],
-  },
-  {
-    slug: 'indicateurs-ferme-pondeuses',
-    title: 'The figures to watch on a layer farm',
-    metaTitle: '7 Layer Farm KPIs Worth Tracking',
-    summary:
-      'Seven figures are enough to run a layer farm: which to read each day, each week and each month.',
-    published: '2026-12-22',
-    feature: 'cout-production-rentabilite',
-    sections: [
-      {
-        body: [
-          'Too many figures put people off. A layer farm can be run on seven of them, as long as you read each at the right pace and know what to do when it moves.',
-        ],
-        table: {
-          head: ['Figure', 'How often', 'What it tells you'],
-          rows: [
-            ['Eggs collected', 'Every day', 'Is production coming in?'],
-            ['Laying rate', 'Every day', 'Are the hens laying well?'],
-            ['Broken eggs', 'Every week', 'Are eggs handled with care?'],
-            ['Mortality', 'Every week', 'Is the flock healthy?'],
-            ['Feed per hen', 'Every week', 'Is feed being wasted or lost?'],
-            ['Cost per tray', 'Every month', 'Above what price do I earn?'],
-            [
-              'Margin and debts',
-              'Every month',
-              'Did I make money, and was I paid?',
-            ],
-          ],
-        },
-      },
-      {
-        title: 'Every day: the eggs',
-        body: [
-          'Read the eggs collected and the laying rate together. If eggs fall but the rate holds, you have fewer hens. If the rate falls, the hens are laying less.',
-        ],
-        link: {
-          href: '/blog/calculer-le-taux-de-ponte',
-          label: 'Calculate hen-day production',
-        },
-      },
-      {
-        title: 'Every week: breakage, losses, feed',
-        body: [
-          'Compare broken eggs with the total collected: 24 broken out of 1,200 is 2%. A rise often comes from the nests, from transport, or from feed short of calcium.',
-          'Read feed per hen next to egg production. If feed use rises and eggs do not follow, look for waste, a loss in the store or a recording mistake.',
-        ],
-        link: {
-          href: '/blog/consommation-aliment-pondeuses',
-          label: 'Work out feed consumption',
-        },
-      },
-      {
-        title: 'Every month: the money',
-        body: [
-          'Cost per tray gives you your floor price. The margin tells you what the farm earned. Debts tell you whether that money came in: a good margin with many unpaid sales does not pay for the next load of feed.',
-        ],
-        link: {
-          href: '/blog/ce-que-rapporte-une-alveole',
-          label: 'Work out the cost of a tray',
-        },
-      },
-      {
-        title: 'Compare the farm with itself',
-        body: [
-          'Published references come from other climates, other strains and other houses. Compare your farm first with what it did last month. If you have several sites, compare them when the hens are the same age.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'passer-du-cahier-au-logiciel',
-    title: 'Moving from a farm record book to software',
-    metaTitle: 'From Poultry Record Book to Farm Software',
-    summary:
-      'When the notebook is no longer enough, how to choose a tool, and how to switch without losing your history.',
-    published: '2026-12-22',
-    feature: 'ventes-depenses-ferme-avicole',
-    sections: [
-      {
-        body: [
-          'A well-kept book beats badly filled software. With one house and one person, paper can do the job for a long time. The question comes up when several people write, or when a simple question can no longer be answered quickly.',
-        ],
-      },
-      {
-        title: 'Signs that the book is no longer enough',
-        body: [
-          'Two or three of these are reason enough to try something else.',
-        ],
-        list: [
-          'You phone the farm to learn how many eggs came in.',
-          'Nobody knows exactly how many hens are left.',
-          'You do not know what a tray costs you.',
-          'A customer disputes what they owe, and nothing settles it.',
-          'Monthly figures are worked out by hand, and change every time.',
-        ],
-      },
-      {
-        title: 'Questions to ask before you choose',
-        body: [
-          'Put them to every supplier, us included. A vague answer is an answer.',
-        ],
-        list: [
-          'Is it made for layers, with trays and laying rate?',
-          'Does it work without a network? Wousson, for one, needs a connection to save.',
-          'What does it cost with all your farms and your whole team?',
-          'Can you limit what each person sees, money above all?',
-          'Can you export your data, and still read it after you stop paying?',
-        ],
-      },
-      {
-        title: 'Switching in four steps',
-        body: [
-          'Start on the first of a month, so your first report is a full one.',
-        ],
-        list: [
-          'Really count the birds, layers and chicks apart, and weigh or count the feed in store.',
-          'Record that starting point, then the customers who owe you money.',
-          'Keep the book and the software side by side for two weeks, and compare every evening.',
-          'When both say the same thing, stop the book. Bring in past months only if you need them.',
-        ],
-      },
-      {
-        title: 'Why it fails',
-        body: [
-          'The tool is rarely to blame. The change fails when nobody is in charge of recording, when everything is tracked from day one, or when the owner never looks at the figures. Start with eggs, add feed the week after, then sales and expenses.',
-        ],
-        link: {
-          href: '/tarifs',
-          label: 'See the price and how the trial works',
-        },
-      },
-    ],
-  },
-  {
-    slug: 'tenir-la-collecte-au-quotidien',
-    title: 'How to keep a reliable egg production record',
-    metaTitle: 'Egg Production Record Sheet: Template and Method',
-    summary:
-      'The columns you need, a template to copy, and the habits that stop days from going missing.',
-    published: '2026-09-27',
-    updated: '2026-12-22',
-    feature: 'suivi-production-oeufs',
-    sections: [
-      {
-        body: [
-          'An egg record says each day what the hens produced and how many hens there were. Every other figure on the farm depends on it: a day forgotten or counted twice spoils the whole month.',
-        ],
-      },
-      {
-        title: 'A template to copy',
-        body: [
-          'One line per day, one page per month and per farm. These are the useful columns, with three days filled in as an example.',
-        ],
-        table: {
-          head: [
-            'Date',
-            'Trays',
-            'Extra eggs',
-            'Total',
-            'Broken',
-            'Dead',
-            'Hens present',
-            'Note',
-          ],
-          rows: [
-            ['1', '27', '5', '815', '2', '0', '950', ''],
-            ['2', '27', '0', '810', '1', '2', '948', 'Very hot'],
-            ['3', '26', '20', '800', '4', '0', '948', 'New feed'],
-          ],
-        },
-      },
-      {
-        title: 'Count trays, then single eggs',
-        body: [
-          'A tray, called a crate in some countries, holds 30 eggs. Count the full trays, then the eggs left over: 27 trays and 5 eggs make 27 × 30 + 5, or 815. Write both numbers and the total, so a mistake shows at once.',
-          'Count broken eggs separately, while collecting. By the next day nobody remembers.',
-        ],
-      },
-      {
-        title: 'Write how many hens are present',
-        body: [
-          'This is the column most often left out. Without it you cannot work out a correct laying rate. Start from the day before, take off deaths and culls, add arrivals.',
-        ],
-        link: {
-          href: '/blog/calculer-le-taux-de-ponte',
-          label: 'Calculate the laying rate from your record',
-        },
-      },
-      {
-        title: 'Four habits that make the difference',
-        body: ['They hold on paper as much as on a phone.'],
-        list: [
-          'One person in charge each day, with their name on the page.',
-          'Write on the spot, right after collecting, never from memory at night.',
-          'Write zero when there is nothing: an empty box does not say whether the work was done.',
-          'Note anything unusual: heat, water cut, change of feed, vaccination.',
-        ],
-      },
-      {
-        title: 'Recovering a missed day',
-        body: [
-          'Do not make up an average. Work back from sales and the trays left to find the production, and write that the line was rebuilt.',
-          'In Wousson, a past day can still be recorded while its month is open, and a second collection on the same day is refused. An old book can be brought in that way.',
-        ],
-      },
-    ],
-    sources: [GUIDE_PF],
-  },
-  {
-    slug: 'poussins-et-pondeuses',
-    title: 'Chicks and laying hens: two populations, one flock',
-    summary:
-      'Why Wousson counts chicks separately, and how a chick becomes a ' +
-      'laying hen.',
-    published: '2026-09-27',
-    feature: 'gestion-cheptel-avicole',
-    sections: [
-      {
-        body: [
-          'A laying hen farm often raises two populations at once: chicks ' +
-            'that are growing, and hens that are laying. Mixing them into ' +
-            'one figure blurs everything you want to read afterwards.',
-        ],
-      },
-      {
-        title: 'A category, not a new object',
-        body: [
-          'In Wousson, the category is carried by each movement: an ' +
-            'arrival, a death or a cull says whether it concerns chicks or ' +
-            'laying hens. There is nothing to create before you start.',
-        ],
-      },
-      {
-        title: 'Moving into lay is a decision',
-        body: [
-          'A chick does not become a laying hen with age: it becomes one ' +
-            'when you decide, by moving it into lay. The number of birds ' +
-            'does not change, only their category.',
-        ],
-      },
-      {
-        title: 'A headcount that keeps itself up to date',
-        body: [
-          'The headcount is never typed in. It is rebuilt from the recorded ' +
-            'movements, for each category, and each indicator looks at the ' +
-            'population it concerns.',
-        ],
-      },
-    ],
   },
   {
     slug: 'ce-que-rapporte-une-alveole',

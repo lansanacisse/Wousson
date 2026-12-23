@@ -8,7 +8,7 @@
  * UNE FORMULE DU MÉTIER SE PUBLIE, AVEC SA SOURCE ; la façon dont Wousson
  * calcule, non (ADR-066). Un exemple chiffré se dit exemple.
  *
- * Même architecture que le guide : des données typées, versionnées.
+ * Même architecture que le centre d’aide : des données typées, versionnées.
  * Publier un article, c’est ajouter un objet, dans les deux langues, avec
  * le même slug, et son icône.
  */
@@ -72,6 +72,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
     summary:
       'La formule du jour, celle du mois, un exemple chiffré et les erreurs qui faussent le résultat.',
     published: '2026-12-22',
+    updated: '2026-12-23',
     feature: 'suivi-production-oeufs',
     sections: [
       {
@@ -119,6 +120,29 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
             ['13 à 18 mois', '75 % ou plus'],
             ['18 à 24 mois', '65 % ou plus'],
             ['Au-delà', '55 % ou plus'],
+          ],
+        },
+      },
+      {
+        title: 'Un modèle de cahier de ponte',
+        body: [
+          'Un taux juste demande un cahier bien tenu : une ligne par jour, une page par mois et par ferme. Les poules présentes sont la colonne la plus oubliée, et sans elle il n’y a pas de taux.',
+        ],
+        table: {
+          head: [
+            'Date',
+            'Alvéoles',
+            'Œufs en plus',
+            'Total',
+            'Cassés',
+            'Mortes',
+            'Poules présentes',
+            'Remarque',
+          ],
+          rows: [
+            ['1er', '27', '5', '815', '2', '0', '950', ''],
+            ['2', '27', '0', '810', '1', '2', '948', 'Forte chaleur'],
+            ['3', '26', '20', '800', '4', '0', '948', 'Nouvel aliment'],
           ],
         },
       },
@@ -217,6 +241,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
     summary:
       'Comment calculer le taux de mortalité, quel niveau est normal, et ce qu’il faut noter à chaque perte.',
     published: '2026-12-22',
+    updated: '2026-12-23',
     feature: 'gestion-cheptel-avicole',
     sections: [
       {
@@ -246,10 +271,6 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         body: [
           'La mortalité des poussins se concentre souvent dans les premiers jours. Mélangée à celle des pondeuses, elle cache un problème chez les adultes, ou en fait croire un. Tenez deux comptes.',
         ],
-        link: {
-          href: '/blog/poussins-et-pondeuses',
-          label: 'Pourquoi compter poussins et pondeuses à part',
-        },
       },
       {
         title: 'Quand réagir',
@@ -266,270 +287,6 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
       },
     ],
     sources: [AVIFORUM],
-  },
-  {
-    slug: 'indicateurs-ferme-pondeuses',
-    title: 'Les indicateurs à suivre dans un élevage de poules pondeuses',
-    metaTitle: '7 indicateurs à suivre en élevage de pondeuses',
-    summary:
-      'Sept chiffres suffisent pour piloter une ferme : lesquels regarder chaque jour, chaque semaine et chaque mois.',
-    published: '2026-12-22',
-    feature: 'cout-production-rentabilite',
-    sections: [
-      {
-        body: [
-          'Trop de chiffres découragent. Une ferme de pondeuses se pilote avec sept indicateurs, à condition de les regarder au bon rythme et de savoir quoi faire quand l’un d’eux bouge.',
-        ],
-        table: {
-          head: ['Indicateur', 'Rythme', 'Ce qu’il vous dit'],
-          rows: [
-            ['Œufs ramassés', 'Chaque jour', 'La production arrive-t-elle ?'],
-            ['Taux de ponte', 'Chaque jour', 'Les poules pondent-elles bien ?'],
-            ['Œufs cassés', 'Chaque semaine', 'La récolte est-elle soignée ?'],
-            [
-              'Mortalité',
-              'Chaque semaine',
-              'Le cheptel est-il en bonne santé ?',
-            ],
-            [
-              'Aliment par poule',
-              'Chaque semaine',
-              'Y a-t-il du gaspillage ou des pertes ?',
-            ],
-            [
-              'Coût par alvéole',
-              'Chaque mois',
-              'À partir de quel prix je gagne ?',
-            ],
-            [
-              'Marge et créances',
-              'Chaque mois',
-              'Ai-je gagné de l’argent, et l’ai-je reçu ?',
-            ],
-          ],
-        },
-      },
-      {
-        title: 'Chaque jour : la ponte',
-        body: [
-          'Regardez les œufs ramassés et le taux de ponte ensemble. Si les œufs baissent mais que le taux tient, c’est l’effectif qui a diminué. Si le taux baisse, ce sont les poules qui pondent moins.',
-        ],
-        link: {
-          href: '/blog/calculer-le-taux-de-ponte',
-          label: 'Calculer le taux de ponte',
-        },
-      },
-      {
-        title: 'Chaque semaine : la casse, les pertes, l’aliment',
-        body: [
-          'Les œufs cassés se rapportent au total ramassé : 24 cassés sur 1 200 font 2 %. Une hausse vient souvent des nids, du transport ou d’un aliment pauvre en calcium.',
-          'L’aliment par poule se lit avec la ponte. Une consommation qui monte sans que la ponte suive signale du gaspillage, une perte au magasin ou une erreur de saisie.',
-        ],
-        link: {
-          href: '/blog/consommation-aliment-pondeuses',
-          label: 'Calculer la consommation d’aliment',
-        },
-      },
-      {
-        title: 'Chaque mois : l’argent',
-        body: [
-          'Le coût par alvéole vous donne votre prix plancher. La marge dit ce que la ferme a rapporté. Les créances disent si cet argent est rentré : une bonne marge avec beaucoup d’impayés ne paie pas le prochain camion d’aliment.',
-        ],
-        link: {
-          href: '/blog/ce-que-rapporte-une-alveole',
-          label: 'Calculer le coût d’une alvéole',
-        },
-      },
-      {
-        title: 'Comparer avec soi-même',
-        body: [
-          'Les références publiées viennent d’autres climats, d’autres souches et d’autres bâtiments. Comparez d’abord votre ferme à ce qu’elle faisait le mois précédent. Si vous avez plusieurs sites, comparez-les à âge égal des poules.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'passer-du-cahier-au-logiciel',
-    title: 'Remplacer le cahier de la ferme par un logiciel',
-    metaTitle: 'Passer du cahier à un logiciel de gestion avicole',
-    summary:
-      'Quand le cahier ne suffit plus, comment choisir un outil et comment changer sans perdre l’historique.',
-    published: '2026-12-22',
-    feature: 'ventes-depenses-ferme-avicole',
-    sections: [
-      {
-        body: [
-          'Un cahier bien tenu vaut mieux qu’un logiciel mal rempli. Avec un seul poulailler et une seule personne, le papier peut suffire longtemps. La question se pose quand plusieurs personnes écrivent, ou quand vous n’arrivez plus à répondre vite à une question simple.',
-        ],
-      },
-      {
-        title: 'Les signes que le cahier ne suffit plus',
-        body: [
-          'Deux ou trois de ces situations suffisent à justifier un essai.',
-        ],
-        list: [
-          'Vous appelez la ferme pour connaître la ponte du jour.',
-          'Personne ne sait exactement combien de poules il reste.',
-          'Vous ne connaissez pas le coût d’une alvéole.',
-          'Un client conteste ce qu’il doit, et rien ne permet de trancher.',
-          'Les chiffres du mois se refont à la main, et changent à chaque calcul.',
-        ],
-      },
-      {
-        title: 'Les questions à poser avant de choisir',
-        body: [
-          'Posez-les à tous les fournisseurs, nous compris. Une réponse vague est une réponse.',
-        ],
-        list: [
-          'L’outil est-il fait pour les pondeuses, avec les alvéoles et le taux de ponte ?',
-          'Fonctionne-t-il sans réseau ? Wousson, par exemple, a besoin d’une connexion pour enregistrer.',
-          'Combien coûte-t-il avec toutes vos fermes et toute votre équipe ?',
-          'Peut-on limiter ce que chaque personne voit, surtout l’argent ?',
-          'Peut-on exporter ses données et les relire après avoir arrêté ?',
-        ],
-      },
-      {
-        title: 'Changer en quatre étapes',
-        body: [
-          'Commencez un premier du mois : les chiffres seront complets dès le premier bilan.',
-        ],
-        list: [
-          'Comptez vraiment les bêtes, pondeuses et poussins séparés, et pesez ou comptez l’aliment en stock.',
-          'Enregistrez ce point de départ, puis les clients qui vous doivent de l’argent.',
-          'Tenez le cahier et le logiciel ensemble pendant deux semaines, et comparez chaque soir.',
-          'Quand les deux disent la même chose, arrêtez le cahier. Reprenez les anciens mois seulement si vous en avez besoin.',
-        ],
-      },
-      {
-        title: 'Ce qui fait échouer',
-        body: [
-          'L’outil est rarement en cause. Le changement échoue quand personne n’est chargé de la saisie, quand on veut tout suivre dès le premier jour, ou quand le propriétaire ne regarde jamais les chiffres. Commencez par la collecte, ajoutez l’aliment la semaine suivante, puis les ventes et les dépenses.',
-        ],
-        link: {
-          href: '/tarifs',
-          label: 'Voir le tarif et les conditions de l’essai',
-        },
-      },
-    ],
-  },
-  {
-    slug: 'tenir-la-collecte-au-quotidien',
-    title: 'Comment tenir un cahier de ponte fiable',
-    metaTitle: 'Cahier de ponte : modèle et méthode',
-    summary:
-      'Les colonnes à prévoir, un modèle à recopier, et les habitudes qui évitent les journées perdues.',
-    published: '2026-09-27',
-    updated: '2026-12-22',
-    feature: 'suivi-production-oeufs',
-    sections: [
-      {
-        body: [
-          'Le cahier de ponte note chaque jour ce que les poules ont produit et combien elles étaient. Tous les autres chiffres de la ferme en dépendent : une journée oubliée ou comptée deux fois fausse le mois entier.',
-        ],
-      },
-      {
-        title: 'Un modèle à recopier',
-        body: [
-          'Une ligne par jour, une page par mois et par ferme. Voici les colonnes utiles, avec trois jours remplis pour l’exemple.',
-        ],
-        table: {
-          head: [
-            'Date',
-            'Alvéoles',
-            'Œufs en plus',
-            'Total',
-            'Cassés',
-            'Mortes',
-            'Poules présentes',
-            'Remarque',
-          ],
-          rows: [
-            ['1er', '27', '5', '815', '2', '0', '950', ''],
-            ['2', '27', '0', '810', '1', '2', '948', 'Forte chaleur'],
-            ['3', '26', '20', '800', '4', '0', '948', 'Nouvel aliment'],
-          ],
-        },
-      },
-      {
-        title: 'Compter en alvéoles, puis à l’unité',
-        body: [
-          'Une alvéole contient 30 œufs. On compte les alvéoles pleines, puis les œufs restants : 27 alvéoles et 5 œufs font 27 × 30 + 5, soit 815. Notez les deux nombres et le total, une erreur se repère alors tout de suite.',
-          'Les œufs cassés se comptent à part, au moment du ramassage. Le lendemain, plus personne ne s’en souvient.',
-        ],
-      },
-      {
-        title: 'Écrire les poules présentes',
-        body: [
-          'C’est la colonne la plus oubliée. Sans elle, impossible de calculer un taux de ponte juste. Partez de la veille, retirez les mortes et les réformes, ajoutez les arrivées.',
-        ],
-        link: {
-          href: '/blog/calculer-le-taux-de-ponte',
-          label: 'Calculer le taux de ponte à partir du cahier',
-        },
-      },
-      {
-        title: 'Quatre habitudes qui changent tout',
-        body: ['Elles valent sur papier comme sur téléphone.'],
-        list: [
-          'Une seule personne responsable par jour, dont le nom figure sur la page.',
-          'Noter sur place, juste après le ramassage, jamais de mémoire le soir.',
-          'Écrire zéro quand il n’y a rien : une case vide ne dit pas si le travail a été fait.',
-          'Noter ce qui sort de l’ordinaire : chaleur, coupure d’eau, changement d’aliment, vaccination.',
-        ],
-      },
-      {
-        title: 'Rattraper un jour oublié',
-        body: [
-          'N’inventez pas un chiffre moyen. Partez des ventes et des alvéoles restantes pour retrouver la production, et écrivez que la ligne est reconstituée.',
-          'Dans Wousson, une journée passée reste enregistrable tant que son mois n’est pas clôturé, et une seconde collecte le même jour est refusée. Un ancien cahier peut ainsi être repris.',
-        ],
-      },
-    ],
-    sources: [GUIDE_PF],
-  },
-  {
-    slug: 'poussins-et-pondeuses',
-    title: 'Poussins et pondeuses : deux populations, un seul cheptel',
-    summary:
-      'Pourquoi Wousson compte les poussins à part, et comment un poussin ' +
-      'devient pondeuse.',
-    published: '2026-09-27',
-    feature: 'gestion-cheptel-avicole',
-    sections: [
-      {
-        body: [
-          'Une ferme de pondeuses élève souvent deux populations en même ' +
-            'temps : les poussins qui grandissent, et les pondeuses qui ' +
-            'produisent. Les mélanger dans un seul chiffre brouille tout ce ' +
-            'qu’on veut lire ensuite.',
-        ],
-      },
-      {
-        title: 'Une catégorie, pas un nouvel objet',
-        body: [
-          'Dans Wousson, la catégorie est portée par chaque mouvement : un ' +
-            'arrivage, une mortalité ou une réforme dit s’il concerne des ' +
-            'poussins ou des pondeuses. Il n’y a rien à créer avant de ' +
-            'commencer.',
-        ],
-      },
-      {
-        title: 'La mise en ponte, un geste',
-        body: [
-          'Un poussin ne devient pas pondeuse avec l’âge : il le devient ' +
-            'quand vous le décidez, par une mise en ponte. Le nombre de bêtes ' +
-            'ne change pas, seule leur catégorie change.',
-        ],
-      },
-      {
-        title: 'Un effectif qui se tient à jour',
-        body: [
-          'L’effectif ne se saisit jamais. Il se refait à partir des ' +
-            'mouvements enregistrés, pour chaque catégorie, et chaque ' +
-            'indicateur regarde la population qui le concerne.',
-        ],
-      },
-    ],
   },
   {
     slug: 'ce-que-rapporte-une-alveole',

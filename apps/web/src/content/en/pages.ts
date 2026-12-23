@@ -13,7 +13,7 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
-    inGuide: 'In the guide',
+    inHelp: 'In the help centre',
     pending: 'To be provided',
     languageName: 'English',
     languageSwitch: 'Language',
@@ -79,9 +79,7 @@ export const PAGES: PageTexts = {
       },
       {
         slug: 'aliment-stocks',
-        body:
-          'Every feed delivery and issue is recorded. The remaining stock is ' +
-          'shown before you enter it.',
+        body: 'Every feed delivery and issue is recorded. An alert warns you before you run out.',
       },
       {
         slug: 'depenses-ventes',
@@ -100,31 +98,6 @@ export const PAGES: PageTexts = {
         body:
           'The cost of a tray and the net margin, for the day, the month or ' +
           'the year, in less than three clicks.',
-      },
-    ],
-    resultsTitle: 'What you gain',
-    results: [
-      {
-        title: 'A reliable history',
-        body:
-          'Compare a day, a month or a year with the previous one, on ' +
-          'figures nobody copied by hand.',
-      },
-      {
-        title: 'Purchases planned ahead',
-        body:
-          'An alert warns you when a stock falls below its threshold: you ' +
-          'order before running out.',
-      },
-      {
-        title: 'Better-informed decisions',
-        body: 'Spot the months when the margin rises or falls, and what moved it.',
-      },
-      {
-        title: 'Several farms, without travelling',
-        body:
-          'Each team member records their own part. You follow all your ' +
-          'farms without calling them one by one.',
       },
     ],
     faqTitle: 'Before you start',
@@ -366,35 +339,6 @@ export const PAGES: PageTexts = {
     helpLink: 'All answers about the subscription',
   },
 
-  guide: {
-    meta: {
-      title: 'User guide',
-      description:
-        'Wousson walkthroughs, step by step: getting started, recording ' +
-        'the collection, tracking stock, reading the indicators.',
-    },
-    title: 'User guide',
-    lead:
-      'Ten walkthroughs, each taken from the first screen to the ' + 'result.',
-    audiences: {
-      manager: {
-        label: 'Farm manager',
-        intro: 'A farm’s day: collection, deaths, stock, sales and expenses.',
-      },
-      lead: {
-        label: 'Supervisor',
-        intro: 'Running the organisation and its farms.',
-      },
-    },
-    steps: (n) => `${n} steps`,
-    neighbours: 'Continue the walkthrough',
-    previous: 'Previous',
-    next: 'Next',
-    ifStuck: 'If you are stuck',
-    allJourneys: 'All walkthroughs',
-    notFound: 'Walkthrough not found',
-  },
-
   help: {
     meta: {
       title: 'Help centre',
@@ -403,12 +347,10 @@ export const PAGES: PageTexts = {
         'collection, stock, finances, users.',
     },
     title: 'Help centre',
-    lead: (n) => `${n} answers, sorted by situation.`,
+    lead: (n) => `${n} answers, and the everyday tasks step by step.`,
     answers: (n) => `${n} answer${n > 1 ? 's' : ''}`,
     notFoundTitle: 'Cannot find your answer?',
-    notFoundLead:
-      'The user guide describes the full walkthroughs, step by step. For ' +
-      'anything else, message us on WhatsApp.',
+    notFoundLead: 'Message us on WhatsApp.',
     allCategories: 'All topics',
     notFound: 'Topic not found',
   },

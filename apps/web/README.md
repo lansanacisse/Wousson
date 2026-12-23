@@ -8,15 +8,14 @@ vers l'application. Marketing et documentation ici, métier dans `apps/app`.
 
 | Chemin                             | Rôle                                                               |
 | ---------------------------------- | ------------------------------------------------------------------ |
-| `/`                                | Le titre et l'alvéole animée, le problème, six domaines, les gains |
+| `/`                                | Le titre et l'alvéole animée, le problème, six domaines, questions |
 | `/fonctionnalites`                 | Les six domaines, chacun avec le lien vers sa page                 |
 | `/fonctionnalites/[page]`          | Six pages, une par recherche d’éleveur (ADR-066)                   |
 | `/tarifs`                          | L'abonnement, l'essai, le règlement, les questions                 |
 | `/a-propos`                        | Qui fait Wousson, ses engagements                                  |
 | `/contact`                         | WhatsApp, courriel, centre d'aide                                  |
 | `/blog` (+ `[article]`)            | Articles pour les éleveurs                                         |
-| `/centre-aide` (+ `[categorie]`)   | « J'ai un problème » : dix rubriques, les réponses en accordéon    |
-| `/guide` (+ `[parcours]`)          | « Comment utiliser » : dix parcours, gestionnaire puis responsable |
+| `/centre-aide` (+ `[categorie]`)   | Dix rubriques : les réponses en accordéon, puis les gestes         |
 | `/informations-legales/[document]` | Mentions légales, confidentialité, CGU, cookies : un par page      |
 
 Le tout existe aussi sous `/en`, mêmes chemins (ADR-022). Plus `sitemap.xml`,
@@ -31,7 +30,7 @@ carte de partage). Les données structurées vivent dans
 `components/json-ld.tsx` et ne répètent que ce que la page affiche.
 
 Les pages retirées ou fusionnées (`/ressources`, les anciennes pages de
-domaine, les parcours et rubriques absorbés) sont redirigées par
+domaine, le guide, les articles retirés) sont redirigées par
 `public/_redirects`.
 
 ## Le contenu est une donnée
@@ -44,14 +43,13 @@ domaine, les parcours et rubriques absorbés) sont redirigées par
 | `pages.ts`         | Les textes des pages et de leur cadre                                       |
 | `features.ts`      | Les domaines, seulement ce qui est en service                               |
 | `feature-pages.ts` | Les pages de fonctionnalité et leurs prolongements                          |
-| `guide.ts`         | Parcours et étapes du guide                                                 |
-| `help.ts`          | Rubriques et articles du centre d'aide                                      |
+| `help.ts`          | Rubriques du centre d'aide : les réponses, puis les gestes pas à pas        |
 | `blog.ts`          | Les articles du blog                                                        |
 | `legal.ts`         | Documents légaux ; un fait non fourni vaut `null`                           |
 | `screens.ts`       | Les captures de l'application et la page qui montre chacune                 |
 
 `content/index.ts` refuse de construire le site si les deux langues divergent
-(domaines, parcours, rubriques, articles).
+(domaines, rubriques, gestes, articles).
 
 **Seul ce qui est en service figure sur le site.** **Aucune règle de calcul de
 Wousson n'y est publiée** : le site dit ce qu'il calcule, jamais comment. Un
@@ -78,7 +76,7 @@ secondaire est en `/80`, jamais plus pâle : en dessous, il passe sous 4,5:1.
 **Jamais un bloc seul sur la dernière ligne d'une grille** : on supprime ou on
 fusionne, on ne change pas le nombre de colonnes.
 
-Chaque rubrique, parcours et article a son icône (`components/icon.tsx`),
+Chaque rubrique et article a son icône (`components/icon.tsx`),
 celle de l'écran correspondant dans l'application. Un contenu ajouté sans
 icône arrête la construction.
 

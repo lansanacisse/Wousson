@@ -13,7 +13,7 @@ import { Icon, type IconName } from '@/components/icon';
  * Cinq formes, une par usage :
  * - `LinkCard` mène quelque part, et seule une carte se clique ;
  * - `IconList` aligne des points parallèles, une icône en tête de chacun ;
- * - les étapes numérotées suivent un ordre (guide) ;
+ * - les étapes numérotées suivent un ordre (centre d’aide) ;
  * - `Faq` range des questions et leurs réponses ;
  * - le texte courant porte la prose.
  *
@@ -359,7 +359,7 @@ export function Faq({
 }
 
 /**
- * La suite d’une lecture : parcours suivant, autres documents. Des liens, pas
+ * La suite d’une lecture : autres pages, autres documents. Des liens, pas
  * des boutons : un bouton se réserve à une action.
  */
 export function PagerNav({

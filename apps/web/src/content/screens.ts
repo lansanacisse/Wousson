@@ -53,12 +53,6 @@ const SCREENS = {
 
 export type ScreenKey = keyof typeof SCREENS;
 
-/** La capture de chaque parcours du guide qui en a une. */
-const GUIDE_SCREENS: Readonly<Record<string, ScreenKey>> = {
-  'enregistrer-les-collectes': 'collecte',
-  'gerer-le-cheptel': 'cheptel',
-};
-
 /** La capture de chaque rubrique du centre d’aide qui en a une. */
 const HELP_SCREENS: Readonly<Record<string, ScreenKey>> = {
   collecte: 'collecte',
@@ -87,7 +81,5 @@ export const screenOf = (key: ScreenKey, locale: Locale): Screenshot => ({
   alt: SCREENS[key].alt[locale],
 });
 
-export const guideScreen = (slug: string, locale: Locale) =>
-  screen(GUIDE_SCREENS, slug, locale);
 export const helpScreen = (slug: string, locale: Locale) =>
   screen(HELP_SCREENS, slug, locale);

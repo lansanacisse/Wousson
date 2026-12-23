@@ -37,7 +37,7 @@ export const APP_URL =
  *
  * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l’applique aux
  * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site ou une
- * donnée structurée annonce `/guide`, le serveur redirige, et le robot
+ * donnée structurée annonce `/tarifs`, le serveur redirige, et le robot
  * atterrit sur une adresse que le document ne nommait pas.
  */
 export function canonicalUrl(path: string): string {
@@ -58,8 +58,8 @@ export type NavLink = {
 /**
  * Navigation haute.
  *
- * TROIS ENTRÉES : découvrir le produit, ce qu’il coûte et qui le fait ;
- * apprendre à s’en servir ; lire le blog.
+ * DEUX ENTRÉES : découvrir le produit, ce qu’il coûte et qui le fait ;
+ * trouver de l’aide ou un article.
  * L’accueil est atteint par le nom de la marque, comme partout ailleurs.
  *
  * « Découvrir Wousson » et « Ressources » ouvrent chacune une liste : le
@@ -93,16 +93,12 @@ export const MAIN_NAV: readonly NavLink[] = [
     label: 'Ressources',
     children: [
       {
-        href: '/guide',
-        label: 'Guide d’utilisation',
-      },
-      {
         href: '/centre-aide',
         label: 'Centre d’aide',
       },
+      { href: '/blog', label: 'Blog' },
     ],
   },
-  { href: '/blog', label: 'Blog' },
 ];
 
 /**
@@ -145,8 +141,8 @@ export const PRICE = {
 /**
  * Pied de page : le menu du haut à plat, puis le légal.
  *
- * Chaque menu déroulant devient une colonne ; une entrée simple, comme le
- * blog, rejoint la colonne qui la précède. Le menu reste la seule source.
+ * Chaque menu déroulant devient une colonne ; une entrée simple rejoint la
+ * colonne qui la précède. Le menu reste la seule source.
  */
 export type FooterColumn = {
   readonly title: string;
@@ -205,6 +201,9 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
  * `apps/app/lib/core/links/public_site.dart` déclare les mêmes clés et les
  * mêmes chemins, et `public_site_parity_test.dart` échoue si les deux
  * divergent.
+ *
+ * `/guide` n’est plus une page : les applications installées l’ouvrent
+ * encore, et `public/_redirects` les mène au centre d’aide.
  */
 export const APP_DOC_LINKS = {
   guide: '/guide',

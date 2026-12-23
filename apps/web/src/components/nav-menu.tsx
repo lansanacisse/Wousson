@@ -8,7 +8,7 @@ import type { NavLink } from '@/content/site';
 
 /**
  * Une entrée de la barre qui ouvre une liste au lieu d’une page :
- * « Ressources » mène directement au guide ou au centre d’aide.
+ * « Ressources » mène directement au centre d’aide ou au blog.
  *
  * Un `<details>`, comme le menu mobile : il s’ouvre sans script. Le script
  * le referme après une navigation, sur un clic ailleurs et sur Échap.

@@ -39,6 +39,21 @@ sites officiels de santé et d’administration.
 app.wousson.com. Ne pas la bloquer par `robots.txt`, sinon l’en-tête ne
 serait jamais lu.
 
+## Révision du 23 décembre 2026 : moins de pages, plus courtes
+
+Le site comptait 48 pages par langue, dont 22 pour le guide et le centre
+d’aide, qui se répétaient.
+
+* **Une seule aide.** Les gestes du guide rejoignent la rubrique du centre
+  d’aide qui en traite les blocages. `/guide` et ses parcours redirigent.
+* **Quatre articles**, chacun une question et son calcul : taux de ponte,
+  aliment, mortalité, coût d’une alvéole. Un article qui résume les autres ou
+  qui présente le produit n’a pas sa place au blog.
+* **Une page de fonctionnalité ne décrit pas le problème de l’éleveur** : il
+  le connaît. Elle dit ce que fait l’outil, avec un exemple.
+* **Pas de rythme de publication.** Une page s’ajoute quand une question
+  réelle n’a pas de réponse.
+
 ## Conséquences
 
 * Chaque page existe dans les deux langues ; `content/index.ts` refuse une

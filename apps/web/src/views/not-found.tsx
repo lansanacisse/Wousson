@@ -6,7 +6,7 @@ import { LOCALES, localePath } from '@/i18n/locale';
  * Page introuvable.
  *
  * ELLE PROPOSE UNE SUITE. Une adresse fausse vient presque toujours d’un
- * lien ancien ou d’une faute de frappe : les trois portes d’entrée du site
+ * lien ancien ou d’une faute de frappe : les portes d’entrée du site
  * valent mieux qu’un message d’erreur seul.
  *
  * DANS LES DEUX LANGUES. Un site statique n’a qu’une page 404, servie pour
@@ -33,9 +33,6 @@ export function NotFoundContent() {
                 <ActionLink href={l('/')}>{t.home}</ActionLink>
                 <ActionLink href={l('/centre-aide')} variant="secondary">
                   {c.pages.help.title}
-                </ActionLink>
-                <ActionLink href={l('/guide')} variant="secondary">
-                  {c.pages.guide.title}
                 </ActionLink>
               </div>
             </div>

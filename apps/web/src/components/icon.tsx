@@ -107,29 +107,11 @@ const HELP_ICONS: Readonly<Record<string, IconName>> = {
   technique: 'helpOutline',
 };
 
-/** L’icône de chaque parcours du guide. */
-const GUIDE_ICONS: Readonly<Record<string, IconName>> = {
-  'enregistrer-les-collectes': 'egg',
-  'enregistrer-les-mortalites': 'pets',
-  'gerer-l-aliment': 'grain',
-  'gerer-les-ventes': 'payments',
-  'gerer-les-depenses': 'requestQuote',
-  'emettre-une-piece': 'receiptLong',
-  'gerer-le-cheptel': 'pets',
-  'suivre-la-production': 'egg',
-  'comprendre-les-finances': 'trendingUp',
-  'gerer-les-utilisateurs': 'group',
-};
-
 /** L’icône de chaque article du blog : le sujet dont il parle. */
 const BLOG_ICONS: Readonly<Record<string, IconName>> = {
   'calculer-le-taux-de-ponte': 'trendingUp',
   'consommation-aliment-pondeuses': 'grain',
   'suivre-la-mortalite-des-pondeuses': 'pets',
-  'indicateurs-ferme-pondeuses': 'visibility',
-  'passer-du-cahier-au-logiciel': 'touchApp',
-  'tenir-la-collecte-au-quotidien': 'egg',
-  'poussins-et-pondeuses': 'pets',
   'ce-que-rapporte-une-alveole': 'payments',
 };
 
@@ -144,7 +126,6 @@ function pick(
   return icon;
 }
 
-/** Une rubrique, un parcours ou un article ajouté sans icône arrête la construction. */
+/** Une rubrique ou un article ajouté sans icône arrête la construction. */
 export const helpIcon = (slug: string) => pick(HELP_ICONS, slug);
-export const guideIcon = (slug: string) => pick(GUIDE_ICONS, slug);
 export const blogIcon = (slug: string) => pick(BLOG_ICONS, slug);
