@@ -10,11 +10,6 @@ const AVIFORUM = {
     'Planning and assessing production, poultry training manual on the Aviforum website, Switzerland (in French)',
   href: 'https://www.aviforum.ch/fr/Portaldata/1/Resources/wissen/lehrmittel/6_Planen_f_low.pdf',
 } as const;
-const FELLAH = {
-  label:
-    'Management techniques for table-egg layer farms, Fellah Trade, Morocco (in French)',
-  href: 'https://www.fellah-trade.com/ressources/pdf/Elevage_poules_pondeuses.pdf',
-} as const;
 const SAPA = {
   label:
     'Commercial Layers, training module of the South African Poultry Association, 2013',
@@ -101,7 +96,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         },
       },
     ],
-    sources: [SAPA, GUIDE_PF, FELLAH, AVIFORUM],
+    sources: [SAPA, GUIDE_PF, AVIFORUM],
   },
   {
     slug: 'consommation-aliment-pondeuses',
@@ -184,7 +179,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
       {
         title: 'What level is normal?',
         body: [
-          'A Swiss training manual treats losses of 0.4 to 0.6% per 28-day period as normal during lay. A Moroccan technical paper gives 8 to 10% over the whole laying period, and 5 to 10% while pullets are reared.',
+          'A Swiss training manual treats losses of 0.4 to 0.6% per 28-day period as normal during lay.',
           'Those farms are not yours. Your own curve is more useful: two dead hens a week is routine on one farm and a warning on another.',
         ],
       },
@@ -222,7 +217,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         ],
       },
     ],
-    sources: [AVIFORUM, FELLAH],
+    sources: [AVIFORUM],
   },
   {
     slug: 'indicateurs-ferme-pondeuses',

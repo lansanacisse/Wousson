@@ -57,11 +57,6 @@ const AVIFORUM = {
     'Planifier et évaluer la production, manuel de formation avicole publié sur le site d’Aviforum (Suisse)',
   href: 'https://www.aviforum.ch/fr/Portaldata/1/Resources/wissen/lehrmittel/6_Planen_f_low.pdf',
 } as const;
-const FELLAH = {
-  label:
-    'Techniques de conduite des élevages de poules pondeuses d’œufs de consommation, Fellah Trade (Maroc)',
-  href: 'https://www.fellah-trade.com/ressources/pdf/Elevage_poules_pondeuses.pdf',
-} as const;
 const SAPA = {
   label:
     'Commercial Layers, module de formation de la South African Poultry Association, 2013 (en anglais)',
@@ -148,7 +143,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         },
       },
     ],
-    sources: [GUIDE_PF, FELLAH, AVIFORUM],
+    sources: [GUIDE_PF, AVIFORUM],
   },
   {
     slug: 'consommation-aliment-pondeuses',
@@ -232,8 +227,8 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
       {
         title: 'Quel niveau est normal ?',
         body: [
-          'Un manuel de formation suisse considère comme normales des pertes de 0,4 à 0,6 % par période de 28 jours pendant la ponte. Un document technique marocain parle de 8 à 10 % sur toute la ponte, et de 5 à 10 % pendant l’élevage des poulettes.',
-          'Ces repères viennent d’élevages différents du vôtre. Le plus utile est votre propre courbe : une perte de deux poules par semaine est habituelle dans telle ferme, et un signal dans telle autre.',
+          'Un manuel de formation suisse considère comme normales des pertes de 0,4 à 0,6 % par période de 28 jours pendant la ponte.',
+          'Ce repère vient d’élevages différents du vôtre. Le plus utile est votre propre courbe : une perte de deux poules par semaine est habituelle dans telle ferme, et un signal dans telle autre.',
         ],
       },
       {
@@ -270,7 +265,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         ],
       },
     ],
-    sources: [AVIFORUM, FELLAH],
+    sources: [AVIFORUM],
   },
   {
     slug: 'indicateurs-ferme-pondeuses',
