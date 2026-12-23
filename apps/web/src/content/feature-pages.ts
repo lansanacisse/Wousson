@@ -21,8 +21,6 @@ export type FeaturePage = {
   readonly meta: { readonly title: string; readonly description: string };
   readonly title: string;
   readonly lead: string;
-  readonly problemTitle: string;
-  readonly problem: readonly string[];
   readonly solutionTitle: string;
   readonly solution: readonly Titled[];
   readonly exampleTitle: string;
@@ -44,7 +42,8 @@ export const FEATURE_PAGE_LINKS: Readonly<
     {
       readonly domains: readonly string[];
       readonly screen?: ScreenKey;
-      readonly guides: readonly string[];
+      /** Les rubriques du centre d’aide. */
+      readonly help: readonly string[];
       readonly articles: readonly string[];
       readonly pages: readonly string[];
     }
@@ -53,39 +52,39 @@ export const FEATURE_PAGE_LINKS: Readonly<
   'suivi-production-oeufs': {
     domains: ['production'],
     screen: 'saisie',
-    guides: ['enregistrer-les-collectes', 'suivre-la-production'],
-    articles: ['calculer-le-taux-de-ponte', 'tenir-la-collecte-au-quotidien'],
+    help: ['collecte'],
+    articles: ['calculer-le-taux-de-ponte'],
     pages: ['gestion-cheptel-avicole', 'cout-production-rentabilite'],
   },
   'gestion-cheptel-avicole': {
     domains: ['cheptel'],
     screen: 'cheptel',
-    guides: ['gerer-le-cheptel', 'enregistrer-les-mortalites'],
-    articles: ['suivre-la-mortalite-des-pondeuses', 'poussins-et-pondeuses'],
+    help: ['cheptel'],
+    articles: ['suivre-la-mortalite-des-pondeuses'],
     pages: ['suivi-production-oeufs', 'plusieurs-fermes-avicoles'],
   },
   'stock-aliment-volaille': {
     domains: ['aliment-stocks'],
-    guides: ['gerer-l-aliment'],
-    articles: ['consommation-aliment-pondeuses', 'indicateurs-ferme-pondeuses'],
+    help: ['stocks'],
+    articles: ['consommation-aliment-pondeuses'],
     pages: ['cout-production-rentabilite', 'ventes-depenses-ferme-avicole'],
   },
   'ventes-depenses-ferme-avicole': {
     domains: ['depenses-ventes', 'pieces'],
-    guides: ['gerer-les-ventes', 'gerer-les-depenses', 'emettre-une-piece'],
-    articles: ['passer-du-cahier-au-logiciel'],
+    help: ['finances', 'pieces'],
+    articles: [],
     pages: ['cout-production-rentabilite', 'plusieurs-fermes-avicoles'],
   },
   'cout-production-rentabilite': {
     domains: ['indicateurs'],
-    guides: ['comprendre-les-finances'],
-    articles: ['ce-que-rapporte-une-alveole', 'indicateurs-ferme-pondeuses'],
+    help: ['finances'],
+    articles: ['ce-que-rapporte-une-alveole'],
     pages: ['ventes-depenses-ferme-avicole', 'stock-aliment-volaille'],
   },
   'plusieurs-fermes-avicoles': {
     domains: [],
-    guides: ['gerer-les-utilisateurs'],
-    articles: ['indicateurs-ferme-pondeuses', 'passer-du-cahier-au-logiciel'],
+    help: ['utilisateurs'],
+    articles: [],
     pages: ['gestion-cheptel-avicole', 'ventes-depenses-ferme-avicole'],
   },
 };
@@ -101,11 +100,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Suivre la production d’œufs, jour après jour',
     lead: 'La collecte se saisit en alvéoles depuis le poulailler, et le taux de ponte s’affiche pendant la saisie. Vous voyez une baisse le jour où elle commence.',
-    problemTitle: 'Une baisse de ponte se voit souvent trop tard',
-    problem: [
-      'Sur un cahier, chaque ligne semble normale. C’est en additionnant le mois qu’on découvre qu’il manque des alvéoles, sans savoir quel jour la ponte a commencé à baisser.',
-      'Il y a aussi les journées oubliées, celles notées deux fois, et les œufs cassés comptés un jour sur deux. Le total du mois ne correspond plus à ce qui a été vendu.',
-    ],
     solutionTitle: 'Ce que Wousson enregistre et affiche',
     solution: [
       {
@@ -140,21 +134,9 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     ],
     faq: [
       {
-        question: 'Peut-on enregistrer deux ramassages dans la journée ?',
-        answer: [
-          'Wousson garde une seule collecte par ferme et par jour. Si vous ramassez matin et soir, corrigez la collecte du jour avec le nouveau total.',
-        ],
-      },
-      {
         question: 'Faut-il un ordinateur à la ferme ?',
         answer: [
           'Non. Un téléphone suffit, avec le navigateur ou WhatsApp. Il faut une connexion au moment d’enregistrer.',
-        ],
-      },
-      {
-        question: 'Les œufs cassés entrent-ils dans la production ?',
-        answer: [
-          'Ils se notent à part, au moment de la collecte, et se lisent séparément des œufs à vendre.',
         ],
       },
     ],
@@ -170,11 +152,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Gérer le cheptel et suivre les mortalités',
     lead: 'Vous notez ce qui entre et ce qui sort. Wousson tient l’effectif des poussins et des pondeuses, et le taux de mortalité de chaque catégorie.',
-    problemTitle: 'Combien de pondeuses avez-vous, aujourd’hui ?',
-    problem: [
-      'Beaucoup de fermes connaissent l’effectif du jour de l’arrivage, puis l’estiment. Quelques mortes par semaine, une vente de réforme, un transfert vers un autre site, et le chiffre du cahier n’est plus celui du poulailler.',
-      'Un effectif faux fausse tout ce qui en dépend : le taux de ponte, la ration à distribuer et le nombre de poules qu’il reste à vendre en fin de ponte.',
-    ],
     solutionTitle: 'Ce que Wousson enregistre et affiche',
     solution: [
       {
@@ -205,7 +182,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     exampleTitle: 'Exemple : un mois de mouvements',
     example: [
       'Une ferme commence le mois avec 1 000 pondeuses. Elle enregistre 6 mortes, vend 40 poules de réforme et reçoit 200 pondeuses d’un autre site. L’effectif de fin de mois est de 1 154.',
-      'Si le comptage au poulailler donne 1 150, l’écart de 4 bêtes se cherche dans la liste des mouvements, pas dans la mémoire de l’équipe.',
     ],
     faq: [
       {
@@ -218,12 +194,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         question: 'Faut-il créer des lots ou des bâtiments ?',
         answer: [
           'Non. L’effectif est tenu par ferme et par catégorie. Vous enregistrez un premier arrivage et vous pouvez commencer.',
-        ],
-      },
-      {
-        question: 'Peut-on corriger une mortalité déclarée par erreur ?',
-        answer: [
-          'Oui, tant que le mois est ouvert. La déclaration s’efface, l’effectif se corrige, et l’effacement reste tracé.',
         ],
       },
     ],
@@ -239,11 +209,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Gérer le stock d’aliment de vos pondeuses',
     lead: 'Chaque livraison entre, chaque distribution sort. Vous savez ce qu’il reste sans aller compter les sacs, et une alerte prévient avant la rupture.',
-    problemTitle: 'L’aliment est la première dépense, et la moins suivie',
-    problem: [
-      'On découvre que l’aliment manque le jour où le dernier sac est ouvert. Il faut alors acheter en urgence, au prix du moment, ou réduire la ration. La ponte en souffre dans les deux cas.',
-      'Sans trace des sorties, un sac perdu, abîmé par l’humidité ou détourné ne se remarque pas. Il passe pour de la consommation.',
-    ],
     solutionTitle: 'Ce que Wousson enregistre et affiche',
     solution: [
       {
@@ -284,12 +249,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         ],
       },
       {
-        question: 'Comment corriger une erreur de stock ?',
-        answer: [
-          'Le mouvement d’origine ne disparaît pas : vous enregistrez une correction, en hausse ou en baisse, et les deux traces restent.',
-        ],
-      },
-      {
         question: 'Wousson formule-t-il les rations ?',
         answer: [
           'Non. Wousson suit l’aliment que vous achetez et distribuez. La composition de la ration reste l’affaire de votre fournisseur ou de votre technicien.',
@@ -308,11 +267,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Tenir les ventes, les dépenses et les factures de la ferme',
     lead: 'Ce qui est vendu, ce qui est payé, ce que chaque client doit encore. Les factures et les reçus sortent de la même saisie.',
-    problemTitle: 'L’argent circule, les traces se perdent',
-    problem: [
-      'Des reçus dans une poche, une vente à crédit notée au dos du cahier, un acompte dont on ne sait plus s’il a été déduit. À la fin du mois, on connaît l’argent en caisse, pas celui qui reste à encaisser.',
-      'Le jour où un comptable, un associé ou une banque demande des chiffres, il faut tout reconstituer.',
-    ],
     solutionTitle: 'Ce que Wousson enregistre et affiche',
     solution: [
       {
@@ -343,7 +297,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     exampleTitle: 'Exemple : une vente à moitié payée',
     example: [
       'Un client prend 50 alvéoles et règle la moitié. Le gestionnaire enregistre la vente, puis l’encaissement. La facture sort en PDF, le reçu aussi, et la moitié restante devient une créance au nom du client.',
-      'Deux semaines plus tard, le responsable ouvre la fiche, touche « Relancer », et le message part avec la date, le montant et le total dû.',
     ],
     faq: [
       {
@@ -356,12 +309,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
         question: 'Dans quelle devise peut-on tenir ses comptes ?',
         answer: [
           'Franc guinéen (GNF), franc CFA (XOF ou XAF), euro ou dollar. La devise se choisit au départ, avant le premier montant.',
-        ],
-      },
-      {
-        question: 'Qui peut voir l’argent de la ferme ?',
-        answer: [
-          'Le responsable voit tout. Un gestionnaire voit les ventes ou les dépenses seulement si le responsable lui a attribué ce travail.',
         ],
       },
     ],
@@ -377,11 +324,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Connaître le coût d’une alvéole et la rentabilité de la ferme',
     lead: 'Le coût de production par alvéole et la marge nette se lisent en moins de trois clics, à partir de ce que l’équipe enregistre chaque jour.',
-    problemTitle: 'Vendre beaucoup ne veut pas dire gagner de l’argent',
-    problem: [
-      'Le prix de vente d’une alvéole est connu de tous. Son coût, presque jamais. Tant qu’il reste une impression, il est impossible de dire si une remise accordée à un gros client laisse encore un bénéfice.',
-      'Le calcul à la main demande de réunir l’aliment, les salaires, l’énergie, les soins et la production du même mois. Il se fait une fois, puis on l’abandonne.',
-    ],
     solutionTitle: 'Ce que Wousson affiche',
     solution: [
       {
@@ -421,18 +363,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
           'Les collectes, les sorties d’aliment avec leur prix d’achat, et les autres dépenses de la ferme. S’il manque une information, Wousson l’indique au lieu d’afficher un chiffre faux.',
         ],
       },
-      {
-        question: 'Peut-on comparer plusieurs mois ?',
-        answer: [
-          'Oui. Les périodes se suivent à l’écran, et un mois sans saisie reste visible au lieu de disparaître.',
-        ],
-      },
-      {
-        question: 'Wousson garantit-il une meilleure rentabilité ?',
-        answer: [
-          'Non, aucun logiciel ne le peut. Il montre ce que coûte et ce que rapporte la ferme ; les décisions restent les vôtres.',
-        ],
-      },
     ],
   },
 
@@ -446,11 +376,6 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     },
     title: 'Gérer plusieurs fermes avicoles depuis un seul compte',
     lead: 'Chaque site garde son cheptel, sa ponte, ses stocks et ses comptes. Vous passez de l’un à l’autre sans vous déplacer, au même prix quel que soit leur nombre.',
-    problemTitle: 'Une ferme de plus, des appels de plus',
-    problem: [
-      'Avec deux ou trois sites, le propriétaire passe sa soirée au téléphone à demander les chiffres du jour. Chacun les donne à sa façon, et il les recopie.',
-      'Le jour où un gestionnaire s’en va, son cahier part parfois avec lui.',
-    ],
     solutionTitle: 'Ce que Wousson permet',
     solution: [
       {
@@ -481,21 +406,8 @@ export const FEATURE_PAGES: readonly FeaturePage[] = [
     exampleTitle: 'Exemple : deux sites, trois personnes',
     example: [
       'Un propriétaire a deux fermes, un gestionnaire sur chacune et une personne qui s’occupe des ventes. Les gestionnaires reçoivent la collecte, le cheptel et les stocks de leur site. La troisième personne reçoit les ventes.',
-      'Le propriétaire ouvre la première ferme, lit la ponte et la marge du mois, puis passe à la seconde. Il n’a appelé personne.',
     ],
     faq: [
-      {
-        question: 'Le prix augmente-t-il avec le nombre de fermes ?',
-        answer: [
-          'Non. L’abonnement mensuel couvre autant de fermes et de membres que nécessaire.',
-        ],
-      },
-      {
-        question: 'Que devient une ferme qui s’arrête ?',
-        answer: [
-          'Elle se ferme sans se supprimer : elle quitte le travail quotidien, garde son historique lisible, et peut être rouverte.',
-        ],
-      },
       {
         question: 'Une autre entreprise peut-elle voir mes chiffres ?',
         answer: [

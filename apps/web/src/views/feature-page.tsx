@@ -17,7 +17,7 @@ import {
   content,
   findBlogArticle,
   findFeaturePage,
-  findGuideJourney,
+  findHelpCategory,
 } from '@/content';
 import { FEATURE_PAGE_LINKS } from '@/content/feature-pages';
 import { screenOf } from '@/content/screens';
@@ -42,8 +42,8 @@ export function featurePageMetadata(locale: Locale, slug: string): Metadata {
 const PROSE = 'mt-4 text-lg leading-relaxed text-pretty text-blue-primary/80';
 
 /**
- * Une page de fonctionnalité (ADR-066) : le problème de l’éleveur, ce que
- * Wousson y répond, un exemple, les questions, puis où continuer.
+ * Une page de fonctionnalité (ADR-066) : ce que Wousson fait, un
+ * exemple, les questions, puis où continuer.
  */
 export function FeatureDetailPage({
   locale,
@@ -64,14 +64,14 @@ export function FeatureDetailPage({
 
   const screen = links.screen ? screenOf(links.screen, locale) : undefined;
   const related = [
-    ...links.guides.flatMap((item) => {
-      const journey = findGuideJourney(c, item);
-      return journey
+    ...links.help.flatMap((item) => {
+      const category = findHelpCategory(c, item);
+      return category
         ? [
             {
-              href: l(`/guide/${journey.slug}`),
-              hint: c.pages.chrome.inGuide,
-              title: journey.title,
+              href: l(`/centre-aide/${category.slug}`),
+              hint: c.pages.chrome.inHelp,
+              title: category.title,
             },
           ]
         : [];
@@ -128,17 +128,6 @@ export function FeatureDetailPage({
       </PageHeader>
 
       <Section>
-        <div className="max-w-3xl">
-          <SectionHeading title={page.problemTitle} />
-          {page.problem.map((paragraph) => (
-            <p key={paragraph} className={PROSE}>
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      </Section>
-
-      <Section divided>
         <SectionHeading title={page.solutionTitle} />
         <div className="mt-12">
           {screen ? <Screenshot src={screen.src} alt={screen.alt} /> : null}

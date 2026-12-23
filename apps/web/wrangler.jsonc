@@ -15,8 +15,8 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
-    // `trailingSlash: true` dans next.config.ts : `/guide/` sert
-    // `guide/index.html`, et `/guide` y redirige. C'est le comportement
+    // `trailingSlash: true` dans next.config.ts : `/tarifs/` sert
+    // `tarifs/index.html`, et `/tarifs` y redirige. C'est le comportement
     // par defaut, ecrit ici pour qu'il ne change pas en silence.
     "html_handling": "auto-trailing-slash",
     // Pages trouvait seul `404.html`. Workers ne devine rien : sans cette

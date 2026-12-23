@@ -1,7 +1,7 @@
 /**
  * Les textes des pages et de leur cadre : en-tête, pied de page, 404.
  *
- * Le contenu métier (fonctionnalités, guide, aide, légal) a ses propres
+ * Le contenu métier (fonctionnalités, aide, légal) a ses propres
  * fichiers ; ceux-ci portent ce que les pages disaient en dur. Le français
  * est le modèle, `en/pages.ts` le suit clé pour clé (ADR-022).
  */
@@ -25,8 +25,8 @@ export type PageTexts = {
     readonly footerWhatsapp: string;
     readonly publishedBy: string;
     readonly breadcrumb: string;
-    /** Devant le parcours du guide qui apprend le geste. */
-    readonly inGuide: string;
+    /** Devant la rubrique du centre d’aide liée à la page. */
+    readonly inHelp: string;
     readonly pending: string;
     /** Le nom de la langue, écrit dans cette langue. */
     readonly languageName: string;
@@ -51,8 +51,6 @@ export type PageTexts = {
      * nom : un domaine inconnu arrête la construction.
      */
     readonly domains: readonly { slug: string; body: string }[];
-    readonly resultsTitle: string;
-    readonly results: readonly Titled[];
     readonly faqTitle: string;
     /** `price` est déjà écrit dans la langue : « 22 € », « €22 ». */
     readonly faq: (price: string, trialDays: number) => readonly Question[];
@@ -140,22 +138,6 @@ export type PageTexts = {
     readonly faq: readonly Question[];
     readonly helpLink: string;
   };
-  readonly guide: {
-    readonly meta: Meta;
-    readonly title: string;
-    readonly lead: string;
-    readonly audiences: Readonly<
-      Record<'manager' | 'lead', { label: string; intro: string }>
-    >;
-    readonly steps: (n: number) => string;
-    readonly neighbours: string;
-    readonly previous: string;
-    readonly next: string;
-    /** Devant la rubrique du centre d’aide liée au parcours. */
-    readonly ifStuck: string;
-    readonly allJourneys: string;
-    readonly notFound: string;
-  };
   readonly help: {
     readonly meta: Meta;
     readonly title: string;
@@ -205,7 +187,7 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Nous écrire sur WhatsApp',
     publishedBy: 'édité par',
     breadcrumb: 'Fil d’Ariane',
-    inGuide: 'Dans le guide',
+    inHelp: 'Dans le centre d’aide',
     pending: 'À renseigner',
     languageName: 'Français',
     languageSwitch: 'Langue',
@@ -277,9 +259,7 @@ export const PAGES: PageTexts = {
       },
       {
         slug: 'aliment-stocks',
-        body:
-          'Chaque réception et chaque sortie d’aliment s’enregistre. Le stock ' +
-          'restant s’affiche avant la saisie.',
+        body: 'Chaque réception et chaque sortie d’aliment s’enregistre. Une alerte prévient avant la rupture.',
       },
       {
         slug: 'depenses-ventes',
@@ -298,33 +278,6 @@ export const PAGES: PageTexts = {
         body:
           'Le coût d’une alvéole et la marge nette, pour le jour, le mois ou ' +
           'l’année, en moins de trois clics.',
-      },
-    ],
-    resultsTitle: 'Ce que vous y gagnez',
-    results: [
-      {
-        title: 'Un historique fiable',
-        body:
-          'Comparez une journée, un mois ou une année à la précédente, sur ' +
-          'des chiffres que personne n’a recopiés.',
-      },
-      {
-        title: 'Des achats anticipés',
-        body:
-          'Une alerte prévient quand un stock passe sous son seuil : vous ' +
-          'commandez avant la rupture.',
-      },
-      {
-        title: 'Des décisions éclairées',
-        body:
-          'Repérez les mois où la marge progresse ou recule, et ce qui l’a ' +
-          'fait bouger.',
-      },
-      {
-        title: 'Plusieurs fermes, sans se déplacer',
-        body:
-          'Chaque membre de l’équipe saisit ce qui lui revient. Vous suivez ' +
-          'toutes vos fermes sans les appeler une à une.',
       },
     ],
     faqTitle: 'Avant de commencer',
@@ -571,36 +524,6 @@ export const PAGES: PageTexts = {
     helpLink: 'Toutes les réponses sur l’abonnement',
   },
 
-  guide: {
-    meta: {
-      title: 'Guide d’utilisation',
-      description:
-        'Les parcours de Wousson, étape par étape : démarrer, saisir la ' +
-        'collecte, suivre les stocks, lire les indicateurs.',
-    },
-    title: 'Guide d’utilisation',
-    lead: 'Dix parcours, chacun mené du premier écran au résultat.',
-    audiences: {
-      manager: {
-        label: 'Gestionnaire',
-        intro:
-          'La journée d’une ferme : collecte, mortalités, stocks, ventes et ' +
-          'dépenses.',
-      },
-      lead: {
-        label: 'Responsable',
-        intro: 'Le pilotage de l’organisation et de ses fermes.',
-      },
-    },
-    steps: (n) => `${n} étapes`,
-    neighbours: 'Suite du parcours',
-    previous: 'Précédent',
-    next: 'Suivant',
-    ifStuck: 'En cas de blocage',
-    allJourneys: 'Tous les parcours',
-    notFound: 'Parcours introuvable',
-  },
-
   help: {
     meta: {
       title: 'Centre d’aide',
@@ -609,12 +532,10 @@ export const PAGES: PageTexts = {
         'collecte, stocks, finances, utilisateurs.',
     },
     title: 'Centre d’aide',
-    lead: (n) => `${n} réponses, classées par situation.`,
+    lead: (n) => `${n} réponses, et les gestes courants pas à pas.`,
     answers: (n) => `${n} réponse${n > 1 ? 's' : ''}`,
     notFoundTitle: 'Vous ne trouvez pas votre réponse ?',
-    notFoundLead:
-      'Le guide d’utilisation décrit les parcours complets, étape par ' +
-      'étape. Pour le reste, écrivez-nous sur WhatsApp.',
+    notFoundLead: 'Écrivez-nous sur WhatsApp.',
     allCategories: 'Toutes les rubriques',
     notFound: 'Rubrique introuvable',
   },

@@ -44,16 +44,12 @@ export const MAIN_NAV: readonly NavLink[] = [
     label: 'Resources',
     children: [
       {
-        href: '/guide',
-        label: 'User guide',
-      },
-      {
         href: '/centre-aide',
         label: 'Help centre',
       },
+      { href: '/blog', label: 'Blog' },
     ],
   },
-  { href: '/blog', label: 'Blog' },
 ];
 
 export const TRIAL_URL = SIGNUP_URL;

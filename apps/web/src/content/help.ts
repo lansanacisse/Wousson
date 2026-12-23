@@ -1,17 +1,13 @@
 /**
- * Centre d’aide : « j’ai un problème, comment le résoudre ».
+ * Centre d’aide : les blocages, puis les gestes, rubrique par rubrique.
  *
- * À NE PAS CONFONDRE AVEC LE GUIDE, qui répond à « comment utiliser
- * Wousson ». Mélangées, les deux donnent un endroit où l’on ne trouve ni
- * l’un ni l’autre : celui qui cherche comment saisir une vente tombe sur
- * une FAQ, celui dont l’écran refuse quelque chose tombe sur un tutoriel.
+ * UNE SEULE AIDE. Un guide séparé traitait les mêmes sujets sur dix autres
+ * pages : on cherchait dans l’un ce que l’autre disait. Chaque rubrique
+ * répond d’abord aux questions, puis montre le geste pas à pas. Une étape
+ * ne répète pas une réponse de sa rubrique.
  *
- * ARCHITECTURE VOLONTAIREMENT SIMPLE. Des données typées, versionnées avec
- * le code. Ajouter un article, c’est ajouter un objet ; ajouter une
- * catégorie, c’est ajouter une entrée. Aucun CMS n’est nécessaire tant que
- * le contenu tient dans le dépôt, et le jour où il n’y tiendra plus, ces
- * mêmes types se remplissent depuis une source distante sans qu’aucune page
- * change.
+ * Des données typées, versionnées avec le code. Ajouter une réponse ou un
+ * geste, c’est ajouter un objet ; aucun CMS tant que le contenu tient ici.
  */
 
 export type HelpArticle = {
@@ -21,11 +17,22 @@ export type HelpArticle = {
   readonly answer: readonly string[];
 };
 
+/** Un geste, étape par étape. `slug` est son ancre dans la page. */
+export type HelpHowTo = {
+  readonly slug: string;
+  readonly title: string;
+  readonly steps: readonly {
+    readonly title: string;
+    readonly body: readonly string[];
+  }[];
+};
+
 export type HelpCategory = {
   readonly slug: string;
   readonly title: string;
   readonly summary: string;
   readonly articles: readonly HelpArticle[];
+  readonly howTo?: readonly HelpHowTo[];
 };
 
 export const HELP_CATEGORIES: readonly HelpCategory[] = [
@@ -172,6 +179,57 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         ],
       },
     ],
+    howTo: [
+      {
+        slug: 'gerer-le-cheptel',
+        title: 'Gérer le cheptel',
+        steps: [
+          {
+            title: 'Enregistrer un événement, pas un effectif',
+            body: [
+              'On écrit « 600 pondeuses sont arrivées le 12 mars », jamais « il ' +
+                'y a maintenant 9 400 poules ». L’onglet Cheptel tient ' +
+                'l’effectif des poussins et des pondeuses à partir de ces ' +
+                'événements.',
+            ],
+          },
+          {
+            title: 'Arrivages, réformes et transferts',
+            body: [
+              'Écran Arrivages pour ce qui entre, écran Mouvements pour les ' +
+                'réformes et les transferts entre fermes. Chaque mouvement ' +
+                'précise sa catégorie, poussins ou pondeuses.',
+            ],
+          },
+          {
+            title: 'La mise en ponte',
+            body: [
+              'Le jour où des poussins commencent à pondre, une mise en ponte ' +
+                'les fait passer en pondeuses. Le total ne change pas, seule la ' +
+                'catégorie change.',
+              'C’est un geste du bloc Collecte et cheptel : attribuez-le-vous ' +
+                'si vous le faites vous-même.',
+            ],
+          },
+        ],
+      },
+      {
+        slug: 'enregistrer-les-mortalites',
+        title: 'Enregistrer les mortalités',
+        steps: [
+          {
+            title: 'Déclarer',
+            body: [
+              'Écran Mortalités, dans « Autres fonctionnalités » de l’onglet ' +
+                'Compte. Bouton en bas à droite.',
+              'Choisissez la catégorie, poussins ou pondeuses : l’effectif ' +
+                'présent de cette catégorie est rappelé avant la saisie. La ' +
+                'cause présumée est facultative.',
+            ],
+          },
+        ],
+      },
+    ],
   },
   {
     slug: 'collecte',
@@ -209,6 +267,60 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         ],
       },
     ],
+    howTo: [
+      {
+        slug: 'enregistrer-les-collectes',
+        title: 'Enregistrer les collectes',
+        steps: [
+          {
+            title: 'Ouvrir la saisie',
+            body: [
+              'Onglet Collecte, bouton « Collecte » en bas à droite. La collecte ' +
+                'd’aujourd’hui est proposée ; « Changer » choisit un autre jour.',
+              'Le geste demande le bloc Collecte et cheptel, que le responsable ' +
+                'attribue.',
+            ],
+          },
+          {
+            title: 'Compter',
+            body: [
+              'Les alvéoles de 30 d’abord, puis les œufs à l’unité. Le total et ' +
+                'le taux de ponte s’affichent pendant la saisie.',
+            ],
+          },
+          {
+            title: 'Les œufs cassés',
+            body: [
+              'Ils se comptent à part, séparément de ce qui part à la vente.',
+            ],
+          },
+        ],
+      },
+      {
+        slug: 'suivre-la-production',
+        title: 'Suivre la ponte',
+        steps: [
+          {
+            title: 'Choisir la période',
+            body: [
+              'Onglet Ponte. Jour, mois ou année : le choix vaut aussi pour ' +
+                'l’onglet Argent.',
+            ],
+          },
+          {
+            title: 'Lire une période vide',
+            body: ['Une période sans donnée vaut zéro et reste au tableau.'],
+          },
+          {
+            title: 'En direct',
+            body: [
+              'L’écran se met à jour dès qu’une collecte de la ferme est ' +
+                'enregistrée, sans le recharger.',
+            ],
+          },
+        ],
+      },
+    ],
   },
   {
     slug: 'stocks',
@@ -237,6 +349,32 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Donnez un seuil d’alerte à l’article, onglet Stocks. Sous ce ' +
             'seuil, une alerte vous prévient.',
+        ],
+      },
+    ],
+    howTo: [
+      {
+        slug: 'gerer-l-aliment',
+        title: 'Gérer l’aliment',
+        steps: [
+          {
+            title: 'Sortir de l’aliment',
+            body: [
+              'Onglet Stocks, bouton Sortie. Choisissez l’aliment et le motif : ' +
+                'consommation, perte, ajustement ou transfert. Le stock de ' +
+                'l’article s’affiche avant la saisie de la quantité, et une ' +
+                'sortie qui le dépasse est refusée.',
+            ],
+          },
+          {
+            title: 'Enregistrer une livraison',
+            body: [
+              'Enregistrez l’achat dans Dépenses, catégorie Aliment : ' +
+                'l’article, ce qui a été livré, le montant. L’aliment entre en ' +
+                'stock en même temps que la dépense. Le geste demande le bloc ' +
+                'Dépenses.',
+            ],
+          },
         ],
       },
     ],
@@ -276,6 +414,104 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         ],
       },
     ],
+    howTo: [
+      {
+        slug: 'gerer-les-ventes',
+        title: 'Gérer les ventes',
+        steps: [
+          {
+            title: 'Saisir une vente',
+            body: [
+              'Onglet Ventes. Le produit, puis la quantité et son unité. Tapez ' +
+                'les premières lettres du client : sa fiche se propose, avec son ' +
+                'téléphone et le dernier prix pratiqué.',
+            ],
+          },
+          {
+            title: 'Les montants',
+            body: [
+              'Deux des trois montants suffisent : quantité, prix unitaire, ' +
+                'total. Le troisième se déduit.',
+            ],
+          },
+          {
+            title: 'Le règlement',
+            body: [
+              'Un règlement partiel est accepté. Ce qui reste dû devient une ' +
+                'créance, et se retrouve dans l’écran Créances.',
+              'Une vente à crédit demande la fiche du client. Payée comptant, ' +
+                'un nom tapé suffit.',
+            ],
+          },
+          {
+            title: 'Le carnet',
+            body: [
+              'Finances, puis Carnet. Chaque fiche montre ce que le client a ' +
+                'acheté, ce qu’il doit encore, ferme par ferme, et son dernier ' +
+                'achat. Une fiche fournisseur montre ses dépenses et ses prix.',
+              'Les noms déjà tapés sur des ventes y sont proposés : une fiche ' +
+                'se crée d’un geste et reprend ces ventes. Deux fiches en double ' +
+                'se fusionnent.',
+            ],
+          },
+        ],
+      },
+      {
+        slug: 'gerer-les-depenses',
+        title: 'Gérer les dépenses',
+        steps: [
+          {
+            title: 'Brouillon puis confirmation',
+            body: [
+              'Onglet Dépenses. Un brouillon ne compte pas encore dans les ' +
+                'totaux ; une dépense confirmée, si.',
+            ],
+          },
+          {
+            title: 'Justificatifs',
+            body: [
+              'Photographiez le reçu en saisissant la dépense, ou plus tard : ' +
+                'l’icône de la ligne ouvre ses justificatifs. Cinq au plus par ' +
+                'dépense, en plein écran d’un geste.',
+              'Le filtre « Sans justificatif » montre les dépenses à compléter. ' +
+                'Une pièce s’ajoute même sur un mois clôturé ; elle ne se retire ' +
+                'que tant que le mois est ouvert. Une dépense annulée garde la ' +
+                'sienne.',
+              'Les pièces restent privées : seuls les membres qui voient la ' +
+                'ferme de la dépense les ouvrent.',
+            ],
+          },
+        ],
+      },
+      {
+        slug: 'comprendre-les-finances',
+        title: 'Comprendre les finances et les indicateurs',
+        steps: [
+          {
+            title: 'L’accueil',
+            body: [
+              'L’onglet Accueil dit si tout va bien et porte l’argent du mois : ' +
+                'ventes, dépenses et marge.',
+            ],
+          },
+          {
+            title: 'La marge et le coût par alvéole',
+            body: [
+              'Écrans Marges et Bilan mensuel, dans « Autres fonctionnalités ». ' +
+                'Toucher un chiffre ouvre ce qui le compose. Tous se refont à ' +
+                'partir des saisies.',
+            ],
+          },
+          {
+            title: 'Clôturer le mois',
+            body: [
+              'Depuis le Bilan mensuel. Une fois clôturé, plus personne n’écrit ' +
+                'dans ce mois, et il ne se rouvre pas : vérifiez-le avant.',
+            ],
+          },
+        ],
+      },
+    ],
   },
   {
     slug: 'pieces',
@@ -312,6 +548,22 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
             'et stocks.',
           'Sur une vente, vérifiez aussi qu’elle est confirmée : un ' +
             'brouillon n’a pas de pièce.',
+        ],
+      },
+    ],
+    howTo: [
+      {
+        slug: 'emettre-une-piece',
+        title: 'Émettre une facture ou un reçu',
+        steps: [
+          {
+            title: 'Depuis l’écriture, jamais depuis un formulaire',
+            body: [
+              'Le bouton se trouve sur la vente, sur l’encaissement et sur le ' +
+                'mouvement de stock. Rien ne se ressaisit : la pièce reprend ' +
+                'les montants déjà enregistrés.',
+            ],
+          },
         ],
       },
     ],
@@ -358,6 +610,32 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'On désactive un membre, on ne le supprime pas. Ses saisies ' +
             'gardent son nom.',
           'Un membre désactivé perd tout accès immédiatement.',
+        ],
+      },
+    ],
+    howTo: [
+      {
+        slug: 'gerer-les-utilisateurs',
+        title: 'Gérer les utilisateurs et leurs gestes',
+        steps: [
+          {
+            title: 'Inviter',
+            body: [
+              'Écran Utilisateurs, dans « Autres fonctionnalités ». Choisissez ' +
+                'le rôle, puis la ferme de rattachement d’un gestionnaire. Un ' +
+                'responsable couvre toute l’organisation.',
+            ],
+          },
+          {
+            title: 'Attribuer les gestes',
+            body: [
+              'Chaque membre, vous compris, reçoit des blocs : Collecte et ' +
+                'cheptel, Aliment et stocks, Ventes et encaissements, Dépenses.',
+              'Gérer les membres, clôturer un mois, l’abonnement et les ' +
+                'réglages restent au responsable. Pour les partager, nommez un ' +
+                'second responsable.',
+            ],
+          },
         ],
       },
     ],

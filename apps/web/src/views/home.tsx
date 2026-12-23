@@ -29,18 +29,12 @@ export function homeMetadata(locale: Locale): Metadata {
   });
 }
 
-/** Une icône par problème puis par résultat, dans l’ordre de `pages.ts`. */
+/** Une icône par problème, dans l’ordre de `pages.ts`. */
 const PROBLEM_ICONS: readonly IconName[] = [
   'grain',
   'egg',
   'payments',
   'requestQuote',
-];
-const RESULT_ICONS: readonly IconName[] = [
-  'verified',
-  'checkCircle',
-  'trendingUp',
-  'visibility',
 ];
 
 function withIcons<T extends { title: string }>(
@@ -82,8 +76,8 @@ function Split({
 }
 
 /**
- * L’accueil : convaincre, nommer le problème, montrer les six domaines, dire
- * ce que l’éleveur y gagne, puis l’inviter à écrire.
+ * L’accueil : convaincre, nommer le problème, montrer les six domaines,
+ * répondre aux questions, puis inviter à essayer.
  *
  * Aucun logo ni chiffre de client : la page ne montre que ce qui est vrai du
  * produit.
@@ -144,14 +138,6 @@ export function HomePage({ locale }: { locale: Locale }) {
             body: domain.body,
             href: l(`/fonctionnalites/${featurePageOf(c, domain.slug).slug}`),
           }))}
-        />
-      </Split>
-
-      <Split title={t.resultsTitle}>
-        <IconList
-          columns={2}
-          headingLevel="h3"
-          items={withIcons(t.results, RESULT_ICONS)}
         />
       </Split>
 

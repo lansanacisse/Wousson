@@ -15,7 +15,6 @@ import {
 } from '@/components/ui';
 import { pageMetadata } from '@/components/metadata';
 import { content, findHelpCategory } from '@/content';
-import { GUIDE_RELATED } from '@/content/guide';
 import { helpScreen } from '@/content/screens';
 import { type Locale, localePath } from '@/i18n/locale';
 
@@ -62,9 +61,6 @@ export function HelpPage({ locale }: { locale: Locale }) {
       <Section divided>
         <SectionHeading title={t.notFoundTitle} lead={t.notFoundLead} />
         <div className="mt-8 flex flex-wrap gap-3">
-          <ActionLink href={localePath(locale, '/guide')} variant="secondary">
-            {c.pages.guide.title}
-          </ActionLink>
           <ActionLink href={c.whatsappUrl} variant="secondary" external>
             {c.pages.chrome.footerWhatsapp}
           </ActionLink>
@@ -118,10 +114,6 @@ export function HelpCategoryPage({
 
   const screen = helpScreen(category.slug, locale);
 
-  const journeys = c.guideJourneys.filter(
-    (journey) => GUIDE_RELATED[journey.slug]?.help === category.slug,
-  );
-
   return (
     <>
       <PageHeader
@@ -151,19 +143,42 @@ export function HelpCategoryPage({
           }))}
         />
 
-        {/* Le parcours qui apprend le geste, plutôt que l’accueil du guide.
-            Sans parcours lié, le retour aux rubriques. */}
+        {/* Une liste ordonnée : le numéro se lit à voix haute comme à l’œil. */}
+        {category.howTo?.map((howTo) => (
+          <section
+            key={howTo.slug}
+            id={howTo.slug}
+            className="mt-16 max-w-3xl scroll-mt-24"
+          >
+            <h2 className="text-2xl font-bold tracking-tight text-balance">
+              {howTo.title}
+            </h2>
+            <ol className="mt-6 space-y-8">
+              {howTo.steps.map((step, index) => (
+                <li key={step.title} className="flex gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-primary text-sm font-bold text-surface"
+                  >
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-bold">{step.title}</h3>
+                    <div className="mt-2 space-y-3 leading-relaxed text-blue-primary/80">
+                      {step.body.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+
         <PagerNav
           label={t.title}
-          links={
-            journeys.length > 0
-              ? journeys.map((journey) => ({
-                  href: l(`/guide/${journey.slug}`),
-                  hint: c.pages.chrome.inGuide,
-                  title: journey.title,
-                }))
-              : [{ href: l('/centre-aide'), title: t.allCategories }]
-          }
+          links={[{ href: l('/centre-aide'), title: t.allCategories }]}
         />
       </Section>
     </>

@@ -11,8 +11,8 @@ export const dynamic = 'force-static';
 /**
  * Plan du site.
  *
- * IL SE DÉDUIT DU CONTENU. Ajouter une rubrique d’aide ou un parcours de
- * guide l’inscrit ici sans qu’on y pense : une liste tenue à la main
+ * IL SE DÉDUIT DU CONTENU. Ajouter une rubrique d’aide ou un article
+ * l’inscrit ici sans qu’on y pense : une liste tenue à la main
  * finit toujours par mentir.
  *
  * `/informations-legales` y figure depuis que l’éditeur est identifié.
@@ -43,7 +43,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/blog', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/centre-aide', priority: 0.8, changeFrequency: 'monthly' },
-    { path: '/guide', priority: 0.8, changeFrequency: 'monthly' },
     ...fr.legalDocuments.map((doc) => ({
       path: `/informations-legales/${doc.slug}`,
       priority: 0.2,
@@ -65,11 +64,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
       changeFrequency: 'yearly' as const,
       lastModified: article.updated ?? article.published,
-    })),
-    ...fr.guideJourneys.map((journey) => ({
-      path: `/guide/${journey.slug}`,
-      priority: 0.6,
-      changeFrequency: 'monthly' as const,
     })),
   ];
 
